@@ -1,0 +1,6 @@
+# örnek: küçük bir laboratuvar seti (değerler cm; çıktı glb metre / Y-up olur)
+units("cm")
+petri = cyl(4.6, 0.55) | shell(0.18)
+lid   = cyl(4.9, 0.5) | shell(0.1) | bevel(top_rim, 0.03) | move(0, 0, 1.4)
+jar   = cyl(2.6, 7) | shell(0.16, open_top=true) | move(14, 0, 0)
+tray  = box(40, 30, 1.6) | bevel(all, 0.3)      # Z-up: box(genişlik, derinlik, YÜKSEKLİK)
