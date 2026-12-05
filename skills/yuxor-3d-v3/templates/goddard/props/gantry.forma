@@ -1,0 +1,51 @@
+# @title: Canaveral Launch Gantry Tower
+# @desc: Red-painted open steel lattice tower, 6 m square and 115 m tall. gantry_frame = the four corner columns with horizontal ties and thin diagonals every 12 m; gantry_arm = the two horizontal service arms that reach out over the rocket; gantry_crane = the crane block on top. Everything stays open lattice, never a solid wall.
+# @movable: gantry_arm
+# @param gantry_h = 11500 | 9000..14000 | Tower height (cm)
+# @param gantry_w = 600 | 450..800 | Tower width across the columns (cm)
+units("cm")
+gantry_h = 11500
+gantry_w = 600
+
+_half = gantry_w*0.5
+
+# --- four corner columns ---
+_col = box(34, 34, gantry_h, z0=0)
+gantry_frame = (_col | move(-_half, -_half, 0)) | add(_col | move(_half, -_half, 0))
+  | add(_col | move(-_half, _half, 0)) | add(_col | move(_half, _half, 0))
+  | mat("primary", color=(0.72, 0.17, 0.12), metallic=0.10, roughness=0.72)
+
+# --- horizontal ties every 12 m on all four sides ---
+_tie = box(gantry_w, 18, 18, z0=0)
+_tie_front = (_tie | move(0, -_half, 0)) | add(_tie | move(0, _half, 0))
+_tie_side = (_tie | rot(0, 0, 90) | move(-_half, 0, 0)) | add(_tie | rot(0, 0, 90) | move(_half, 0, 0))
+gantry_frame = gantry_frame | add(_tie_front | move(0, 0, 1200)) | add(_tie_side | move(0, 0, 1200))
+gantry_frame = gantry_frame | add(_tie_front | move(0, 0, 2400)) | add(_tie_side | move(0, 0, 2400))
+gantry_frame = gantry_frame | add(_tie_front | move(0, 0, 3600)) | add(_tie_side | move(0, 0, 3600))
+gantry_frame = gantry_frame | add(_tie_front | move(0, 0, 4800)) | add(_tie_side | move(0, 0, 4800))
+gantry_frame = gantry_frame | add(_tie_front | move(0, 0, 6000)) | add(_tie_side | move(0, 0, 6000))
+gantry_frame = gantry_frame | add(_tie_front | move(0, 0, 7200)) | add(_tie_side | move(0, 0, 7200))
+gantry_frame = gantry_frame | add(_tie_front | move(0, 0, 8400)) | add(_tie_side | move(0, 0, 8400))
+gantry_frame = gantry_frame | add(_tie_front | move(0, 0, 9600)) | add(_tie_side | move(0, 0, 9600))
+gantry_frame = gantry_frame | add(_tie_front | move(0, 0, 10800)) | add(_tie_side | move(0, 0, 10800))
+gantry_frame = gantry_frame | add(_tie_front | move(0, 0, gantry_h)) | add(_tie_side | move(0, 0, gantry_h))
+
+# --- thin diagonal bracing, drawn as tubes so the ends stay on the face ---
+gantry_frame = gantry_frame | add(tube([(-_half, -_half, 1200), (_half, -_half, 2400)], r=6))
+gantry_frame = gantry_frame | add(tube([(_half, -_half, 3600), (-_half, -_half, 4800)], r=6))
+gantry_frame = gantry_frame | add(tube([(-_half, _half, 6000), (_half, _half, 7200)], r=6))
+gantry_frame = gantry_frame | add(tube([(_half, _half, 8400), (-_half, _half, 9600)], r=6))
+gantry_frame = gantry_frame | add(tube([(-_half, -_half*0.35, 0), (-_half, _half*0.35, 1200)], r=6))
+gantry_frame = gantry_frame | add(tube([(_half, _half*0.35, 2400), (_half, -_half*0.35, 3600)], r=6))
+
+# --- two horizontal service arms reaching out toward -Y ---
+_arm = box(60, 560, 55, z0=0) | move(0, -320, 0)
+_arm2 = box(50, 420, 45, z0=0) | move(0, -250, 0)
+gantry_arm = (_arm | move(0, 0, 7600)) | add(_arm2 | move(0, 0, 9800))
+  | mat("secondary", color=(0.62, 0.14, 0.10), metallic=0.10, roughness=0.72)
+
+# --- crane block on top ---
+gantry_crane = (box(280, 280, 110, z0=0) | move(0, 0, gantry_h))
+  | add(box(36, 820, 36, z0=0) | move(0, -360, gantry_h+110))
+  | add(cyl(26, 55, segs=10, z0=0) | move(0, -660, gantry_h+90))
+  | mat("trim", color=(0.42, 0.36, 0.30), metallic=0.45, roughness=0.55)

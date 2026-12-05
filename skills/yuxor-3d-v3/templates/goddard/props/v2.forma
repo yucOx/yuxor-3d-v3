@@ -1,0 +1,25 @@
+# @title: V-2 — wartime ballistic rocket
+# @desc: Dark olive military rocket, 14 m tall. v2_body = the long cylindrical body; v2_fins = the four big fins at the bottom; v2_nose = the black conical nose cap.
+# @movable: v2_fins
+# @param v2_h = 1400 | 1000..1800 | Overall rocket height (cm)
+# @param v2_d = 170 | 120..240 | Overall envelope width across the fins (cm)
+units("cm")
+v2_h = 1400
+v2_d = 170
+
+_r = v2_d*0.5*0.88
+_body_top = 1080
+
+# --- body: plain cylinder with a slight flare into the fins ---
+v2_body = (cyl(_r, _body_top, segs=20, z0=180)
+  | add(cone(_r, _r*0.86, 180, segs=20, z0=0)))
+  | mat("primary", color=(0.42, 0.44, 0.33), metallic=0.10, roughness=0.85)
+
+# --- four big fins at the bottom ---
+_fin = extrude2d([(_r-25, 0), (v2_d*0.5, 0), (_r-25, 430)], -7, 7) | rot(90, 0, 0)
+v2_fins = _fin | radial(4, r=0, axis=z)
+  | mat("secondary", color=(0.30, 0.32, 0.26), metallic=0.10, roughness=0.85)
+
+# --- black conical nose ---
+v2_nose = cone(_r, 0, 320, segs=20, z0=_body_top)
+  | mat("trim", color=(0.10, 0.10, 0.10), metallic=0.12, roughness=0.70)

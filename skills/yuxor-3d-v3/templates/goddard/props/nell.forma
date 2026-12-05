@@ -1,0 +1,40 @@
+# @title: Nell — Goddard's 1926 liquid-fuel rocket
+# @desc: Slender steel skeleton rocket of 1926: four corner posts with tie rings, a liquid oxygen tank low, a gasoline tank above, the motor block on top and a flared bell nozzle pointing straight up.
+# @movable: nell_nozzle
+# @param nell_h = 300 | 200..400 | Overall rocket height (cm)
+# @param nell_w = 60 | 40..90 | Frame width across the tie rings (cm)
+units("cm")
+nell_h = 300
+nell_w = 60
+
+# --- frame: four thin steel posts at the corners, standing on z = 0 ---
+_hx = nell_w*0.342
+_leg = cyl(1.8, 232, segs=12, z0=0)
+nell_frame = (_leg | move(-_hx, -_hx, 0)) | add(_leg | move(_hx, -_hx, 0))
+  | add(_leg | move(-_hx, _hx, 0)) | add(_leg | move(_hx, _hx, 0))
+  | mat("secondary", color=(0.58, 0.60, 0.63), metallic=0.72, roughness=0.42)
+
+# --- tie rings around the posts ---
+_ring = torus(_hx*1.414, 1.4, segs=24)
+nell_frame = nell_frame | add(_ring | move(0, 0, 10)) | add(_ring | move(0, 0, 58))
+  | add(_ring | move(0, 0, 106)) | add(_ring | move(0, 0, 154)) | add(_ring | move(0, 0, 196)) | add(_ring | move(0, 0, 228))
+
+# --- lower liquid-oxygen tank (steel grey, domed ends) ---
+nell_tank_oxy = revolve([(0,0),(9,0.6),(15.5,3.5),(19,10),(19,86),(15.5,92.5),(9,95.4),(0,96)], segs=24) | move(0, 0, 8)
+  | mat("primary", color=(0.70, 0.73, 0.76), metallic=0.60, roughness=0.38)
+
+# --- upper gasoline tank (copper) ---
+nell_tank_fuel = revolve([(0,0),(7.5,0.6),(13,3.5),(16,10),(16,60),(13,66.5),(7.5,69.4),(0,70)], segs=24) | move(0, 0, 116)
+  | mat("accent", color=(0.68, 0.38, 0.22), metallic=0.55, roughness=0.40)
+
+# --- motor block on top (dark) ---
+nell_engine = (cyl(16, 26, segs=20, z0=0) | move(0, 0, 186))
+  | add(cyl(10, 12, segs=16, z0=0) | move(0, 0, 212))
+  | add(cyl(7, 8, segs=12, z0=0) | move(0, 0, 224))
+  | mat("trim", color=(0.34, 0.35, 0.38), metallic=0.55, roughness=0.50)
+
+# --- bell nozzle, flaring upward (dark brass) ---
+_bell = revolve([(0,0),(5.0,0),(8,6),(12,16),(16,28),(17,44),(17,68)], segs=24) | move(0, 0, 232)
+_cav = cone(4.0, 15.5, 68, segs=24, z0=0) | move(0, 0, 232)
+nell_nozzle = _bell | cut(_cav)
+  | mat("accent", color=(0.55, 0.41, 0.17), metallic=0.82, roughness=0.30)

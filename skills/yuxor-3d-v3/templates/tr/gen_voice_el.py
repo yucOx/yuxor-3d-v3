@@ -2,7 +2,10 @@
 """Voice-over for a yuxor short: ONE ElevenLabs take for the whole script, with word timings taken from the
 character alignment and written in the shape the film templates read.
 
-    words.json = [{"w": word, "s": start_s, "e": end_s, "beat": line number, from 1}, ...]
+    words.json = [{"w": word, "s": start_s, "e": end_s, "beat": line number}, ...]
+
+`beat` is the line number, from 0 as the goddard template numbers it. The upstream rail template numbers
+lines from 1: pass `--beat-from 1` for it.
     voice.wav  = 48 kHz mono
 
 Numbers. Text-to-speech misreads digits in Turkish (years, decimals, model names). Write each one as a token
@@ -95,18 +98,18 @@ def compact(words, ranges):
     return out
 
 
-def build(script_lines, starts, ends):
-    """words (rail shape) for one alignment of the joined spoken text."""
+def build(script_lines, starts, ends, beat_from=0):
+    """words ({w, s, e, beat}) for one alignment of the joined spoken text."""
     spoken = [split_line(ln) for ln in script_lines]
     offsets, pos = [], 0
     for text, _spans in spoken:
         offsets.append(pos)
         pos += len(text) + 1
     whole = " ".join(text for text, _spans in spoken)
-    bounds = [(off, k + 1) for k, off in enumerate(offsets)]
+    bounds = [(off, k + beat_from) for k, off in enumerate(offsets)]
 
     def beat_of(idx):
-        beat = 1
+        beat = beat_from
         for off, k in bounds:
             if idx >= off:
                 beat = k
@@ -180,11 +183,14 @@ def selftest():
     assert shown == ["1920'de", "12,5", "V-2"], shown
     assert all("{{" not in w["w"] for w in words), "a token leaked into the words"
     first = words[0]
-    assert first["w"] == "1920'de" and first["beat"] == 1 and first["s"] == 0.0, first
+    assert first["w"] == "1920'de" and first["beat"] == 0 and first["s"] == 0.0, first
     # "1920'de" covers "bin dokuz yirmide": three spoken words, 16 characters, then the space
     assert abs(first["e"] - (16 * 0.05 + 0.04)) < 1e-6, first
     assert [w["w"] for w in words[1:4]] == ["bir", "profesör,", "Ay'a"], words[1:4]
-    assert words[-1]["beat"] == 2, words[-1]
+    assert words[-1]["beat"] == 1, words[-1]
+    shifted = build(lines, starts, ends, beat_from=1)
+    assert shifted[0]["beat"] == 1 and shifted[-1]["beat"] == 2, "beat_from"
+    assert [w["w"] for w in shifted] == [w["w"] for w in words], "beat_from changed the words"
     v2 = next(w for w in words if w["w"] == "V-2")
     assert abs((v2["e"] - v2["s"]) - (5 * 0.05 + 0.04)) < 1e-6, v2  # "ve iki": six characters
     assert all(a["s"] <= b["s"] for a, b in zip(words, words[1:])), "words are not in time order"
@@ -206,6 +212,8 @@ def main():
     ap.add_argument("--speed", type=float, default=1.0)
     ap.add_argument("--stability", type=float, default=0.5)
     ap.add_argument("--similarity", type=float, default=0.75)
+    ap.add_argument("--beat-from", type=int, choices=(0, 1), default=0,
+                    help="first line's beat number: 0 as the goddard template numbers lines, 1 for the upstream rail template")
     ap.add_argument("--dry-run", action="store_true", help="print the spoken text and warnings; call nothing")
     ap.add_argument("--selftest", action="store_true")
     a = ap.parse_args()
@@ -229,7 +237,7 @@ def main():
         print(f"\n{len(lines)} lines, {len(text)} characters. Output would be {out_dir}/", file=sys.stderr)
         return
     starts, ends, samples = synthesize(text, a.voice, a.speed, a.stability, a.similarity)
-    words = build(lines, starts, ends)
+    words = build(lines, starts, ends, a.beat_from)
     out_dir.mkdir(parents=True, exist_ok=True)
     write_wav(out_dir / "voice.wav", samples)
     (out_dir / "words.json").write_text(json.dumps(words, ensure_ascii=False, indent=1), encoding="utf-8")

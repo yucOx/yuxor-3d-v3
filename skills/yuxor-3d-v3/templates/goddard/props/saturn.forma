@@ -1,0 +1,45 @@
+# @title: Saturn V — Apollo 11 lunar rocket (three stages)
+# @desc: Three-stage white launch vehicle, 10 m across and 110 m tall. saturn_s1 = white first stage with four big fins; saturn_s2 = white second stage with four small fins; saturn_s3 = white third stage with the nose cone. The black paint areas live in three dark helper parts that move WITH their stage: saturn_s1_dark (aft engine bay + interstage band), saturn_s2_dark (top and bottom rings), saturn_s3_dark (tank band + the thin black escape tower spike on top).
+# @movable: saturn_s1, saturn_s2, saturn_s3
+# @param saturn_h = 11000 | 9000..13000 | Overall height including the escape tower (cm)
+# @param saturn_d = 1000 | 800..1200 | Body diameter (cm)
+units("cm")
+saturn_h = 11000
+saturn_d = 1000
+
+_r = saturn_d*0.5
+_s1_top = 4200
+_s2_top = 7000
+_s3_top = 9000
+
+# --- first stage: white body + four big swept fins ---
+_fin1 = extrude2d([(_r-40, 0), (_r+330, 0), (_r-40, 1000)], -8, 8) | rot(90, 0, 0)
+saturn_s1 = cyl(_r, _s1_top, segs=24, z0=0) | add(_fin1 | radial(4, r=0, axis=z))
+  | mat("primary", color=(0.90, 0.90, 0.88), metallic=0.05, roughness=0.72)
+
+# --- first stage dark: aft engine bay + black interstage band ---
+saturn_s1_dark = (cyl(_r+4, 1250, segs=24, z0=0)
+  | add(cyl(_r+4, 300, segs=24, z0=_s1_top-300)))
+  | mat("trim", color=(0.13, 0.13, 0.15), metallic=0.30, roughness=0.62)
+
+# --- second stage: white body + four small fins ---
+_fin2 = extrude2d([(_r-40, 0), (_r+150, 0), (_r-40, 620)], -7, 7) | rot(90, 0, 0) | move(0, 0, _s1_top)
+saturn_s2 = cyl(_r, _s2_top-_s1_top, segs=24, z0=_s1_top) | add(_fin2 | radial(4, r=0, axis=z))
+  | mat("primary", color=(0.90, 0.90, 0.88), metallic=0.05, roughness=0.72)
+
+# --- second stage dark rings ---
+saturn_s2_dark = (cyl(_r+4, 220, segs=24, z0=_s1_top)
+  | add(cyl(_r+4, 220, segs=24, z0=_s2_top-220)))
+  | mat("trim", color=(0.13, 0.13, 0.15), metallic=0.30, roughness=0.62)
+
+# --- third stage: white body + nose cone ---
+saturn_s3 = (cyl(_r, _s3_top-_s2_top, segs=24, z0=_s2_top)
+  | add(cone(_r, 0, 700, segs=24, z0=_s3_top)))
+  | mat("primary", color=(0.90, 0.90, 0.88), metallic=0.05, roughness=0.72)
+
+# --- third stage dark: tank band + thin black escape tower spike ---
+saturn_s3_dark = (cyl(_r+4, 260, segs=24, z0=8350)
+  | add(cone(40, 22, 160, segs=10, z0=9700))
+  | add(cyl(22, 1050, segs=10, z0=9860))
+  | add(cone(22, 5, 90, segs=10, z0=10910)))
+  | mat("trim", color=(0.10, 0.10, 0.12), metallic=0.35, roughness=0.58)

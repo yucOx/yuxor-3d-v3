@@ -154,8 +154,8 @@ Ready templates (`skills/yuxor-3d-v3/templates/`):
 
 | Template | Look |
 |---|---|
-| `rail` | The default. Painted world with ink outlines; the newest acting and camera upgrades. |
-| `bridge`, `palace` | The same painted look with other sets (a river bridge; a palace and night scenes). |
+| `goddard` | The default and the starting point for new films. This repository's first complete short: Forma props wired into the scene, digits in the subtitles, a bilingual setup. |
+| `rail`, `bridge`, `palace` | Upstream's templates. The same painted look and the same machinery, with their own films and sets (a railway; a river bridge; a palace and night scenes). |
 | `court`, `diorama` | The PBR look: no world outlines, HDRI light; the diorama adds paper-cutout characters in a toy world. |
 
 ## Repository layout
@@ -171,7 +171,8 @@ yuxor-3d-v3/
 │  │  ├─ presets/                  # motion presets and the review rubric
 │  │  ├─ scripts/install-agents.mjs
 │  │  └─ templates/
-│  │     ├─ rail/ bridge/ palace/ court/ diorama/   # ready film templates
+│  │     ├─ goddard/                 # the first complete film; the starting point for new films
+│  │     ├─ rail/ bridge/ palace/ court/ diorama/   # upstream's film templates
 │  │     ├─ forma/                 # props: commands, examples, library, the loader component
 │  │     ├─ tr/ tr-subtitle/       # Turkish voice notes and the embedded subtitle component
 │  │     └─ audio/ scripts/        # audio and render scripts

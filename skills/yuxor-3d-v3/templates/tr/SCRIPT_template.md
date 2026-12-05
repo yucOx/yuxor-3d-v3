@@ -2,7 +2,7 @@
 
 - Uzunluk: yaklaşık 55-70 saniye, saniyede yaklaşık 3 kelime.
 - Üstte notlar ve kaynaklar; `%%%` satırından sonra yalnızca seslendirilecek metin.
-- Her satır bir beat; beat numarası satır numarasıdır (1'den başlar). Bir satırda bir cümle.
+- Her satır bir beat; beat numarası satır numarasıdır ve 0'dan başlar. Bir satırda bir cümle.
 - Doğal anlatıcı Türkçesi: kısa cümleler, günlük söyleyiş.
 - Sayılar: seslendirilecek metinde **yazıyla**, altyazıda rakamla. Belirteçte önce söylenen, sonra görünen
   biçim gelir; ekler belirtecin içinde kalır.

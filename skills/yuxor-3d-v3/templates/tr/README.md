@@ -40,13 +40,11 @@ Ama yazdıkları kelime biçimi ve sayıların ele alınışı farklıdır:
 ## Senaryo kuralları
 
 - `gen_voice_el.py` biçimi: üstte notlar, `%%%` ayırıcı, sonra HER SATIR BİR CÜMLE. Beat numarası satır
-  numarasıdır (1'den başlar).
-- Cümle içinde cümle bitiren nokta kullanma ("Saat on ikide." değil, "Saat on ikide panolar havaya uçtu."):
-  nokta cümleyi böler ve beat numaraları kayar.
+  numarasıdır ve 0'dan başlar (`goddard` şablonu gibi); upstream `rail` şablonu için `--beat-from 1` ver.
 - Doğal anlatıcı Türkçesi yaz: kısa cümleler, etkin çatı, günlük söyleyiş; kelimesi kelimesine çeviri değil.
-- Rail şablonu `B(beat, "kelime", k)` çapalarıyla çalışır ve kelimeyi bulamazsa HATA verir. Çapalar yalnızca
-  `story.ts`'te değil, `cast.ts` ve `layout.ts`'te de var. Belirteçli bir sayı görünen biçimiyle aranır:
-  `B(1, "1920'de")`.
+- Şablonlar (`goddard`, `rail`) `B(beat, "kelime", k)` çapalarıyla çalışır ve kelimeyi bulamazsa HATA verir.
+  Çapalar yalnızca `story.ts`'te değil, `cast.ts` ve `layout.ts`'te de var. Belirteçli bir sayı görünen
+  biçimiyle aranır: ilk satır için `B(0, "1920'de")`.
 
 ## Gömülü tek satır altyazı
 

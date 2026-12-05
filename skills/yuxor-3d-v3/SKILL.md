@@ -55,6 +55,7 @@ the summary does not cover a problem.
 | Motion presets (expressions, acting, mob, camera) + review rubric; plans name them instead of inventing motion | `presets/` (+ `bible/modes/minecraft.md`, "Motion presets") |
 | Painted look numbers (ink, lens, bloom, grade) | `bible/modes/painted.md` |
 | Minecraft environment mode: voxel sets from local Minecraft assets, asset extractor + manifest, VoxelSet schema, `mc-validate`, voxel renderer + `mc-preview` stills, 3D mobs + props + 2D cast cards, director plans voxel sets from SCRIPT.md (`World: minecraft`), phase status | `bible/modes/minecraft.md` |
+| Start a film from the goddard template: setup commands, what to keep and replace, how Forma props are wired, beats and numbers | `templates/goddard/README.md` |
 | Forma props: build order with the `prop-builder` agent, brief format, prop library, pipe examples, export, loading in Remotion, verified gotchas | `templates/forma/README.md`, `templates/forma/BRIEF.md`, `templates/forma/library/index.md` |
 | Turkish voice paths, script rules, embedded single-line subtitles | `templates/tr/README.md`, `templates/tr-subtitle/README.md` |
 
@@ -78,7 +79,8 @@ the summary does not cover a problem.
    - `templates/tr/gen_voice_el.py` (the voice used on Turkish) — ONE take for the whole script
      (`eleven_multilingual_v2`, key `ELEVEN_KEY` or `ELEVENLABS_API_KEY`, script = `%%%` separator + one
      sentence per line). It writes the story's `words.json` in the rail shape `{w, s, e, beat}` into
-     `<script folder>/voice/`. `--dry-run` prints the spoken text and warns about digits without spending quota.
+     `<script folder>/voice/`. `beat` is the line number from 0, as the goddard template numbers it
+     (`--beat-from 1` for rail). `--dry-run` prints the spoken text and warns about digits without spending quota.
    - **Numbers are spoken in words.** Text-to-speech misreads digits in Turkish (years, decimals, model
      names). Write each one as a token, spoken form first and shown form second: `{{bin dokuz yirmide|1920'de}}`.
      The voice says the first form; `words.json`, the subtitles and the `B()` anchors carry the second. Keep a
@@ -89,8 +91,8 @@ the summary does not cover a problem.
 
 > **SKELETON vs FILM SOURCE — do not confuse them (new-topic trips).** When a project is bootstrapped by
 > cloning an existing Remotion project, its `src/videos/*` still contains THAT film's story (script, anchors,
-> casts, world). For a new topic: copy THIS skill's proven template (`templates/rail/` by default) into
-> `src/videos/<name>/`, DELETE the old film folders, and wire the new script in. The rail template anchors
+> casts, world). For a new topic: copy THIS skill's proven template (`templates/goddard/` by default, see "Templates") into
+> `src/videos/<name>/`, DELETE the old film folders, and wire the new script in. The templates anchor
 > beats with `B(beat, "word", k)` calls that THROW if `stories/<slug>/voice/words.json` lacks the word —
 > harvest every `B(...)/L(...)/BE(...)/`at(beat, "word")`` call from ALL template .ts files (story.ts AND
 > cast.ts/layout.ts — casting code also queries word times), fabricate timings, then re-time with real TTS/whisper.
@@ -128,6 +130,8 @@ way has been run once end to end: two props built to the format below, nothing w
 3. **Assemble (main session).** Compare the preview with the brief; if it is off, fix the brief and re-order that
    prop. Copy the glb to `public/<film>/`, load it with `useFormaProps()` from `templates/forma/FormaProps.tsx`,
    give the parts the look's own materials, and run the hero-prop look sheet of pipeline step 5.
+   Worked example of the whole wiring: `templates/goddard/video/world.ts` (`FORMA_FILES`, `loadKit`, `applyMat`)
+   and `templates/goddard/props/` (the brief that produced five props, with their sources and previews).
 4. **Keep.** After the film, generic props go into `templates/forma/library/` (source + preview + one row in
    `index.md`).
 
@@ -157,8 +161,15 @@ check `npx -y -p forma-3d forma-3d render --scene --out props.png props.forma` (
   `docs/demo/forma-props-remotion.jpg` is the plain `MeshToonMaterial` demo.
 
 ## Templates
-- **Rail** (`templates/rail/`) — the default. Newest base; every acting and look upgrade. Use for everything
-  except the special sets below. Port the upgrades into bridge and palace after each short.
+- **Goddard** (`templates/goddard/`) — the default for a new film. The first complete v3 film ("Ay Profesörü",
+  Turkish and English), made with this skill's way of working: Forma props loaded in `world.ts` (`FORMA_FILES`)
+  and placed from `layout.ts`, `solids.ts` feeding `frame_check`, embedded subtitles wired in `Bridge.tsx`,
+  numbers spoken in words and shown as digits. Start from its README: it lists what is machinery (keep) and
+  what is story (replace: `story.ts`, `cast.ts`, `sets.ts`, `layout.ts`, `filmfx.ts`, `words.ts`, the props,
+  the scripts). Its props declare `units("cm")`, so their glb is in metres and nothing is scaled at placement.
+- **Rail** (`templates/rail/`) — upstream's base. The goddard template was built from it and carries the same
+  machinery; rail keeps upstream's own film and numbers beats from 1 (0 in goddard). Port upstream's upgrades
+  from here into bridge and palace after each short.
 - **Bridge** (`templates/bridge/`) — river bridge, 1831 Broughton setting.
 - **Palace** (`templates/palace/`) — indoor/outdoor intrigue, night scenes, Javanese setting.
 - **Court** (`templates/court/`) — the PBR look: no world ink, HDRI light + shadowing sun, instanced bevelled
@@ -181,7 +192,8 @@ check `npx -y -p forma-3d forma-3d render --scene --out props.png props.forma` (
    pipeline"): the voice says it in words, the subtitle shows the digits.
    Director plan: `npm run director -- plan stories/<slug>/SCRIPT.md --lean`; this session writes the draft it asks
    for, reruns until exit 0, and reads `out/director/<slug>/review.md`. The loop is in `references/DIRECTOR.md`.
-4. Shot plan in `story.ts` (copy the right template to `src/videos/<name>/`, register the composition in `src/Root.tsx`).
+4. Shot plan in `story.ts` (copy the right template to `src/videos/<name>/` — for goddard follow its README —
+   and register the composition in `src/Root.tsx`).
 5. **Props first, then the world.** Right after the script is approved, before any world code: list the story's
    hero object and its set furniture, fill the prop brief (`templates/forma/BRIEF.md`) and launch the
    `prop-builder` agent in the background (see "Props: Forma and the prop-builder agent"). Do it even when the

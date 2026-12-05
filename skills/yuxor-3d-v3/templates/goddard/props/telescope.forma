@@ -1,0 +1,37 @@
+# @title: Laboratory Refractor Telescope on a Wooden Tripod
+# @desc: 1920s brass refractor on a three-legged wooden tripod. telescope_tripod = the three splayed wooden legs with brass feet plus the wooden head block and the brass pivot pin; telescope_tube = the brass optical tube with its eyepiece, tilted up 25 degrees with the eyepiece end pointing at the camera (-Y) and the wide objective end pointing up and away.
+# @movable: telescope_tube
+# @param tele_h = 125 | 90..180 | Overall height of the instrument (cm)
+# @param tele_d = 45 | 30..70 | Tripod footprint across the feet (cm)
+units("cm")
+tele_h = 125
+tele_d = 45
+
+_leg_top = 64
+_R = 19
+
+# --- three wooden legs, feet on the ground, meeting at the head ---
+_leg1 = tube([(0, _R, 2.6), (0, 0, _leg_top)], r=2.6)
+_leg2 = tube([(-_R*0.866, -_R*0.5, 2.6), (0, 0, _leg_top)], r=2.6)
+_leg3 = tube([(_R*0.866, -_R*0.5, 2.6), (0, 0, _leg_top)], r=2.6)
+_legs = _leg1 | add(_leg2) | add(_leg3)
+
+_foot1 = cyl(3.6, 3.2, segs=12) | align_z0(0) | move(0, _R, 0)
+_foot2 = cyl(3.6, 3.2, segs=12) | align_z0(0) | move(-_R*0.866, -_R*0.5, 0)
+_foot3 = cyl(3.6, 3.2, segs=12) | align_z0(0) | move(_R*0.866, -_R*0.5, 0)
+_feet = _foot1 | add(_foot2) | add(_foot3)
+
+telescope_tripod = (_legs | add(_feet)
+  | add(cyl(8.5, 8, segs=16, z0=_leg_top-1))
+  | add(box(15, 11, 9, z0=0) | move(0, 0, _leg_top))
+  | add(cyl(4.6, 18, segs=12, axis=y) | move(0, 0, _leg_top+4)))
+  | mat("primary", color=(0.52, 0.35, 0.21), metallic=0.05, roughness=0.80)
+
+# --- brass tube: built along Z, then tilted back 25 degrees ---
+_barrel = cyl(6.4, 60, segs=20, z0=0)
+_obj_end = cyl(8.6, 7, segs=20, z0=53)
+_eye_end = cyl(3.6, 12, segs=16, z0=0) | move(0, 0, -12)
+_eye_lip = cyl(4.8, 3, segs=16, z0=0) | move(0, 0, -15)
+telescope_tube = (_barrel | add(_obj_end) | add(_eye_end) | add(_eye_lip))
+  | rot(-25, 0, 0) | move(0, 0, 68)
+  | mat("accent", color=(0.78, 0.60, 0.24), metallic=0.88, roughness=0.26)

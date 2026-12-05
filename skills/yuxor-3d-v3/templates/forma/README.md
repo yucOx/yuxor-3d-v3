@@ -43,6 +43,8 @@ Remotion'da yükleme: `useFormaProps("<film>/props.glb", make)` — `FormaProps.
 - `bevel(vertical, w)` silindirde 0 kenar bulur → `top_rim` / `bottom_rim` kullan (`all` kutuda çalışır).
   Fazla geniş pah sessizce kırpılır (çıktıda `WARN` satırına bak).
 - glb, `staticFile()` üzerinden başlıksız Linux render'ında yüklenir (demo: ~0.8 saniye/kare).
+- Sahneye bağlanmış hâli: `templates/goddard/` (ilk tam film). `world.ts` içinde `FORMA_FILES` listesi, yerleştirme
+  `layout.ts`'teki işaret noktalarına göre; objelerin hepsi `units("cm")` bildirir, yerleştirmede ölçekleme yok.
 - MCP sunucusu var ve çalışıyor: `npx -y -p forma-3d forma-3d-mcp` (stdio; `eval`, `inspect`, `tx`, `export`).
   CLI ile aynı sonucu verir.
 

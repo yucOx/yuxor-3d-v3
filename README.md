@@ -154,8 +154,8 @@ Hazır şablonlar (`skills/yuxor-3d-v3/templates/`):
 
 | Şablon | Görünüm |
 |---|---|
-| `rail` | Varsayılan. Boyalı dünya, mürekkep konturu; en yeni oyunculuk ve kamera yükseltmeleri. |
-| `bridge`, `palace` | Aynı boyalı görünüm, farklı setler (nehir köprüsü; saray ve gece sahneleri). |
+| `goddard` | Varsayılan ve yeni filmler için başlangıç noktası. Bu deponun ilk tam filmi: Forma objeleri sahneye bağlı, rakam altyazı, iki dilli düzen. |
+| `rail`, `bridge`, `palace` | Upstream'in şablonları. Aynı boyalı görünüm ve aynı makine, farklı filmler ve setler (ray hattı; nehir köprüsü; saray ve gece sahneleri). |
 | `court`, `diorama` | PBR görünüm: dünya konturu yok, HDRI ışık; diorama kâğıt kesimi karakterlerle maket dünya. |
 
 ## Depo düzeni
@@ -171,7 +171,8 @@ yuxor-3d-v3/
 │  │  ├─ presets/                  # hareket preset'leri ve inceleme rubriği
 │  │  ├─ scripts/install-agents.mjs
 │  │  └─ templates/
-│  │     ├─ rail/ bridge/ palace/ court/ diorama/   # hazır film şablonları
+│  │     ├─ goddard/                 # ilk tam film; yeni filmler için başlangıç noktası
+│  │     ├─ rail/ bridge/ palace/ court/ diorama/   # upstream'in film şablonları
 │  │     ├─ forma/                 # obje üretimi: komutlar, örnekler, kütüphane, yükleme bileşeni
 │  │     ├─ tr/ tr-subtitle/       # Türkçe ses notları ve gömülü altyazı bileşeni
 │  │     └─ audio/ scripts/        # ses ve render scriptleri
