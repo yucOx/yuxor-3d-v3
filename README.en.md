@@ -96,7 +96,7 @@ _arm = tube([(0,11.0,26.0), (0,10.8,28.5), (0,10.0,30.6), (0,8.6,32.0)], r=1.9)
 *Left: the props the `prop-builder` built in its first run (microscope, stool, oil lamp). Right: a Forma prop in
 Remotion, loaded with the colour roles from its script.*
 
-Props in the library: petri dish, jar, tray, microscope, stool and oil lamp
+Props in the library: petri dish, jar, tray, microscope, stool, oil lamp, shipping crate and street lantern
 ([`templates/forma/library`](skills/yuxor-3d-v3/templates/forma/library)). Five multi-part example scripts are
 included under Apache-2.0.
 
@@ -189,10 +189,10 @@ this repository itself adds is [in the table above](#what-this-repository-adds).
 | Verified | Not verified yet |
 |---|---|
 | Rendering on Linux (Ubuntu, RTX 4050; no environment variables) | A complete film made end to end with this version |
-| A zero-context agent following the mandatory review step | The final `prop-builder`: it has not been run again since example reading, the header block and colour roles were added |
+| A zero-context agent following the mandatory review step | The main session giving the order by itself and launching `prop-builder` in the background |
 | Turkish voice-over and embedded subtitles (in one short) | Music: skipped in the last smoke test |
 | One Forma prop passing cleanly through the cartoon look | How props with many small parts or fine bevels look in that look |
-| Three props built by the first `prop-builder` | macOS and Windows (upstream tried them, this repository did not) |
+| Two props built by the final `prop-builder`, launched without a registered agent type | macOS and Windows (upstream tried them, this repository did not) |
 
 Frames from the last smoke test: [the Forma-built tower in the cartoon look](docs/demo/ours/eiffel-smoke-test.jpg)
 on the left, a template character on the right.

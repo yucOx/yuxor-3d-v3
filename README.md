@@ -96,9 +96,9 @@ _arm = tube([(0,11.0,26.0), (0,10.8,28.5), (0,10.0,30.6), (0,8.6,32.0)], r=1.9)
 *Solda `prop-builder`ın ilk çalıştırmasında ürettiği objeler (mikroskop, tabure, gazyağı lambası). Sağda bir
 Forma objesi, betiğindeki renk rolleriyle Remotion'da.*
 
-Kütüphanedeki hazır objeler: petri kabı, kavanoz, tepsi, mikroskop, tabure, gazyağı lambası
-([`templates/forma/library`](skills/yuxor-3d-v3/templates/forma/library)). Çok parçalı beş örnek betik de
-Apache-2.0 lisansıyla depoda durur.
+Kütüphanedeki hazır objeler: petri kabı, kavanoz, tepsi, mikroskop, tabure, gazyağı lambası, ahşap sandık,
+sokak lambası ([`templates/forma/library`](skills/yuxor-3d-v3/templates/forma/library)). Çok parçalı beş örnek
+betik de Apache-2.0 lisansıyla depoda durur.
 
 <details>
 <summary>Forma ile başka neler modellenebilir (topluluktan 20 obje)</summary>
@@ -188,10 +188,10 @@ deponun kendi katkısı [yukarıdaki tabloda](#bu-depo-ne-ekledi).
 | Doğrulandı | Henüz doğrulanmadı |
 |---|---|
 | Linux'ta render (Ubuntu, RTX 4050; ortam değişkeni gerekmeden) | Bu sürümle baştan sona üretilmiş tam bir film |
-| Zorunlu inceleme adımını sıfır bağlamlı bir ajanın izlemesi | `prop-builder`ın son hali: örnek okuma, başlık bloğu ve renk rolleri eklendikten sonra bir daha çalıştırılmadı |
+| Zorunlu inceleme adımını sıfır bağlamlı bir ajanın izlemesi | Ana oturumun siparişi kendiliğinden verip `prop-builder`ı arka planda başlatması |
 | Türkçe seslendirme ve gömülü altyazı (bir kısa filmde) | Müzik: son deneme filminde atlandı |
 | Tek bir Forma objesinin çizgi film görünümünden temiz geçmesi | Küçük parçalı ya da ince pahlı objelerin aynı görünümde nasıl çıktığı |
-| `prop-builder`ın ilk haliyle üç obje üretmesi | macOS ve Windows (upstream denedi, bu depo denemedi) |
+| `prop-builder`ın son haliyle, ajan tipi kayıtlı olmadan iki obje üretmesi | macOS ve Windows (upstream denedi, bu depo denemedi) |
 
 Son deneme filminin kareleri: [Forma ile yapılmış kule, çizgi film görünümünde](docs/demo/ours/eiffel-smoke-test.jpg)
 solda; şablonun karakteri sağda.

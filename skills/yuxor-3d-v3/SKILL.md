@@ -111,7 +111,8 @@ agent builds the props. Nothing has to be installed for it. Launch it in the cur
   `You are the prop-builder. Read <skill folder>/agents/prop-builder.md and follow it as your instructions.
   Brief: <path of the filled BRIEF.md>. Skill folder: <skill folder>.`
 
-`<skill folder>` is the folder this SKILL.md was loaded from. Both ways run the same instructions.
+`<skill folder>` is the folder this SKILL.md was loaded from. Both ways run the same instructions. The second
+way has been run once end to end: two props built to the format below, nothing written outside the output folder.
 
 1. **Order.** Fill `templates/forma/BRIEF.md`: one block per prop with what it is, its real size, the parts that
    move or get their own colour, which side is the front and how close the camera gets. Check

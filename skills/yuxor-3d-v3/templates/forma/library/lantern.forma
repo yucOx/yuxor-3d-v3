@@ -1,0 +1,61 @@
+# @title: 1900 Street Gas Lantern
+# @desc: Period street gas lamp: lathed cast-iron stepped base and tapered pole with collars, square lantern cage with corner posts, door edge bar and hinge knuckles on the front (-Y), pyramidal cap with ball finial. Parts: lantern (all ironwork, nothing moves) + lantern_glass (cage glass, solid block for a code-side translucent material).
+# @param lantern_w = 45 | 35..60 | Base plate diameter (cm)
+# @param lantern_h = 350 | 250..450 | Total height (cm)
+units("cm")
+lantern_w = 45
+lantern_h = 350
+
+_base_r   = lantern_w / 2   # 22.5
+_pole_top = lantern_h - 94  # cage stack above this is 94 cm
+
+# Lathed base + pole + flare collar under the cage, one watertight revolve.
+# Collar top rises 2 cm INTO the cage floor so the joint is a volumetric overlap.
+_stem = revolve([
+  (0, 0), (_base_r, 0), (_base_r, 3.5),
+  (_base_r - 4, 3.5), (_base_r - 4, 7),
+  (_base_r - 8, 7), (_base_r - 8, 10.5),
+  (9.5, 13.5), (7.2, 21),
+  (6.4, 46), (6.9, 50), (6.4, 54),
+  (5.3, 142), (5.8, 146), (5.3, 150),
+  (4.6, _pole_top - 8), (8.4, _pole_top - 4), (8.4, _pole_top + 2), (0, _pole_top + 2)
+], segs=32)
+
+# Square cage: floor plate, four corner posts, roof plate.
+# Posts run 2 cm into the floor and 1 cm into the roof plate (no coplanar contacts).
+_cage_floor = box(34, 34, 3.5, z0=_pole_top) | bevel(all, 0.8)
+_post_v = box(5.5, 5.5, 41, z0=_pole_top + 2) | bevel(vertical, 0.6)
+_cage_top = box(35, 35, 4.5, z0=_pole_top + 42) | bevel(all, 1)
+_pp = 34/2 - 5.5/2   # corner post offset
+
+# Front door edge bar with three hinge knuckles, facing -Y (z moves are absolute)
+_door_bar = box(3.2, 2.6, 37, z0=_pole_top + 2) | move(-12, -17.8, 0)
+_knuckle = cyl(1.5, 3, segs=24, axis=y) | move(-12, -18.5, _pole_top)
+
+# Pyramidal cap (base tucked 1 cm into the roof plate, 34 wide vs plate 35),
+# ball finial, tip
+_cap = loft([
+  (_pole_top + 45.5, [(-17, -17), (17, -17), (17, 17), (-17, 17)]),
+  (_pole_top + 76,   [(-3.5, -3.5), (3.5, -3.5), (3.5, 3.5), (-3.5, 3.5)])
+])
+_ball = sphere(4.5) | move(0, 0, _pole_top + 79.5)
+# cone is origin-centred: +88 puts its base at +83 and top exactly at lantern_h
+_tip = cone(1.7, 0.5, 11) | move(0, 0, _pole_top + 88)
+
+lantern = _stem
+  | add(_cage_floor)
+  | add(_post_v | move( _pp,  _pp, 0))
+  | add(_post_v | move(-_pp,  _pp, 0))
+  | add(_post_v | move( _pp, -_pp, 0))
+  | add(_post_v | move(-_pp, -_pp, 0))
+  | add(_cage_top)
+  | add(_door_bar)
+  | add(_knuckle | move(0, 0, 5))
+  | add(_knuckle | move(0, 0, 20))
+  | add(_knuckle | move(0, 0, 35))
+  | add(_cap) | add(_ball) | add(_tip)
+  | mat("primary", color=(0.13, 0.16, 0.15))
+
+# Solid glass block filling the cage; ends tucked inside floor and roof plates
+lantern_glass = box(23, 23, 43, z0=_pole_top) | bevel(all, 1)
+  | mat("accent", color=(1.0, 0.92, 0.68), transmission=0.5)

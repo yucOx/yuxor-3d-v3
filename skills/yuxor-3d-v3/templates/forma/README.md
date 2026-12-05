@@ -36,6 +36,8 @@ Remotion'da yükleme: `useFormaProps("<film>/props.glb", make)` — `FormaProps.
 - glb **metre** ve **Y-up** çıkar, `units()` ne derse desin: `units("cm")` + `cyl(4.6, ..)` → 0.098 birim genişlik.
 - Forma'nın kendi uzayı **Z-up**'tır: `box(genişlik, derinlik, YÜKSEKLİK)` — yükseklik SON eksendir.
 - İlkel şekiller orijinin **ortasında**dur; tabanı `z = 0`'a koymak için `z0=0` (ya da `| align_z0(z)`).
+- Üst üste yığarken yükseklik de `z0` ile verilir: `| move(0, 0, h)` yalnızca merkezi kaydırır, taban
+  `h − yükseklik/2`'ye gelir.
 - Objenin **ön yüzü** Forma'da `-Y` yönüdür; glb'de `+Z` olur (three.js'te varsayılan kamera tarafı).
 - Script `mat()` çağırmadıkça glb'de **malzeme yok**tur; malzemeyi kodda ver (`make`).
 - `bevel(vertical, w)` silindirde 0 kenar bulur → `top_rim` / `bottom_rim` kullan (`all` kutuda çalışır).
@@ -46,8 +48,8 @@ Remotion'da yükleme: `useFormaProps("<film>/props.glb", make)` — `FormaProps.
 
 ## Kütüphane
 
-`library/` altında hazır objeler var (petri kabı, kavanoz, tepsi, mikroskop, tabure, gazyağı lambası):
-kaynak `.forma` + önizleme + `index.md`.
+`library/` altında hazır objeler var (petri kabı, kavanoz, tepsi, mikroskop, tabure, gazyağı lambası, ahşap
+sandık, sokak lambası): kaynak `.forma` + önizleme + `index.md`.
 
 ## Renk ipuçları
 
@@ -69,6 +71,8 @@ klasöründeki hazine sandığı, glb'deki renklerle Remotion'da render edildi (
   Çok sayıda küçük parçalı ya da ince pahlı objeler görünümde henüz kontrol edilmedi.
   `docs/demo/forma-props-remotion.jpg` düz ışık altında `MeshToonMaterial` ile çekildi;
   `docs/demo/forma-props-studio.png` Forma'nın kendi 4 açılı önizlemesidir.
-- `prop-builder` ajanı üç objeyle (mikroskop, tabure, gazyağı lambası) bir kez baştan sona çalıştırıldı: üçü de
-  üretildi ve kendi kendini kontrol etti. İlk testte brief şablonundaki ana oturum notlarını kendi işi sanıp
-  skill klasörüne yazdı. O notlar brief'ten çıkarıldı; ajana "skill klasörüne yazma, git çalıştırma" kuralı eklendi.
+- `prop-builder` ajanı iki kez baştan sona çalıştırıldı. İlk koşuda (ilk hâli) üç obje üretti ama brief
+  şablonundaki ana oturum notlarını kendi işi sanıp skill klasörüne yazdı; o notlar brief'ten çıkarıldı, ajana
+  "skill klasörüne yazma, git çalıştırma" kuralı eklendi. İkinci koşuda (son hâli, ajan tipi kayıtlı olmadan
+  genel amaçlı ajan üzerinden başlatıldı) ahşap sandık ve sokak lambasını üretti: başlık bloğu, renk rolleri ve
+  klasör sınırı uygulandı, yalnızca çıktı klasörüne yazdı.

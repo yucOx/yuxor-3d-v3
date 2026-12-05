@@ -1,0 +1,31 @@
+# @title: Wooden Shipping Crate
+# @desc: Wooden transport crate: recessed plank body, four vertical corner reinforcement posts, matching top and bottom edge frames. One single part, nothing moves.
+# @param crate_w = 80 | 50..120 | Crate width (cm)
+# @param crate_d = 60 | 40..100 | Crate depth (cm)
+# @param crate_h = 60 | 40..100 | Crate height (cm)
+units("cm")
+crate_w = 80
+crate_d = 60
+crate_h = 60
+
+_ft   = 4   # edge frame rim height
+_fw   = 6   # edge frame wall thickness
+_post = 8   # corner post cross section
+
+# Recessed plank body between the frames
+_body = box(crate_w - 2*_fw - 4, crate_d - 2*_fw - 4, crate_h - 2*_ft, z0=_ft) | bevel(vertical, 1)
+
+# Picture-frame rim used for both the bottom and the top edge
+_frame = box(crate_w, crate_d, _ft, z0=0) | cut(box(crate_w - 2*_fw, crate_d - 2*_fw, _ft, z0=0)) | bevel(vertical, 0.8)
+
+# Vertical reinforcement slat at each corner
+_post_v = box(_post, _post, crate_h - 2*_ft, z0=_ft) | bevel(vertical, 0.8)
+
+crate = _frame
+  | add(_frame | move(0, 0, crate_h - _ft))
+  | add(_post_v | move( crate_w/2 - _post/2,  crate_d/2 - _post/2, 0))
+  | add(_post_v | move(-crate_w/2 + _post/2,  crate_d/2 - _post/2, 0))
+  | add(_post_v | move( crate_w/2 - _post/2, -crate_d/2 + _post/2, 0))
+  | add(_post_v | move(-crate_w/2 + _post/2, -crate_d/2 + _post/2, 0))
+  | add(_body)
+  | mat("primary", color=(0.78, 0.62, 0.42))

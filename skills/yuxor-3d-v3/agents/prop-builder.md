@@ -27,7 +27,9 @@ Your job is geometry that reads.
 1. Write `<output folder>/<prop>.forma`. Conventions that the main session relies on:
    - `units("cm")` and real-world size.
    - The prop stands on `z = 0`, origin at the centre of its base. Primitives are centred on the origin by
-     default, so give them `z0=0` (or `| align_z0(z)`); a part that sits on another part starts at that part's top.
+     default, so give them `z0=0` (or `| align_z0(z)`). The same for stacking: a primitive that sits on top of
+     another part at height h gets `z0=h`. `| move(0, 0, h)` only moves its centre, so its base would end up at
+     h minus half its height.
    - The front of the prop faces `-Y` in Forma (it becomes `+Z` in the glb, the default camera side in three.js).
    - One named part per piece that moves or gets its own colour: `<prop>`, `<prop>_lid`, `<prop>_handle`
      (lowercase ascii, no spaces). Everything that never moves apart is ONE part.
