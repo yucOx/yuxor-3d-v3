@@ -45,7 +45,21 @@ Remotion'da yükleme: `useFormaProps("<film>/props.glb", make)` — `FormaProps.
 
 ## Kütüphane
 
-`library/` altında hazır objeler var (petri kabı, kavanoz, tepsi): kaynak `.forma` + önizleme + `index.md`.
+`library/` altında hazır objeler var (petri kabı, kavanoz, tepsi, mikroskop, tabure, gazyağı lambası):
+kaynak `.forma` + önizleme + `index.md`.
+
+## Renk ipuçları
+
+Obje betiği her parçayı bir renk rolüyle bitirirse (`| mat("primary", color=(r, g, b))`; roller: `primary`,
+`secondary`, `trim`, `accent`, `emissive`), `useFormaProps()` bu rolü ve rengi `make(name, hint)` ile ana oturuma
+verir. Görünümün malzemesi yine kodda seçilir; ipucu yalnızca başlangıç rengi içindir. Doğrulandı: `examples/`
+klasöründeki hazine sandığı, glb'deki renklerle Remotion'da render edildi (`docs/demo/forma-colour-hints.jpg`).
+
+## Örnek betikler
+
+`examples/`: Apache-2.0 lisanslı beş çok parçalı obje (nexu-io/opengame'den, atıf `examples/NOTICE.md`'de).
+`prop-builder` ajanı modellemeden önce ikisini okur; ajanın yazdığı her betik aynı başlık bloğunu taşır
+(`@title`, `@desc`, `@movable`, `@param`).
 
 ## Doğrulanma durumu
 

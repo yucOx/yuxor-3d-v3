@@ -18,7 +18,9 @@ Your job is geometry that reads.
 3. `<Skill folder>/templates/forma/library/index.md` — when a library prop is close to what the brief asks,
    copy its `.forma` and adapt it instead of starting from zero, and say so in your report.
 4. The language reference: `npx -y -p forma-3d forma-3d spec` (about 60 lines). Worked examples:
-   `<Skill folder>/templates/forma/props.forma` and the files in `library/`.
+   `<Skill folder>/templates/forma/props.forma` and the files in `library/`. Before you model anything with more
+   than one part, read two exemplars from `<Skill folder>/templates/forma/examples/` (they are written in metres;
+   copy their structure, not their game-kit style).
 
 ## Method, per prop
 
@@ -31,6 +33,13 @@ Your job is geometry that reads.
      (lowercase ascii, no spaces). Everything that never moves apart is ONE part.
    - Helper shapes that are not parts start with `_` (`_foot`, `_arm`): under `--scene` every name without `_`
      is exported as its own part.
+   - Start the file with a header the main session reads:
+     `# @title: <prop name>`, `# @desc: <what it is and which parts move>`,
+     `# @movable: <part>, <part>` (omit when nothing moves), and one
+     `# @param <name> = <value> | <min>..<max> | <what it is>` per main dimension, each with its variable below.
+   - End every part with a colour role: `| mat("primary", color=(r, g, b))`. Roles: `primary`, `secondary`,
+     `trim`, `accent`, `emissive`. The look replaces the material, but the main session takes the role and the
+     colour as its hint, so a part without a role arrives in the default colour.
 2. Build the file: `npx -y -p forma-3d forma-3d eval --scene --strict --out <output folder>/<prop>.glb <prop>.forma`
    Always pass `--scene`: without it only the last part is exported, merged into one unnamed mesh.
 3. Preview: `npx -y -p forma-3d forma-3d render --scene --out <output folder>/previews/<prop>.png <prop>.forma`

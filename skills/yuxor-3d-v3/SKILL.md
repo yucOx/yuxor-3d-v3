@@ -125,6 +125,11 @@ check `npx -y -p forma-3d forma-3d render --scene --out props.png props.forma` (
 
 - Nothing to install: `npx -y -p forma-3d forma-3d spec` prints the language reference.
 - `templates/forma/demo.tsx` is a standalone turntable composition for the look check.
+- Colour hints: every part the agent writes ends with a colour role (`mat("primary", color=(r, g, b))`; roles
+  primary / secondary / trim / accent / emissive) and `useFormaProps()` hands that role and colour to
+  `make(name, hint)`, so the look's material starts from the modeller's colour. Verified once with an example prop.
+- `templates/forma/examples/`: five multi-part exemplars (Apache-2.0, from nexu-io/opengame; metres). The agent
+  reads two before modelling and writes the same header block (`@title`, `@desc`, `@movable`, `@param`).
 - Verified here (forma-3d 0.4.5): the glb is in METRES and Y-up whatever `units()` says and carries NO materials
   unless the script calls `mat()`; Forma itself is Z-up, so `box(w, d, h)` takes the HEIGHT last; primitives are
   centred on the origin (`z0=0` puts the base on z = 0); the prop's front faces `-Y` in Forma and becomes `+Z`

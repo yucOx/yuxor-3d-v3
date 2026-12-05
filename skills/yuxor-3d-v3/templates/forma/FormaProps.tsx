@@ -11,11 +11,15 @@ import { useLoader } from "@react-three/fiber";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import * as THREE from "three";
 
-export type FormaPart = { name: string; mesh: THREE.Mesh; size: THREE.Vector3; min: THREE.Vector3; max: THREE.Vector3 };
+export type FormaPart = {
+  name: string; mesh: THREE.Mesh; size: THREE.Vector3; min: THREE.Vector3; max: THREE.Vector3;
+  /** colour hint from the script's mat() call: the role name and the colour (both undefined when it gave none) */
+  role?: string; color?: THREE.Color;
+};
 
 export const useFormaProps = (
   file: string,
-  make: (partName: string) => THREE.Material,
+  make: (partName: string, hint?: { role: string; color: THREE.Color }) => THREE.Material,
 ): { root: THREE.Group; parts: Record<string, FormaPart> } => {
   const gltf = useLoader(GLTFLoader, staticFile(file));
   return React.useMemo(() => {
@@ -27,10 +31,13 @@ export const useFormaProps = (
       m.geometry.computeBoundingBox();
       const min = m.geometry.boundingBox!.min.clone(), max = m.geometry.boundingBox!.max.clone();
       const name = m.name || `part${Object.keys(parts).length}`;
-      m.material = make(name);
+      // the glb's own material is only a hint the modeller left (role name + colour); the look's material replaces it
+      const src = (Array.isArray(m.material) ? m.material[0] : m.material) as THREE.MeshStandardMaterial | undefined;
+      const role = src?.name || undefined, color = src?.color ? src.color.clone() : undefined;
+      m.material = make(name, role && color ? { role, color } : undefined);
       m.castShadow = true;
       m.receiveShadow = true;
-      parts[name] = { name, mesh: m, size: max.clone().sub(min), min, max };
+      parts[name] = { name, mesh: m, size: max.clone().sub(min), min, max, role, color };
     });
     return { root, parts };
   }, [gltf, make]);
