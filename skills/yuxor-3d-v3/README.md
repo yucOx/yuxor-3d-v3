@@ -23,11 +23,13 @@ README explains how a short gets made, what this fork adds, and how Forma and th
 
 ```bash
 cp -r skills/yuxor-3d-v3 ~/.claude/skills/        # from the repository root
-node ~/.claude/skills/yuxor-3d-v3/scripts/install-agents.mjs
 ```
 
 Then start a new Claude Code session and ask for a short, for example:
 *"Use the yuxor-3d-v3 skill and make a short about the first elevator brake."*
+
+The `prop-builder` subagent needs no separate install: `SKILL.md` has the session launch it. To register it as
+a permanent agent type instead, run `node ~/.claude/skills/yuxor-3d-v3/scripts/install-agents.mjs`.
 
 ## Lineage
 

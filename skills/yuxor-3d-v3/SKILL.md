@@ -103,8 +103,13 @@ lids, threaded or bevelled hard-surface objects (dishes, jars, lamps, instrument
 characters (they are drawn cards), terrain and anything flat.
 
 **Build order (the two run in parallel):** the main session writes the story and the cast while the `prop-builder`
-agent builds the props. Install the agent once with `node <skill>/scripts/install-agents.mjs`, then start a new
-session.
+agent builds the props. Nothing has to be installed for it. Launch it in the current session with the Agent tool:
+- if `prop-builder` is listed among the available agent types, use `subagent_type: "prop-builder"`;
+- otherwise use `subagent_type: "general-purpose"` with `model: "sonnet"` and this prompt:
+  `You are the prop-builder. Read <skill folder>/agents/prop-builder.md and follow it as your instructions.
+  Brief: <path of the filled BRIEF.md>. Skill folder: <skill folder>.`
+
+`<skill folder>` is the folder this SKILL.md was loaded from. Both ways run the same instructions.
 
 1. **Order.** Fill `templates/forma/BRIEF.md`: one block per prop with what it is, its real size, the parts that
    move or get their own colour, which side is the front and how close the camera gets. Check

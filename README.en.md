@@ -118,11 +118,11 @@ installed: Remotion downloads its own headless browser.
 git clone https://github.com/yucOx/yuxor-3d-v3
 mkdir -p ~/.claude/skills
 cp -r yuxor-3d-v3/skills/yuxor-3d-v3 yuxor-3d-v3/skills/yuxor-3d-v3-captions ~/.claude/skills/
-node ~/.claude/skills/yuxor-3d-v3/scripts/install-agents.mjs   # the prop-builder subagent
 claude
 ```
 
-Skills and agents are read when a session starts; start a new session after installing.
+Skills are read when a session starts; start a new session after installing. The `prop-builder` subagent needs
+no separate install: the skill launches it in every session.
 
 Forma needs no separate install: it arrives on first use through `npx -y -p forma-3d ...`. Narration needs an
 optional ElevenLabs key (see [Settings](#settings)).

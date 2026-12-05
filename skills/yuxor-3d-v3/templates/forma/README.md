@@ -14,7 +14,8 @@ yüzünden yalnızca dış araç (CLI) olarak kullanılır; `forma-3d` npm paket
 | 3. Montaj | Ana oturum | Önizlemeyi brief ile karşılaştırır, glb'yi `public/<film>/` altına alır, `useFormaProps()` ile yükler, görünümün malzemesini verir, kahraman obje için 6 açılı kontrol çeker. |
 | 4. Biriktirme | Ana oturum | Genel kullanımlık objeleri `library/` klasörüne ekler. |
 
-Ajanı bir kere kur ve yeni oturum aç: `node <skill>/scripts/install-agents.mjs`
+Ajan ayrıca kurulmaz: skill onu oturum içinde kendi başlatır (SKILL.md, "Forma props" bölümü). İsteğe bağlı
+olarak `node <skill>/scripts/install-agents.mjs` onu kalıcı bir ajan tipi yapar.
 
 Ajan olmadan (tek basit obje) komutlar:
 

@@ -118,11 +118,11 @@ olur: Remotion kendi headless tarayıcısını indirir.
 git clone https://github.com/yucOx/yuxor-3d-v3
 mkdir -p ~/.claude/skills
 cp -r yuxor-3d-v3/skills/yuxor-3d-v3 yuxor-3d-v3/skills/yuxor-3d-v3-captions ~/.claude/skills/
-node ~/.claude/skills/yuxor-3d-v3/scripts/install-agents.mjs   # prop-builder alt ajanı
 claude
 ```
 
-Skill'ler ve ajanlar oturum açılırken okunur; kurulumdan sonra yeni oturum başlat.
+Skill'ler oturum açılırken okunur; kurulumdan sonra yeni oturum başlat. `prop-builder` alt ajanı ayrıca
+kurulmaz: skill onu her oturumda kendi başlatır.
 
 Forma ayrı kurulmaz: ilk kullanımda `npx -y -p forma-3d ...` ile gelir. Seslendirme için isteğe bağlı bir
 ElevenLabs anahtarı gerekir (bkz. [Ayarlar](#ayarlar)).
