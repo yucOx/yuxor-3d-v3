@@ -133,8 +133,10 @@ check `npx -y -p forma-3d forma-3d render --scene --out props.png props.forma` (
   Details: `templates/forma/README.md`.
 - MCP, optional: `npx -y -p forma-3d forma-3d-mcp` serves the same engine over stdio (`eval`, `inspect`, `tx`,
   `export`). Same results as the CLI; register it in Claude Code only if you prefer tool calls over Bash.
-- Not verified yet: a Forma prop inside a full template look (two-tone materials + ink pass). The demo still in
-  the repo (`docs/demo/forma-props-remotion.jpg`) is `MeshToonMaterial` under plain lights.
+- Seen in the look once: a Forma tower (lofts + bevelled platforms) rendered through the rail look with clean
+  ink outlines (`docs/demo/forma-in-look.jpg`, from a 10 s smoke-test draft). Props with many small parts or
+  fine bevels have not been checked in the look yet. `docs/demo/forma-props-remotion.jpg` is the plain
+  `MeshToonMaterial` demo.
 
 ## Templates
 - **Rail** (`templates/rail/`) — the default. Newest base; every acting and look upgrade. Use for everything

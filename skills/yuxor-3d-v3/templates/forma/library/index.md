@@ -13,5 +13,10 @@ Hepsi cm, origin tabanın ortası, taban `z = 0`, ön yüz `-Y`. Parça adları 
 | petri-dish | `petri_dish`, `petri_lid` | 9.8 çap x 1.05 | [petri-dish.forma](petri-dish.forma) · [önizleme](previews/petri-dish.png) | Kapak ayrı; üstüne kapatılmış |
 | jar | `jar`, `jar_lid` | 5.8 çap x 7.8 | [jar.forma](jar.forma) · [önizleme](previews/jar.png) | Ağzı açık gövde + ayrı kapak |
 | tray | `tray` | 40 x 30 x 1.6 | [tray.forma](tray.forma) · [önizleme](previews/tray.png) | Pahalı ahşap tepsi |
+| microscope | `microscope`, `microscope_tube`, `microscope_stage` | 20 x 40 x 29 | [microscope.forma](microscope.forma) · [önizleme](previews/microscope.png) | 1900 dönemi optik mikroskop; tüp arkaya yatık (derinlik bu yüzden 40) |
+| stool | `stool` | 32 x 32 x 45 | [stool.forma](stool.forma) · [önizleme](previews/stool.png) | Dört bacaklı yuvarlak ahşap tabure |
+| oil-lamp | `oil_lamp`, `oil_lamp_chimney` | 16 x 16 x 28 | [oil-lamp.forma](oil-lamp.forma) · [önizleme](previews/oil-lamp.png) | Gazyağı lambası; baca opak modellendi, cam malzeme kodda verilmeli |
+
+Son üç obje `prop-builder` ajanıyla üretildi (ilk ajan testi).
 
 Yeni obje eklerken: `.forma` + `previews/<obje>.png` + bu tabloya bir satır.

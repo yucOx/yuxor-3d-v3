@@ -1,0 +1,17 @@
+# Wicked kerosene lamp: flared foot, wide glass reservoir, burner collar, wick knob at the front.
+# Centimetres; origin = centre of the base; stands on z = 0. Front faces -Y (becomes +Z in the glb).
+# Parts: oil_lamp (foot + body + wick knob), oil_lamp_chimney (glass chimney)
+units("cm")
+
+# Lathed body: flared foot, straight-sided wide fount, shoulder, burner collar.
+_body = revolve([(0,0),(7.6,0),(8.0,0.9),(7.3,1.8),(7.8,2.6),(7.5,6.8),(7.0,8.8),(6.0,10.4),
+                 (4.4,11.9),(3.0,13.0),(2.9,13.5),(3.4,13.8),(3.4,15.0),(3.0,15.4),(0,15.4)], segs=32)
+
+# Wick knob on the front of the burner: a shaft and a flat thumbwheel.
+_knob_shaft = cyl(1.4, 2.0, axis=y) | move(0,-3.6,12.4)
+_knob_head  = cyl(2.2, 1.2, axis=y) | move(0,-4.6,12.4)
+
+oil_lamp = add(_body, add(_knob_shaft,_knob_head))
+
+# Glass chimney: a mostly straight bell that flares only at the top.
+oil_lamp_chimney = revolve([(3.1,14.6),(3.1,21.0),(3.3,23.4),(4.1,25.8),(5.1,27.2),(4.8,27.9),(0,27.9)], segs=32) | shell(0.55, open_top=true)

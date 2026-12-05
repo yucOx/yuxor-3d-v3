@@ -47,9 +47,13 @@ Remotion'da yükleme: `useFormaProps("<film>/props.glb", make)` — `FormaProps.
 
 `library/` altında hazır objeler var (petri kabı, kavanoz, tepsi): kaynak `.forma` + önizleme + `index.md`.
 
-## Henüz doğrulanmadı
+## Doğrulanma durumu
 
-- Forma objesinin tam şablon görünümünde (iki tonlu malzeme + çizgi pass'i + lens) işleyişi. Repodaki
+- Şablon görünümünde bir kez görüldü: Forma ile yapılmış bir kule (loft + pahlı platformlar) rail görünümünün
+  iki tonlu gölgelemesinden ve çizgi pass'inden temiz çizgilerle geçti (`docs/demo/forma-in-look.jpg`).
+  Çok sayıda küçük parçalı ya da ince pahlı objeler görünümde henüz kontrol edilmedi.
   `docs/demo/forma-props-remotion.jpg` düz ışık altında `MeshToonMaterial` ile çekildi;
   `docs/demo/forma-props-studio.png` Forma'nın kendi 4 açılı önizlemesidir.
-- `prop-builder` ajanının kısa film üretiminde işleyişi.
+- `prop-builder` ajanı üç objeyle (mikroskop, tabure, gazyağı lambası) bir kez baştan sona çalıştırıldı: üçü de
+  üretildi ve kendi kendini kontrol etti. İlk testte brief şablonundaki ana oturum notlarını kendi işi sanıp
+  skill klasörüne yazdı. O notlar brief'ten çıkarıldı; ajana "skill klasörüne yazma, git çalıştırma" kuralı eklendi.

@@ -1,0 +1,30 @@
+# 1900s cast-iron optical microscope: heavy foot, curved arm, angled body tube, specimen stage.
+# Centimetres; origin = centre of the base; stands on z = 0. Front faces -Y (becomes +Z in the glb):
+# the stage and the objective end of the tube point at the camera.
+# Parts: microscope (foot + column + arm), microscope_tube (body tube + eyepiece), microscope_stage
+units("cm")
+
+# --- foot: two stacked cast-iron slabs, the upper one narrower ---
+_foot_low  = box(20, 27, 3.5, z0=0) | bevel(all, 0.8) | move(0, 3.5, 0)
+_foot_top  = box(14, 20, 1.8, z0=0) | bevel(all, 0.5) | move(0, 5.5, 3.5)
+
+# --- column: tapered cast pillar at the back ---
+_column = loft([(4,  [(-3.5,8.0),(3.5,8.0),(3.5,14.0),(-3.5,14.0)]),
+                (26, [(-2.8,8.6),(2.8,8.6),(2.8,13.4),(-2.8,13.4)])])
+
+# --- arm: curved sweep from the top of the column forward to the body tube ---
+_arm = tube([(0,11.0,26.0),(0,10.8,28.5),(0,10.0,30.6),(0,8.6,32.0),(0,6.6,32.9),(0,4.4,33.3),(0,1.2,33.3)], r=1.9)
+
+microscope = add(add(_foot_low,_foot_top), add(_column,_arm))
+
+# --- body tube: built upright, then tilted back 22.4 deg so the eyepiece is at the rear ---
+_nose     = cone(1.2, 1.7, 3.2, z0=0)
+_barrel   = cyl(1.7, 13.0, z0=0) | move(0,0,2.4)
+_eyepiece = cyl(1.5, 5.5, z0=0) | move(0,0,15.2)
+_eyelip   = cyl(1.9, 1.3, z0=0) | move(0,0,14.7)
+microscope_tube = add(add(_nose,_barrel), add(_eyepiece,_eyelip)) | rot(-22.4, 0, 0) | move(0, -4, 20.5)
+
+# --- stage: plate in front of the column with a bracket reaching back to it ---
+_plate   = box(11, 10, 1.2, z0=0) | bevel(all, 0.3) | move(0, -7, 17.5)
+_bracket = box(2.6, 12, 1.2, z0=0) | bevel(all, 0.2) | move(0, 6.0, 17.5)
+microscope_stage = add(_plate,_bracket)

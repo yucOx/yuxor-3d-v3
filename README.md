@@ -18,7 +18,7 @@ render edilir.
 | Review | Taze reviewer ajanı zorunlu; kendi render'ına kendi karar vermek sayılmıyor. Ajan puanı 8.5+ ve kritik sorun sıfır olmadan final render yok. | Sıfır bağlamlı bir ajanla bir kez denendi |
 | Altyazı | Gömülü tek satır altyazı varsayılan. Yeşil ekran altyazı klibi (ayrı skill) isteğe bağlı. | Bir kısa film taslağında kullanıldı |
 | Türkçe ses | Türkçe için kullanılmış ElevenLabs yolu ve senaryo kuralları (`templates/tr/`). | Türkçede kullanıldı |
-| Forma | Sert yüzeyli sahne objelerini `.glb` olarak üreten opsiyonel dış araç (`templates/forma/`). Objeleri ayrı bir alt ajan (`prop-builder`) arka planda üretir; ana oturum sipariş verir ve sahneye yerleştirir. | Forma başlı başına doğrulandı; tam şablon görünümünde ve ajan film üretiminde henüz değil |
+| Forma | Sert yüzeyli sahne objelerini `.glb` olarak üreten opsiyonel dış araç (`templates/forma/`). Objeleri ayrı bir alt ajan (`prop-builder`) arka planda üretir; ana oturum sipariş verir ve sahneye yerleştirir. | Forma başlı başına doğrulandı; şablon görünümünde bir kuleyle bir kez görüldü; ajan 3 objeyle bir kez çalıştırıldı |
 | Minecraft skill'leri ve motoru | Değiştirilmedi. | Upstream'in doğrulamasına dayanır |
 
 ## Örnekler

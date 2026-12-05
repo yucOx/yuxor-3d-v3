@@ -20,11 +20,7 @@ Ana oturum bu dosyayı doldurur ve `prop-builder` ajanına verir. Ajan yalnızca
 ## <obje_adı 2>
 ...
 
-## Ajan dönünce (ana oturum)
-
-1. `previews/<obje>.png` dosyasına bak; brief'e uymuyorsa brief'i düzeltip aynı objeyi yeniden iste.
-2. `.glb` dosyasını `public/<film>/` altına kopyala, `useFormaProps()` ile yükle, görünümün malzemelerini ver
-   (`templates/forma/FormaProps.tsx`).
-3. Kahraman obje için pipeline'ın 5. adımındaki 6 açılı görünüm kontrolünü bu sahnede yap.
-4. Obje genel kullanımlıksa (kavanoz, lamba, masa...) `.forma` kaynağını ve önizlemesini skill'in
-   `templates/forma/library/` klasörüne ekle, `index.md`'ye bir satır yaz ve repoya commit et.
+---
+Bu dosya ajanın okuduğu SİPARİŞ'tir. Ajan dönünce yapılacaklar (önizlemeyi brief ile karşılaştırma,
+sahneye yerleştirme, malzeme, kütüphaneye ekleme) bu dosyaya YAZILMAZ; SKILL.md'nin "Forma props" bölümünün
+3. ve 4. adımlarındadır.

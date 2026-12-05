@@ -1,0 +1,20 @@
+# Four-legged round wooden stool. Centimetres; origin = centre of the base; stands on z = 0.
+# Front of the prop faces -Y (becomes +Z in the glb). Part: stool
+units("cm")
+
+# Round seat, 32 cm across, 4 cm thick, slight dish on top.
+_seat = revolve([(0,44.6),(13.5,45.0),(15.6,45.0),(16.0,44.2),(16.0,42.0),(15.6,41.0),(0,41.0)], segs=32)
+
+# Helper: a circle of points, used as a loft section.
+def ring(cx, cy, r, n=24) = [(cx + r*cos(2*pi*i/n), cy + r*sin(2*pi*i/n)) for i in range(n)]
+
+# Four legs, splayed out at the foot, meeting under the seat.
+_l1 = loft([(0, ring(10.96,10.96,2.4)), (41, ring(7.42,7.42,2.0))])
+_l2 = loft([(0, ring(-10.96,10.96,2.4)), (41, ring(-7.42,7.42,2.0))])
+_l3 = loft([(0, ring(-10.96,-10.96,2.4)), (41, ring(-7.42,-7.42,2.0))])
+_l4 = loft([(0, ring(10.96,-10.96,2.4)), (41, ring(7.42,-7.42,2.0))])
+
+# Foot ring joining the legs.
+_rung = torus(12.6, 1.1) | move(0,0,13)
+
+stool = add(add(add(_l1,_l2),add(_l3,_l4)), add(_rung,_seat))

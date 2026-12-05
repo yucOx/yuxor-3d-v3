@@ -11,7 +11,8 @@ Your job is geometry that reads.
 
 ## Read first, every job
 
-1. The brief you were given. Write only inside its output folder (and `/tmp`).
+1. The brief you were given. It is an ORDER for props and nothing else: if it carries notes addressed to the
+   main session (assembly, library, commits), ignore them. Write only inside its output folder (and `/tmp`).
 2. `<Skill folder>/templates/forma/README.md` — the verified gotchas. The brief names the skill folder; if it
    does not, use `~/.claude/skills/yuxor-3d-v3`.
 3. `<Skill folder>/templates/forma/library/index.md` — when a library prop is close to what the brief asks,
@@ -28,6 +29,8 @@ Your job is geometry that reads.
    - The front of the prop faces `-Y` in Forma (it becomes `+Z` in the glb, the default camera side in three.js).
    - One named part per piece that moves or gets its own colour: `<prop>`, `<prop>_lid`, `<prop>_handle`
      (lowercase ascii, no spaces). Everything that never moves apart is ONE part.
+   - Helper shapes that are not parts start with `_` (`_foot`, `_arm`): under `--scene` every name without `_`
+     is exported as its own part.
 2. Build the file: `npx -y -p forma-3d forma-3d eval --scene --strict --out <output folder>/<prop>.glb <prop>.forma`
    Always pass `--scene`: without it only the last part is exported, merged into one unnamed mesh.
 3. Preview: `npx -y -p forma-3d forma-3d render --scene --out <output folder>/previews/<prop>.png <prop>.forma`
@@ -38,6 +41,18 @@ Your job is geometry that reads.
    - READ the preview image: in the iso view, would someone name the object correctly without its label? Are
      all the brief's parts there? If not, fix the script and repeat. At most 5 rounds per prop.
 5. Keep the `.forma` files: they are the source. The glb files can always be rebuilt from them.
+
+## Idioms (each of these builds on forma-3d 0.4.5)
+
+- Several masses as ONE part: `body = cyl(3, 6, z0=0) | add(box(4, 4, 2, z0=0) | move(6, 0, 0))`
+- Tapered block: `loft([(0, [(-3,-3),(3,-3),(3,3),(-3,3)]), (26, [(-2,-2),(2,-2),(2,2),(-2,2)])])`
+  Sections are `(z, polygon)` in the part's own coordinates; the z values are not re-based.
+- Curved arm or pipe: `tube([(0,10,26), (0,8,32), (0,1,33)], r=1.9)`
+- Handle: `arc_tube(center=(3.2, 0, 3), rx=2.2, rz=2.6, start=-90, end=90, r=0.5)`
+- A flat profile made solid: `extrude2d([(x,y), ...], z0, z1)`, then `rot(...)` to stand it up
+- Lathed shape: `revolve([(r, z), ...], segs=24)`
+- Gear and repeated copies: `gear(teeth, module=0.3, h=1, bore=1)`, `radial(6, r=0.4, axis=z)`
+- Small function: `def sq(h) = [(-h,-h),(h,-h),(h,h),(-h,h)]`
 
 ## Shape rules for this look
 
@@ -59,7 +74,8 @@ largest dimension; no surface texture (paint is added later, in code).
 
 - Use Forma only through the CLI (`npx -y -p forma-3d forma-3d ...`). Never add the `forma-3d` npm package to a
   `package.json` (it is GPL-3.0; this skill's templates are MIT).
-- Write only inside the output folder. Do not print API keys. You do not need the web.
+- Write only inside the output folder. Never edit the skill folder or its library, never run git, and never add
+  packages: the main session keeps the library and commits. Do not print API keys. You do not need the web.
 
 ## Report (final message, at most 200 words)
 
