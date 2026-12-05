@@ -91,16 +91,18 @@ the summary does not cover a problem.
 > cast.ts/layout.ts — casting code also queries word times), fabricate timings, then re-time with real TTS/whisper.
 > Turkish voice and the embedded subtitles: see "Linux + Turkish pipeline", item 5.
 
-## Forma props (optional)
+## Props: Forma and the prop-builder agent
 
 Forma is a headless modelling kernel (Rust, GPL-3.0) with a short pipe language. Use it ONLY as an external prop
 generator: it writes `.glb` files that three.js loads. It does not animate, light or render video — everything
 that moves stays in the three.js/Remotion templates. Call it as a CLI subprocess; never add the `forma-3d` npm
 package as a dependency of these MIT templates.
 
-Reach for it when a hero prop or a piece of set furniture is awkward to build from three.js primitives: shells,
-lids, threaded or bevelled hard-surface objects (dishes, jars, lamps, instruments, machines). Skip it for
-characters (they are drawn cards), terrain and anything flat.
+This is the default route for the story's hero object and for set furniture: anything with shells, lids, threads,
+bevels or more than two primitives (dishes, jars, lamps, instruments, machines, vehicles, buildings that matter
+to the story). Build in three.js code only what is trivially one box, one cylinder or a flat surface, plus the
+world shell, terrain and characters (they are drawn cards). When you decide that a prop is too plain for Forma,
+say so in one line to the user; never silently model everything yourself.
 
 **Build order (the two run in parallel):** the main session writes the story and the cast while the `prop-builder`
 agent builds the props. Nothing has to be installed for it. Launch it in the current session with the Agent tool:
@@ -172,11 +174,13 @@ check `npx -y -p forma-3d forma-3d render --scene --out props.png props.forma` (
    Director plan: `npm run director -- plan stories/<slug>/SCRIPT.md --lean`; this session writes the draft it asks
    for, reruns until exit 0, and reads `out/director/<slug>/review.md`. The loop is in `references/DIRECTOR.md`.
 4. Shot plan in `story.ts` (copy the right template to `src/videos/<name>/`, register the composition in `src/Root.tsx`).
-5. World — set density and lighting **from the start**, not as a late pass. Hero shot first (target ≥ 6/10).
-   Hero prop (the story's object) = real 3D build with a 6-angle look sheet first (`bible/environment.md`).
-   Hard-surface hero props and set furniture come from Forma through the `prop-builder` agent (see "Forma
-   props"): write the prop brief as soon as the script is approved and launch the agent in the background, so
-   the props build while this session does steps 4-6. They still get the look's own materials here.
+5. **Props first, then the world.** Right after the script is approved, before any world code: list the story's
+   hero object and its set furniture, fill the prop brief (`templates/forma/BRIEF.md`) and launch the
+   `prop-builder` agent in the background (see "Props: Forma and the prop-builder agent"). Do it even when the
+   voice-over is not ready yet. Do not postpone it and do not model those props yourself: the point is that they
+   build while you work. While it builds — World: set density and lighting **from the start**, not as a late
+   pass. Hero shot first (target ≥ 6/10). The hero prop is a real 3D build with a 6-angle look sheet first
+   (`bible/environment.md`); when the agent returns, assemble the props and give them the look's own materials.
 6. Characters — grow the pose library; key every body change through `hit()`, never `smooth()`.
    Acting line per shot (thought → eyes first → action on the stressed word → hold) and physics timing for falls
    (`bible/characters.md`).

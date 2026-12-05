@@ -22,5 +22,5 @@ Ana oturum bu dosyayı doldurur ve `prop-builder` ajanına verir. Ajan yalnızca
 
 ---
 Bu dosya ajanın okuduğu SİPARİŞ'tir. Ajan dönünce yapılacaklar (önizlemeyi brief ile karşılaştırma,
-sahneye yerleştirme, malzeme, kütüphaneye ekleme) bu dosyaya YAZILMAZ; SKILL.md'nin "Forma props" bölümünün
+sahneye yerleştirme, malzeme, kütüphaneye ekleme) bu dosyaya YAZILMAZ; SKILL.md'nin "Props: Forma and the prop-builder agent" bölümünün
 3. ve 4. adımlarındadır.
