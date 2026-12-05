@@ -1,0 +1,4 @@
+# Storage jar with a separate lid. Centimetres; origin = centre of the base. Parts: jar, jar_lid
+units("cm")
+jar     = cyl(2.6, 7, z0=0) | shell(0.16, open_top=true)
+jar_lid = cyl(2.9, 0.8) | align_z0(7.0)

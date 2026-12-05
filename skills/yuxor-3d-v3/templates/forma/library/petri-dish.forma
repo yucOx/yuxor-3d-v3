@@ -1,0 +1,4 @@
+# Petri dish with its lid on. Centimetres; origin = centre of the base. Parts: petri_dish, petri_lid
+units("cm")
+petri_dish = cyl(4.6, 0.55, z0=0) | shell(0.18)
+petri_lid  = cyl(4.9, 0.9) | shell(0.1) | rot(180, 0, 0) | align_z0(0.15)

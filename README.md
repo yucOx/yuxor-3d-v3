@@ -18,7 +18,7 @@ render edilir.
 | Review | Taze reviewer ajanı zorunlu; kendi render'ına kendi karar vermek sayılmıyor. Ajan puanı 8.5+ ve kritik sorun sıfır olmadan final render yok. | Sıfır bağlamlı bir ajanla bir kez denendi |
 | Altyazı | Gömülü tek satır altyazı varsayılan. Yeşil ekran altyazı klibi (ayrı skill) isteğe bağlı. | Bir kısa film taslağında kullanıldı |
 | Türkçe ses | Türkçe için kullanılmış ElevenLabs yolu ve senaryo kuralları (`templates/tr/`). | Türkçede kullanıldı |
-| Forma | Sert yüzeyli sahne objelerini `.glb` olarak üreten opsiyonel dış araç (`templates/forma/`). | Başlı başına doğrulandı; tam şablon görünümünde henüz değil |
+| Forma | Sert yüzeyli sahne objelerini `.glb` olarak üreten opsiyonel dış araç (`templates/forma/`). Objeleri ayrı bir alt ajan (`prop-builder`) arka planda üretir; ana oturum sipariş verir ve sahneye yerleştirir. | Forma başlı başına doğrulandı; tam şablon görünümünde ve ajan film üretiminde henüz değil |
 | Minecraft skill'leri ve motoru | Değiştirilmedi. | Upstream'in doğrulamasına dayanır |
 
 ## Örnekler
@@ -57,6 +57,7 @@ Gerekli araçlar: Node 20+, Python 3, ffmpeg. Ses için (isteğe bağlı) bir El
 git clone https://github.com/yucOx/yuxor-3d-v3
 mkdir -p ~/.claude/skills
 cp -r yuxor-3d-v3/skills/yuxor-3d-v3 yuxor-3d-v3/skills/yuxor-3d-v3-captions ~/.claude/skills/
+node ~/.claude/skills/yuxor-3d-v3/scripts/install-agents.mjs   # prop-builder alt ajanı
 # minecraft skill'lerini de istersen:
 # cp -r yuxor-3d-v3/skills/minecraft-* ~/.claude/skills/ && node ~/.claude/skills/minecraft-story/scripts/install.mjs
 claude

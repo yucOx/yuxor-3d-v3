@@ -55,7 +55,7 @@ the summary does not cover a problem.
 | Motion presets (expressions, acting, mob, camera) + review rubric; plans name them instead of inventing motion | `presets/` (+ `bible/modes/minecraft.md`, "Motion presets") |
 | Painted look numbers (ink, lens, bloom, grade) | `bible/modes/painted.md` |
 | Minecraft environment mode: voxel sets from local Minecraft assets, asset extractor + manifest, VoxelSet schema, `mc-validate`, voxel renderer + `mc-preview` stills, 3D mobs + props + 2D cast cards, director plans voxel sets from SCRIPT.md (`World: minecraft`), phase status | `bible/modes/minecraft.md` |
-| Forma props: pipe language examples, export, loading in Remotion, verified gotchas | `templates/forma/README.md` |
+| Forma props: build order with the `prop-builder` agent, brief format, prop library, pipe examples, export, loading in Remotion, verified gotchas | `templates/forma/README.md`, `templates/forma/BRIEF.md`, `templates/forma/library/index.md` |
 | Turkish voice paths, script rules, embedded single-line subtitles | `templates/tr/README.md`, `templates/tr-subtitle/README.md` |
 
 
@@ -102,16 +102,35 @@ Reach for it when a hero prop or a piece of set furniture is awkward to build fr
 lids, threaded or bevelled hard-surface objects (dishes, jars, lamps, instruments, machines). Skip it for
 characters (they are drawn cards), terrain and anything flat.
 
+**Build order (the two run in parallel):** the main session writes the story and the cast while the `prop-builder`
+agent builds the props. Install the agent once with `node <skill>/scripts/install-agents.mjs`, then start a new
+session.
+
+1. **Order.** Fill `templates/forma/BRIEF.md`: one block per prop with what it is, its real size, the parts that
+   move or get their own colour, which side is the front and how close the camera gets. Check
+   `templates/forma/library/index.md` first and name the props to reuse. Hand the brief to `prop-builder` in the
+   background.
+2. **Build.** The agent returns, per prop, the pipe source `<prop>.forma`, `<prop>.glb` and a 4-view studio
+   preview, plus a short report. It never places props and never picks materials.
+3. **Assemble (main session).** Compare the preview with the brief; if it is off, fix the brief and re-order that
+   prop. Copy the glb to `public/<film>/`, load it with `useFormaProps()` from `templates/forma/FormaProps.tsx`,
+   give the parts the look's own materials, and run the hero-prop look sheet of pipeline step 5.
+4. **Keep.** After the film, generic props go into `templates/forma/library/` (source + preview + one row in
+   `index.md`).
+
+Without the agent (one simple prop): write `props.forma` yourself and run
+`npx -y -p forma-3d forma-3d eval --scene --strict --out public/<film>/props.glb props.forma`, then the shape
+check `npx -y -p forma-3d forma-3d render --scene --out props.png props.forma` (4-view studio PNG). Always pass
+`--scene`: without it only the last part is exported, merged into one unnamed mesh.
+
 - Nothing to install: `npx -y -p forma-3d forma-3d spec` prints the language reference.
-- `props.forma` -> one command writes the scene file, another gives a shape check without a render:
-  `npx -y -p forma-3d forma-3d eval --scene --strict --out public/<film>/props.glb props.forma`
-  `npx -y -p forma-3d forma-3d render --out props.png props.forma` (4-view studio PNG)
-- Load it with `useFormaProps()` from `templates/forma/FormaProps.tsx` (through `staticFile`, which works
-  headless on Linux). `templates/forma/demo.tsx` is a standalone turntable composition for the look check.
+- `templates/forma/demo.tsx` is a standalone turntable composition for the look check.
 - Verified here (forma-3d 0.4.5): the glb is in METRES and Y-up whatever `units()` says and carries NO materials
-  unless the script calls `mat()`; Forma itself is Z-up, so `box(w, d, h)` takes the HEIGHT last;
-  `bevel(vertical, w)` matches 0 edges on a cylinder (use `top_rim` / `bottom_rim`; `all` works on boxes) and a
-  too-wide bevel is silently clamped (watch for WARN). Details: `templates/forma/README.md`.
+  unless the script calls `mat()`; Forma itself is Z-up, so `box(w, d, h)` takes the HEIGHT last; primitives are
+  centred on the origin (`z0=0` puts the base on z = 0); the prop's front faces `-Y` in Forma and becomes `+Z`
+  (three.js's default camera side) in the glb; `bevel(vertical, w)` matches 0 edges on a cylinder (use `top_rim` /
+  `bottom_rim`; `all` works on boxes) and a too-wide bevel is silently clamped (watch for WARN).
+  Details: `templates/forma/README.md`.
 - MCP, optional: `npx -y -p forma-3d forma-3d-mcp` serves the same engine over stdio (`eval`, `inspect`, `tx`,
   `export`). Same results as the CLI; register it in Claude Code only if you prefer tool calls over Bash.
 - Not verified yet: a Forma prop inside a full template look (two-tone materials + ink pass). The demo still in
@@ -143,7 +162,9 @@ characters (they are drawn cards), terrain and anything flat.
 4. Shot plan in `story.ts` (copy the right template to `src/videos/<name>/`, register the composition in `src/Root.tsx`).
 5. World — set density and lighting **from the start**, not as a late pass. Hero shot first (target ≥ 6/10).
    Hero prop (the story's object) = real 3D build with a 6-angle look sheet first (`bible/environment.md`).
-   A hard-surface hero prop can come from Forma (see "Forma props"); it still needs the look's own materials.
+   Hard-surface hero props and set furniture come from Forma through the `prop-builder` agent (see "Forma
+   props"): write the prop brief as soon as the script is approved and launch the agent in the background, so
+   the props build while this session does steps 4-6. They still get the look's own materials here.
 6. Characters — grow the pose library; key every body change through `hit()`, never `smooth()`.
    Acting line per shot (thought → eyes first → action on the stressed word → hold) and physics timing for falls
    (`bible/characters.md`).

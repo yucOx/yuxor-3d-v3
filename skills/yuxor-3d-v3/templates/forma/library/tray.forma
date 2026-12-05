@@ -1,0 +1,3 @@
+# Wooden tray. Centimetres; origin = centre of the base. Part: tray
+units("cm")
+tray = box(40, 30, 1.6, z0=0) | bevel(all, 0.3)
