@@ -193,6 +193,9 @@ deponun kendi katkısı [yukarıdaki tabloda](#bu-depo-ne-ekledi).
 | Tek bir Forma objesinin çizgi film görünümünden temiz geçmesi | Küçük parçalı ya da ince pahlı objelerin aynı görünümde nasıl çıktığı |
 | `prop-builder`ın ilk haliyle üç obje üretmesi | macOS ve Windows (upstream denedi, bu depo denemedi) |
 
+Son deneme filminin kareleri: [Forma ile yapılmış kule, çizgi film görünümünde](docs/demo/ours/eiffel-smoke-test.jpg)
+solda; şablonun karakteri sağda.
+
 ## Ayarlar
 
 | Değişken | Ne için |

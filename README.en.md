@@ -194,6 +194,9 @@ this repository itself adds is [in the table above](#what-this-repository-adds).
 | One Forma prop passing cleanly through the cartoon look | How props with many small parts or fine bevels look in that look |
 | Three props built by the first `prop-builder` | macOS and Windows (upstream tried them, this repository did not) |
 
+Frames from the last smoke test: [the Forma-built tower in the cartoon look](docs/demo/ours/eiffel-smoke-test.jpg)
+on the left, a template character on the right.
+
 ## Settings
 
 | Variable | Used for |
