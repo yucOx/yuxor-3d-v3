@@ -1,34 +1,41 @@
-# Contributing
+# Katkı / Contributing
 
-Thanks for helping! Bug reports, docs fixes, new looks and story formulas are all welcome.
+## Türkçe
 
-## Good places to start
+Hata raporları, belge düzeltmeleri, yeni objeler ve yeni görünümler memnuniyetle karşılanır.
 
-- Issues labelled [`good first issue`](https://github.com/fahniazz/claude-shorts-skills/labels/good%20first%20issue) are small and self-contained.
-- Running the skills on macOS or Linux and reporting what breaks is very useful: they were built on Windows 11.
+- **Bir değişiklik, bir pull request.** Neyi ve neden değiştirdiğini kısa yaz.
+- **Commit başlığı:** `Alan: ne değişti` (örneğin `README: ...`, `yuxor-3d-v3: ...`).
+- **PR açmadan önce** CI ile aynı sözdizimi kontrollerini çalıştır:
 
-## Setup
-
-1. Fork and clone the repo.
-2. Install Node 20+, Python 3.10+ and ffmpeg. The video skills also need [Remotion](https://www.remotion.dev/) with `@remotion/three` in the project where you render.
-3. Copy the skill you are changing into `~/.claude/skills/` (see the README *Install* section) and try it in Claude Code.
-
-## Before you open a pull request
-
-- Keep one change per pull request, with a short description of what and why.
-- Run the same syntax check as CI:
   ```bash
-  python -m py_compile $(git ls-files '*.py')
+  python3 -m py_compile $(git ls-files '*.py')
   for f in $(git ls-files '*.mjs' '*.js'); do node --check "$f"; done
   ```
-- No personal paths (`C:\Users\...`, `E:\...`), API keys or `.env` files. Use the variables in the README *Settings* table.
-- No copyrighted reference frames, footage, music or characters. Sound effects must be recorded CC0 / free-licence files, credited in the skill docs.
-- For a new look or story formula, link one short (or a few frames) made with it, so reviewers can see that it works.
 
-## Reporting bugs
+- **Belgeler:** `README.md` (Türkçe) ve `README.en.md` (İngilizce) aynı içeriği taşır; birini değiştirince
+  öbürünü de güncelle. Göreceli bağlantıların bir dosyaya gittiğinden emin ol.
+- **Obje eklerken:** kaynağı `.forma`, önizlemesi ve `templates/forma/library/index.md`'ye bir satır.
+  Betik `npx -y -p forma-3d forma-3d eval --scene --strict` ile `ERR` ve `WARN` vermeden derlenmeli.
+- **Kurallar:** kişisel yol, API anahtarı ve `.env` dosyası commit edilmez. Telifli materyal (referans kare,
+  video, müzik, oyun dokusu, adı bilinen karakter) depoya girmez. Başkasının betiği yalnızca lisansı izin
+  veriyorsa ve atıfla eklenir.
+- **Upstream:** Minecraft skill'leri ve `engines/minecraft/` bu depoda değiştirilmez; onlara katkı
+  [upstream deposuna](https://github.com/fahniazz/claude-shorts-skills) yapılır.
 
-Open an issue with your OS, Node / Python versions, the skill and the command you ran, and the full error.
+## English
 
-## Code of conduct
+Bug reports, documentation fixes, new props and new looks are welcome.
 
-This project follows the [Contributor Covenant](CODE_OF_CONDUCT.md). Be kind.
+- **One change, one pull request**, with a short note on what changed and why.
+- **Commit subject:** `Area: what changed` (for example `README: ...`, `yuxor-3d-v3: ...`).
+- **Before you open a pull request**, run the same syntax checks as CI (commands above).
+- **Docs:** `README.md` (Turkish) and `README.en.md` (English) carry the same content; update both together,
+  and make sure every relative link resolves.
+- **Adding a prop:** the `.forma` source, its preview, and one row in `templates/forma/library/index.md`. The
+  script must build with `npx -y -p forma-3d forma-3d eval --scene --strict` without an `ERR` or `WARN` line.
+- **Rules:** no personal paths, API keys or `.env` files in commits. No copyrighted material (reference frames,
+  footage, music, game textures, named characters). Someone else's script is added only when its license allows
+  it, with attribution.
+- **Upstream:** the Minecraft skills and `engines/minecraft/` are not changed in this repository; contribute to
+  them in the [upstream repository](https://github.com/fahniazz/claude-shorts-skills).

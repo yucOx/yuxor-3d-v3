@@ -4,7 +4,7 @@ Public MIT repo of Claude Code skills for vertical shorts. People install them b
 
 - `skills/<name>/`: one folder per skill (`SKILL.md` + references, agents, scripts, templates). These are the public copies of the maintainer's `~/.claude/skills/`.
 - `engines/minecraft/`: the voxel renderer (Remotion + three.js + R3F, TypeScript, Node 24) and its Python tools (`scripts/mcshort`, `mccheck`, `mcsound`).
-- `README.md` Türkçe yazılır; İngilizce özeti dosyanın içinde `## English summary` başlığında durur.
+- `README.md` Türkçe, `README.en.md` İngilizce yazılır; ikisi aynı içeriği taşır. Birini değiştirince öbürünü de güncelle.
 
 ## Commands
 

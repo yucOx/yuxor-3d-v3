@@ -1,0 +1,252 @@
+# Yuxor 3D
+
+[**Türkçe**](README.md) · **English** · [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+
+**Yuxor 3D** is a skill package for [Claude Code](https://claude.com/claude-code) that makes vertical cartoon
+story shorts: 55-70 second videos for Shorts, TikTok and Reels, with two-dimensional characters in a
+three-dimensional world, thick ink outlines, gliding cameras, narration, music and sound effects.
+
+The picture does not come from a video generation model. Every frame is drawn on your own machine with three.js
+inside Remotion; the film is not a clip but a Remotion project you can edit.
+
+<img src="docs/demo/ours/molasses-short-tr.jpg" alt="Four frames from the first short made with this project" width="100%">
+
+*Four frames from the first short made with the first-generation line of this project (v1):
+"Boston'un Tatlı Selide Boğulduğu Gün", 76 seconds, Turkish narration and embedded subtitles.*
+
+## Why render with code
+
+- **Word-locked timing.** Every camera move is tied to a word the narrator says. Change the voice-over and the
+  shot plan follows it.
+- **Deterministic.** The same code and the same voice-over give the same video. Change one word, one light or
+  one prop and render again.
+- **Yours from the start.** Story, characters and voice begin in the script; the templates only bring the look
+  and the workflow.
+
+## How it works
+
+```mermaid
+flowchart LR
+    A["Story and sources"] --> B["Script"]
+    B --> C["Voice-over and word timings"]
+    C --> D["Shot plan"]
+    D --> E["World and characters"]
+    D --> F["Props: Forma + prop-builder"]
+    E --> G["Post-processing"]
+    F --> G
+    G --> H["Music and effects"]
+    H --> I["Review: fresh agents"]
+    I --> J["2K vertical render"]
+```
+
+### How a short gets made
+
+1. **Story and sources.** One surprising true story with a physical cause and effect. Every claim in the script
+   gets a row with an openable link in `sources.md`.
+2. **Script.** One beat per line. The formula: hook, escalation, an everyday analogy that explains why, the
+   lesson and a callback.
+3. **Voice-over.** The narration recording and its word timings (`words.json`). Timings come from a speech
+   recognition model or from ElevenLabs' character alignment.
+4. **Shot plan.** `story.ts` ties every shot to a word: cuts, glides, depth of field, impact shakes.
+5. **World and characters.** Sets are built from three.js geometry and code-painted textures. Characters are
+   drawn at runtime with Canvas 2D and stand in the scene as lit cards.
+6. **Props.** Hard-surface hero props and set furniture are produced with Forma by a separate subagent.
+7. **Post-processing.** Ink outlines, lens blur, bloom, tone mapping and colour grade.
+8. **Sound.** An original score ducked under the narration, and sound effects written against frame numbers.
+9. **Review.** Automatic gates plus fresh reviewer agents that did not build the film. The pass mark is 8.5/10.
+10. **Render and delivery.** 1440x2560 at 30 fps, with the subtitle file and the audio stems.
+
+## What this repository adds
+
+Yuxor 3D is a fork. Its foundation and most of its workflow come from upstream (see
+[Foundations and licenses](#foundations-and-licenses)). This repository contributes:
+
+| Area | Change |
+|---|---|
+| Linux rendering | The render scripts pick their defaults by platform: `vulkan` and Remotion's own headless browser on Linux, `angle` and system Chrome on Windows and macOS. No environment variables needed. |
+| Review | The session that built the film cannot grade its own render. No final render before a fresh reviewer agent has scored it. |
+| Subtitles | Embedded single-line subtitles are the default. A green-screen captions clip is a separate, optional skill. |
+| Turkish | The voice path used for Turkish and the script rules for it. |
+| Forma | An external modelling tool that produces hard-surface props as `.glb`; a prop library and CLI and MCP usage. |
+| `prop-builder` agent | A background subagent that builds props: it takes an order and delivers the source file, the model and a preview. |
+
+## Props: Forma and the `prop-builder` agent
+
+[Forma](https://github.com/wrong-nebula/forma) models hard-surface objects with a short pipe language and
+writes `.glb`. It brings no animation, materials or lighting; everything that moves in the 3D scene stays in
+this repository's templates. Forma is used only as an external tool, through its command line.
+
+```text
+# the arm of a 1900s optical microscope (shortened); centimetres
+_arm = tube([(0,11.0,26.0), (0,10.8,28.5), (0,10.0,30.6), (0,8.6,32.0)], r=1.9)
+```
+
+1. **Order.** The main session writes a short brief per prop: what it is, its real size, the separate parts,
+   the front, the camera distance ([`BRIEF.md`](skills/yuxor-3d-v3/templates/forma/BRIEF.md)).
+2. **Build.** The `prop-builder` agent works in the background and delivers, per prop, the pipe source, the
+   `.glb` file and a four-view preview. It never places props and never picks materials.
+3. **Assemble.** The main session loads the prop, gives it the look's material and renders the six-angle check
+   for the hero prop. Meanwhile the script and the shot plan keep being written.
+4. **Library.** Generic props accumulate in the repository, so later films do not rebuild the same jar.
+
+<p align="center">
+  <img src="docs/demo/ours/prop-builder-props.jpg" width="49%" alt="Three props built by the prop-builder agent"><img src="docs/demo/forma-colour-hints.jpg" width="24%" alt="A Forma prop loaded with its colour roles">
+</p>
+
+*Left: the props the `prop-builder` built in its first run (microscope, stool, oil lamp). Right: a Forma prop in
+Remotion, loaded with the colour roles from its script.*
+
+Props in the library: petri dish, jar, tray, microscope, stool and oil lamp
+([`templates/forma/library`](skills/yuxor-3d-v3/templates/forma/library)). Five multi-part example scripts are
+included under Apache-2.0.
+
+<details>
+<summary>What else can be modelled with Forma (20 props from the community)</summary>
+
+<img src="docs/demo/forma-community-props.jpg" width="100%" alt="20 Forma props from the nexu-io/opengame repository">
+
+These props come from the [nexu-io/opengame](https://github.com/nexu-io/opengame) repository (Apache-2.0) and
+were not made with this repository. All twenty build without errors on `forma-3d` 0.4.5.
+</details>
+
+## Install
+
+You need Node 20+, Python 3.10+, ffmpeg and at least 10 GB of free disk. On Linux, Chrome does not have to be
+installed: Remotion downloads its own headless browser.
+
+```bash
+git clone https://github.com/yucOx/yuxor-3d-v3
+mkdir -p ~/.claude/skills
+cp -r yuxor-3d-v3/skills/yuxor-3d-v3 yuxor-3d-v3/skills/yuxor-3d-v3-captions ~/.claude/skills/
+node ~/.claude/skills/yuxor-3d-v3/scripts/install-agents.mjs   # the prop-builder subagent
+claude
+```
+
+Skills and agents are read when a session starts; start a new session after installing.
+
+Forma needs no separate install: it arrives on first use through `npx -y -p forma-3d ...`. Narration needs an
+optional ElevenLabs key (see [Settings](#settings)).
+
+## Use
+
+In Claude Code:
+
+> Use the yuxor-3d-v3 skill and make a short about the collapse of the Broughton bridge, in Turkish.
+
+The skill first brings the story and its sources, shows you the script for approval, then follows the chain from
+the voice-over to the render. When props are needed, the `prop-builder` agent builds them in the background.
+
+Ready templates (`skills/yuxor-3d-v3/templates/`):
+
+| Template | Look |
+|---|---|
+| `rail` | The default. Painted world with ink outlines; the newest acting and camera upgrades. |
+| `bridge`, `palace` | The same painted look with other sets (a river bridge; a palace and night scenes). |
+| `court`, `diorama` | The PBR look: no world outlines, HDRI light; the diorama adds paper-cutout characters in a toy world. |
+
+## Repository layout
+
+```text
+yuxor-3d-v3/
+├─ skills/
+│  ├─ yuxor-3d-v3/                 # the main skill
+│  │  ├─ SKILL.md                  # the entry the agent reads: workflow, rules, pointers
+│  │  ├─ agents/prop-builder.md    # the subagent that builds props with Forma
+│  │  ├─ bible/                    # look, character, environment and camera rules
+│  │  ├─ references/               # workflow, rendering, audio, quality assurance, director plan
+│  │  ├─ presets/                  # motion presets and the review rubric
+│  │  ├─ scripts/install-agents.mjs
+│  │  └─ templates/
+│  │     ├─ rail/ bridge/ palace/ court/ diorama/   # ready film templates
+│  │     ├─ forma/                 # props: commands, examples, library, the loader component
+│  │     ├─ tr/ tr-subtitle/       # Turkish voice notes and the embedded subtitle component
+│  │     └─ audio/ scripts/        # audio and render scripts
+│  ├─ yuxor-3d-v3-captions/        # optional green-screen captions clip
+│  └─ minecraft-*/                 # unchanged from upstream
+├─ engines/minecraft/              # upstream's voxel engine, unchanged
+└─ docs/demo/                      # the images in this file
+```
+
+The Minecraft skills and engine were carried over from upstream unchanged and have not been tried in this
+repository.
+
+## Foundations and licenses
+
+| Layer | Source | License |
+|---|---|---|
+| 3D scene | [three.js](https://threejs.org/) 0.170 | MIT |
+| Video framework | [Remotion](https://www.remotion.dev/) 4 and React | Free for individuals and companies of up to three people; larger companies need a [paid company license](https://www.remotion.dev/docs/license/pricing) |
+| Origin of the skill | [fahniazz/claude-shorts-skills](https://github.com/fahniazz/claude-shorts-skills), itself derived from [mromidev/claude-animated-shorts](https://github.com/mromidev/claude-animated-shorts) | MIT |
+| Prop modelling | [Forma](https://github.com/wrong-nebula/forma), used only through its command line | GPL-3.0; not distributed with this repository |
+| Example props | Five scripts from [nexu-io/opengame](https://github.com/nexu-io/opengame) | Apache-2.0 |
+| Voice-over (optional) | ElevenLabs API | commercial |
+
+Most of the workflow, the look measurements, the review system and the Minecraft parts come from upstream. What
+this repository itself adds is [in the table above](#what-this-repository-adds).
+
+## What is verified
+
+| Verified | Not verified yet |
+|---|---|
+| Rendering on Linux (Ubuntu, RTX 4050; no environment variables) | A complete film made end to end with this version |
+| A zero-context agent following the mandatory review step | The final `prop-builder`: it has not been run again since example reading, the header block and colour roles were added |
+| Turkish voice-over and embedded subtitles (in one short) | Music: skipped in the last smoke test |
+| One Forma prop passing cleanly through the cartoon look | How props with many small parts or fine bevels look in that look |
+| Three props built by the first `prop-builder` | macOS and Windows (upstream tried them, this repository did not) |
+
+## Settings
+
+| Variable | Used for |
+|---|---|
+| `REMOTION_GL` | Optional override. When unset: `vulkan` on Linux, `angle` on Windows and macOS. |
+| `CHROME_PATH` | Optional browser path. `none` → Remotion's own headless browser (the default on Linux). |
+| `REMOTION_TMP` | Remotion's temp folder. Put it on a large drive for big asset sets. |
+| `ELEVENLABS_API_KEY` | For `templates/scripts/eleven_voice.py`. Environment variable or the project's `.env` file; never commit it. |
+| `ELEVEN_KEY` | For `templates/tr/gen_voice_el.py`. Same warning. |
+| `PYTHON` | The Python that the Node QA and render scripts call (`python3` on Linux and macOS). |
+
+## Troubleshooting
+
+- **No WebGL context on Linux.** Headless Chrome cannot open one with `angle` or `swiftshader`. The skill's
+  render scripts select `vulkan` themselves; when calling `npx remotion render` directly, pass `--gl=vulkan`.
+- **System Chrome crashes.** On Linux leave `CHROME_PATH` unset; Remotion uses its own headless browser.
+- **Blank frames.** Keep `three@0.170.0`, `postprocessing@6.36.6` and `@react-three/postprocessing@3.0.4`.
+  Newer `@react-three/postprocessing` renders blank frames under headless Remotion. Check with
+  `npm ls postprocessing three @react-three/postprocessing` (one copy of each).
+- **A skill or agent update does not show up.** Both are read when a session starts; start a new session.
+- **A reviewer agent cannot be spawned.** This repository was validated on an API proxy that does not offer the
+  `fable` model. Spawn reviewers with `haiku`, `sonnet` or `opus`.
+
+## Examples from upstream
+
+The videos below are YouTube Shorts from the upstream project; they were not made with this repository. They
+show what the skill's output looks like.
+
+<p align="center">
+  <a href="https://www.youtube.com/shorts/SyGejh7OGvc"><img src="docs/demo/cut-the-rope.gif" width="190" alt="Cut the Rope"></a>
+  <a href="https://www.youtube.com/shorts/-dr5RuXq-is"><img src="docs/demo/invented-electricity.gif" width="190" alt="How You Invented Electricity"></a>
+  <a href="https://www.youtube.com/shorts/JcwlOpPGPBg"><img src="docs/demo/saved-by-the-stink.gif" width="190" alt="Saved by the Stink"></a>
+  <a href="https://www.youtube.com/shorts/D0rqckAfzV8"><img src="docs/demo/invented-lighthouse.gif" width="190" alt="How You Invented the Lighthouse"></a>
+</p>
+
+## Contributing
+
+Bug reports, documentation fixes and new props are welcome: [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## Thanks
+
+- **[Mr omi](https://github.com/mromidev)** — the first `cartoon-3d-short` skill.
+- **[fahniazz](https://github.com/fahniazz)** — the diorama and Minecraft looks, the director plan, motion
+  presets, reviewer agents and lessons from shipped shorts; upstream contributors
+  [@vugn](https://github.com/vugn), [@FSA-G](https://github.com/FSA-G), [@tun1r](https://github.com/tun1r) and
+  [@Divyanshgupta2580](https://github.com/Divyanshgupta2580).
+- **[wrong-nebula](https://github.com/wrong-nebula)** — Forma.
+- **[nexu-io](https://github.com/nexu-io)** — the example prop scripts.
+
+Story, characters and voice should always be your own. References are for measuring the look, never for copying
+content.
+
+## License
+
+MIT, see [`LICENSE`](LICENSE). `skills/yuxor-3d-v3/LICENSE` keeps the original MIT notice. Third-party
+licenses are [in the table above](#foundations-and-licenses).

@@ -1,29 +1,226 @@
-# Yuxor 3D v3 — Cartoon Short Skills (Linux Edition)
+# Yuxor 3D
 
-**Türkçe** · [English summary](#english-summary)
+**Türkçe** · [English](README.en.md) · [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+**Yuxor 3D**, [Claude Code](https://claude.com/claude-code) için dikey çizgi film hikayeleri üreten bir skill
+paketidir: 55-70 saniyelik Shorts / TikTok / Reels videoları, üç boyutlu bir dünyada iki boyutlu karakterler,
+kalın mürekkep konturlar, kayan kameralar, seslendirme, müzik ve ses efektleri.
 
-Dikey kısa video (YouTube Shorts, TikTok, Reels) üreten [Claude Code](https://claude.com/claude-code)
-skill'leri. Görüntü AI video üreticisiyle değil, Remotion içinde three.js ile kendi bilgisayarında kare kare
-render edilir.
+Görüntü bir video üretici modelden gelmez. Her kare, Remotion içinde three.js ile kendi bilgisayarında çizilir;
+film bir klip değil, düzenlenebilen bir Remotion projesidir.
 
-**Bu depo bir fork'tur.** Temeli [fahniazz/claude-shorts-skills](https://github.com/fahniazz/claude-shorts-skills)
-(MIT); onun da kaynağı [mromidev/claude-animated-shorts](https://github.com/mromidev/claude-animated-shorts)
-(MIT). Bu fork neyi değiştirdi:
+<img src="docs/demo/ours/molasses-short-tr.jpg" alt="Bu projenin ilk hattıyla üretilen kısa filmden dört kare" width="100%">
 
-| Alan | Değişiklik | Durum |
+*Bu projenin ilk nesil hattıyla (v1) üretilen ilk filmden dört kare: "Boston'un Tatlı Selide Boğulduğu Gün",
+76 saniye, Türkçe seslendirme ve gömülü altyazı.*
+
+## Neden kod ile render
+
+- **Kelimeye kilitli zamanlama.** Her kamera hareketi anlatıcının söylediği bir kelimeye bağlıdır. Seslendirme
+  değişirse çekim planı onu izler.
+- **Deterministik.** Aynı kod ve aynı seslendirme aynı videoyu verir. Tek bir kelimeyi, tek bir ışığı ya da tek
+  bir objeyi değiştirip yeniden render edebilirsin.
+- **Başlangıçtan itibaren kendi üretimin.** Hikaye, karakterler ve ses senaryoda başlar; şablonlar yalnızca
+  görünümü ve iş akışını getirir.
+
+## Nasıl çalışır
+
+```mermaid
+flowchart LR
+    A["Hikaye ve kaynaklar"] --> B["Senaryo"]
+    B --> C["Seslendirme ve kelime zamanları"]
+    C --> D["Çekim planı"]
+    D --> E["Dünya ve karakterler"]
+    D --> F["Objeler: Forma + prop-builder"]
+    E --> G["Görüntü işleme"]
+    F --> G
+    G --> H["Müzik ve efektler"]
+    H --> I["İnceleme: taze ajanlar"]
+    I --> J["2K dikey render"]
+```
+
+### Bir kısa film nasıl yapılır
+
+1. **Hikaye ve kaynaklar.** Tek bir şaşırtıcı gerçek öykü, fiziksel bir neden-sonuç ile. Senaryodaki her iddia
+   `sources.md` dosyasında açılabilir bir kaynak satırı bulur.
+2. **Senaryo.** Her cümle bir beat. Formül: kanca, tırmanış, "nedenini" açıklayan günlük bir benzetme, ders ve
+   geri dönüş.
+3. **Seslendirme.** Anlatıcı kaydı ve kelime zamanlamaları (`words.json`). Zamanlamalar bir konuşma tanıma
+   modelinden ya da ElevenLabs'in karakter hizalamasından gelir.
+4. **Çekim planı.** `story.ts` her çekimi bir kelimeye bağlar: kesmeler, kaymalar, odak derinliği, sarsıntılar.
+5. **Dünya ve karakterler.** Setler three.js geometrisi ve kodla boyanmış dokularla kurulur. Karakterler çalışma
+   anında Canvas 2D ile çizilir ve sahnede ışık alan kartlar olarak durur.
+6. **Objeler.** Sert yüzeyli kahraman objeleri ve set mobilyaları Forma ile ayrı bir alt ajan tarafından üretilir.
+7. **Görüntü işleme.** Mürekkep konturu, odak derinliği, parlama, ton eşleme ve renk düzeni.
+8. **Ses tasarımı.** Anlatıcının altına çekilen özgün müzik, kare numarasına yazılmış ses efektleri.
+9. **İnceleme.** Otomatik kapılar ve filmin yaratıcısı olmayan taze inceleme ajanları. Geçme notu 8.5/10.
+10. **Render ve teslim.** 1440x2560, 30 fps; altyazı dosyası ve ses parçalarıyla birlikte.
+
+## Bu depo ne ekledi
+
+Yuxor 3D bir fork'tur. Temeli ve iş akışının büyük bölümü upstream'den gelir (bkz. [Temeller ve
+lisanslar](#temeller-ve-lisanslar)). Bu deponun katkısı:
+
+| Alan | Değişiklik |
+|---|---|
+| Linux render | Render scriptleri platforma göre varsayılan seçiyor: Linux'ta `vulkan` ve Remotion'un kendi headless tarayıcısı, Windows ve macOS'ta `angle` ve sistem Chrome. Ortam değişkeni gerekmez. |
+| İnceleme | Filmi yapan oturum kendi render'ına kendi karar veremez. Taze bir inceleme ajanı puanlamadan final render yapılamaz. |
+| Altyazı | Gömülü tek satır altyazı varsayılan. Yeşil ekran altyazı klibi ayrı bir skill olarak isteğe bağlı. |
+| Türkçe | Türkçe için kullanılmış seslendirme yolu ve senaryo kuralları. |
+| Forma | Sert yüzeyli objeleri `.glb` olarak üreten dış modelleme aracı; obje kütüphanesi ve CLI ile MCP kullanımı. |
+| `prop-builder` ajanı | Objeleri arka planda üreten alt ajan: sipariş alır, kaynak dosyayı, modeli ve önizlemeyi teslim eder. |
+
+## Objeler: Forma ve `prop-builder` ajanı
+
+[Forma](https://github.com/wrong-nebula/forma), kısa bir "pipe" diliyle sert yüzeyli nesneler modeller ve
+`.glb` yazar. Animasyon, malzeme ve ışık getirmez; üç boyutlu sahnede hareket eden her şey bu deponun
+şablonlarında kalır. Forma yalnızca dış araç (komut satırı) olarak kullanılır.
+
+```text
+# 1900 dönemi optik mikroskobunun kolu (kısaltılmış); birim cm
+_arm = tube([(0,11.0,26.0), (0,10.8,28.5), (0,10.0,30.6), (0,8.6,32.0)], r=1.9)
+```
+
+1. **Sipariş.** Ana oturum her obje için kısa bir brief yazar: ne olduğu, gerçek boyutu, ayrı parçalar, ön yüz,
+   kamera mesafesi ([`BRIEF.md`](skills/yuxor-3d-v3/templates/forma/BRIEF.md)).
+2. **Üretim.** `prop-builder` ajanı arka planda çalışır ve her obje için pipe kaynağını, `.glb` dosyasını ve
+   dört açılı önizlemeyi teslim eder. Objeyi sahneye koymaz, malzeme seçmez.
+3. **Montaj.** Ana oturum objeyi yükler, görünümün malzemesini verir ve kahraman obje için altı açılı kontrol
+   çeker. Bu sırada senaryo ve çekim planı yazılmaya devam eder.
+4. **Kütüphane.** Genel kullanımlık objeler depoda birikir; sonraki filmler aynı kavanozu yeniden üretmez.
+
+<p align="center">
+  <img src="docs/demo/ours/prop-builder-props.jpg" width="49%" alt="prop-builder ajanının ürettiği üç obje"><img src="docs/demo/forma-colour-hints.jpg" width="24%" alt="Renk rolleriyle yüklenen Forma objesi">
+</p>
+
+*Solda `prop-builder`ın ilk çalıştırmasında ürettiği objeler (mikroskop, tabure, gazyağı lambası). Sağda bir
+Forma objesi, betiğindeki renk rolleriyle Remotion'da.*
+
+Kütüphanedeki hazır objeler: petri kabı, kavanoz, tepsi, mikroskop, tabure, gazyağı lambası
+([`templates/forma/library`](skills/yuxor-3d-v3/templates/forma/library)). Çok parçalı beş örnek betik de
+Apache-2.0 lisansıyla depoda durur.
+
+<details>
+<summary>Forma ile başka neler modellenebilir (topluluktan 20 obje)</summary>
+
+<img src="docs/demo/forma-community-props.jpg" width="100%" alt="nexu-io/opengame deposundaki 20 Forma objesi">
+
+Bu objeler [nexu-io/opengame](https://github.com/nexu-io/opengame) deposundan (Apache-2.0) ve bu depo ile
+üretilmedi. Hepsi `forma-3d` 0.4.5 ile hatasız derlenir.
+</details>
+
+## Kurulum
+
+Gerekli araçlar: Node 20+, Python 3.10+, ffmpeg ve boşta en az 10 GB disk. Linux'ta Chrome kurulu olmasa da
+olur: Remotion kendi headless tarayıcısını indirir.
+
+```bash
+git clone https://github.com/yucOx/yuxor-3d-v3
+mkdir -p ~/.claude/skills
+cp -r yuxor-3d-v3/skills/yuxor-3d-v3 yuxor-3d-v3/skills/yuxor-3d-v3-captions ~/.claude/skills/
+node ~/.claude/skills/yuxor-3d-v3/scripts/install-agents.mjs   # prop-builder alt ajanı
+claude
+```
+
+Skill'ler ve ajanlar oturum açılırken okunur; kurulumdan sonra yeni oturum başlat.
+
+Forma ayrı kurulmaz: ilk kullanımda `npx -y -p forma-3d ...` ile gelir. Seslendirme için isteğe bağlı bir
+ElevenLabs anahtarı gerekir (bkz. [Ayarlar](#ayarlar)).
+
+## Kullanım
+
+Claude Code'da şöyle de:
+
+> yuxor-3d-v3 skill'ini kullan, Broughton köprüsünün çöküşü hakkında Türkçe bir kısa film yap.
+
+Skill önce hikayeyi ve kaynakları getirir, senaryoyu onayına sunar, sonra seslendirmeden render'a kadar olan
+zinciri izler. Objeler gerekiyorsa film boyunca `prop-builder` ajanıyla arka planda üretilir.
+
+Hazır şablonlar (`skills/yuxor-3d-v3/templates/`):
+
+| Şablon | Görünüm |
+|---|---|
+| `rail` | Varsayılan. Boyalı dünya, mürekkep konturu; en yeni oyunculuk ve kamera yükseltmeleri. |
+| `bridge`, `palace` | Aynı boyalı görünüm, farklı setler (nehir köprüsü; saray ve gece sahneleri). |
+| `court`, `diorama` | PBR görünüm: dünya konturu yok, HDRI ışık; diorama kâğıt kesimi karakterlerle maket dünya. |
+
+## Depo düzeni
+
+```text
+yuxor-3d-v3/
+├─ skills/
+│  ├─ yuxor-3d-v3/                 # ana skill
+│  │  ├─ SKILL.md                  # ajanın okuduğu giriş: iş akışı, kurallar, yönlendirmeler
+│  │  ├─ agents/prop-builder.md    # Forma ile obje üreten alt ajan
+│  │  ├─ bible/                    # görünüm, karakter, ortam ve kamera kuralları
+│  │  ├─ references/               # iş akışı, render, ses, kalite güvencesi, yönetmen planı
+│  │  ├─ presets/                  # hareket preset'leri ve inceleme rubriği
+│  │  ├─ scripts/install-agents.mjs
+│  │  └─ templates/
+│  │     ├─ rail/ bridge/ palace/ court/ diorama/   # hazır film şablonları
+│  │     ├─ forma/                 # obje üretimi: komutlar, örnekler, kütüphane, yükleme bileşeni
+│  │     ├─ tr/ tr-subtitle/       # Türkçe ses notları ve gömülü altyazı bileşeni
+│  │     └─ audio/ scripts/        # ses ve render scriptleri
+│  ├─ yuxor-3d-v3-captions/        # isteğe bağlı yeşil ekran altyazı klibi
+│  └─ minecraft-*/                 # upstream'den değiştirilmeden
+├─ engines/minecraft/              # upstream'in voxel motoru, değiştirilmedi
+└─ docs/demo/                      # bu dosyadaki görseller
+```
+
+Minecraft skill'leri ve motoru upstream'ten değiştirilmeden taşındı; bu depoda denenmedi.
+
+## Temeller ve lisanslar
+
+| Katman | Kaynak | Lisans |
 |---|---|---|
-| Linux render | 7 render scripti platforma göre varsayılan seçiyor (linux → `vulkan` + Remotion'un headless tarayıcısı, win/mac → `angle` + sistem Chrome). Env değişkeni gerekmez. | Bu makinede doğrulandı (Ubuntu, RTX 4050) |
-| Review | Taze reviewer ajanı zorunlu; kendi render'ına kendi karar vermek sayılmıyor. Ajan puanı 8.5+ ve kritik sorun sıfır olmadan final render yok. | Sıfır bağlamlı bir ajanla bir kez denendi |
-| Altyazı | Gömülü tek satır altyazı varsayılan. Yeşil ekran altyazı klibi (ayrı skill) isteğe bağlı. | Bir kısa film taslağında kullanıldı |
-| Türkçe ses | Türkçe için kullanılmış ElevenLabs yolu ve senaryo kuralları (`templates/tr/`). | Türkçede kullanıldı |
-| Forma | Sert yüzeyli sahne objelerini `.glb` olarak üreten opsiyonel dış araç (`templates/forma/`). Objeleri ayrı bir alt ajan (`prop-builder`) arka planda üretir; ana oturum sipariş verir ve sahneye yerleştirir. | Forma başlı başına doğrulandı; şablon görünümünde bir kuleyle bir kez görüldü; ajan 3 objeyle bir kez çalıştırıldı |
-| Minecraft skill'leri ve motoru | Değiştirilmedi. | Upstream'in doğrulamasına dayanır |
+| Üç boyutlu sahne | [three.js](https://threejs.org/) 0.170 | MIT |
+| Video altyapısı | [Remotion](https://www.remotion.dev/) 4 ve React | Bireyler ve üç kişeye kadar şirketler için ücretsiz; daha büyük şirketler için [ücretli şirket lisansı](https://www.remotion.dev/docs/license/pricing) |
+| Skill'in kökeni | [fahniazz/claude-shorts-skills](https://github.com/fahniazz/claude-shorts-skills), onun da kaynağı [mromidev/claude-animated-shorts](https://github.com/mromidev/claude-animated-shorts) | MIT |
+| Obje modelleme | [Forma](https://github.com/wrong-nebula/forma), yalnızca komut satırı üzerinden | GPL-3.0; bu depoya dağıtılmaz |
+| Örnek objeler | [nexu-io/opengame](https://github.com/nexu-io/opengame)'dan beş betik | Apache-2.0 |
+| Seslendirme (isteğe bağlı) | ElevenLabs API | ticari |
 
-## Örnekler
+İş akışının büyük bölümü, görünüm ölçümleri, inceleme sistemi ve Minecraft bölümleri upstream'den gelir. Bu
+deponun kendi katkısı [yukarıdaki tabloda](#bu-depo-ne-ekledi).
 
-**Upstream'in kısa filmleri** (bu fork ile yapılmadı; skill'lerin çıktısının neye benzediğini gösterir):
+## Doğrulanma durumu
+
+| Doğrulandı | Henüz doğrulanmadı |
+|---|---|
+| Linux'ta render (Ubuntu, RTX 4050; ortam değişkeni gerekmeden) | Bu sürümle baştan sona üretilmiş tam bir film |
+| Zorunlu inceleme adımını sıfır bağlamlı bir ajanın izlemesi | `prop-builder`ın son hali: örnek okuma, başlık bloğu ve renk rolleri eklendikten sonra bir daha çalıştırılmadı |
+| Türkçe seslendirme ve gömülü altyazı (bir kısa filmde) | Müzik: son deneme filminde atlandı |
+| Tek bir Forma objesinin çizgi film görünümünden temiz geçmesi | Küçük parçalı ya da ince pahlı objelerin aynı görünümde nasıl çıktığı |
+| `prop-builder`ın ilk haliyle üç obje üretmesi | macOS ve Windows (upstream denedi, bu depo denemedi) |
+
+## Ayarlar
+
+| Değişken | Ne için |
+|---|---|
+| `REMOTION_GL` | İsteğe bağlı üzerine yazma. Verilmezse platforma göre `vulkan` (Linux) ya da `angle` (Windows, macOS). |
+| `CHROME_PATH` | İsteğe bağlı tarayıcı yolu. `none` → Remotion'un kendi headless tarayıcısı (Linux'ta varsayılan). |
+| `REMOTION_TMP` | Remotion'un geçici klasörü. Büyük asset setlerinde geniş diske alın. |
+| `ELEVENLABS_API_KEY` | `templates/scripts/eleven_voice.py` için. Ortam değişkeni ya da proje `.env` dosyası; asla commit etmeyin. |
+| `ELEVEN_KEY` | `templates/tr/gen_voice_el.py` için. Aynı uyarı. |
+| `PYTHON` | Node QA ve render script'lerinin çağırdığı Python (Linux ve macOS'ta `python3`). |
+
+## Sorun giderme
+
+- **Linux'ta WebGL bağlamı açılmıyor.** Başlıksız Chrome `angle` ve `swiftshader` ile bağlam açamıyor. Skill'in
+  render scriptleri `vulkan`'ı kendisi seçer; `npx remotion render` doğrudan çağrılırsa `--gl=vulkan` verin.
+- **Sistem Chrome'u çöküyor.** Linux'ta `CHROME_PATH` vermeden bırakın; Remotion kendi headless tarayıcısını
+  kullanır.
+- **Boş kareler.** `three@0.170.0`, `postprocessing@6.36.6` ve `@react-three/postprocessing@3.0.4` sabit
+  kalsın. Daha yeni `@react-three/postprocessing` başlıksız Remotion'da boş kare üretiyor. Kontrol:
+  `npm ls postprocessing three @react-three/postprocessing` (her biri tek kopya).
+- **Skill ya da ajan güncellemesi görünmüyor.** İkisi de oturum açılırken okunur; yeni oturum başlatın.
+- **İnceleme ajanı başlatılamıyor.** Bu depo `fable` modelinin bulunmadığı bir API proxy'sinde doğrulandı.
+  İnceleme ajanları `haiku`, `sonnet` ya da `opus` ile başlatılır.
+
+## Upstream'den örnekler
+
+Aşağıdaki videolar upstream projenin YouTube Shorts'larıdır; bu depo ile üretilmedi. Skill'lerin çıktısının
+neye benzediğini gösterir.
 
 <p align="center">
   <a href="https://www.youtube.com/shorts/SyGejh7OGvc"><img src="docs/demo/cut-the-rope.gif" width="190" alt="Cut the Rope"></a>
@@ -32,109 +229,24 @@ render edilir.
   <a href="https://www.youtube.com/shorts/D0rqckAfzV8"><img src="docs/demo/invented-lighthouse.gif" width="190" alt="How You Invented the Lighthouse"></a>
 </p>
 
-**Bu fork'tan — Forma objeleri:** solda Remotion'da (düz ışık, toon malzeme), sağda Forma'nın kendi 4 açılı
-önizlemesi. İkisi de `skills/yuxor-3d-v3/templates/forma/props.forma` dosyasının çıktısı.
-
-<p align="center">
-  <img src="docs/demo/forma-props-remotion.jpg" width="190" alt="Forma props in Remotion">
-  <img src="docs/demo/forma-props-studio.png" width="190" alt="Forma studio preview">
-</p>
-
-## Skill'ler
-
-| Skill | Ne yapar |
-|---|---|
-| [`yuxor-3d-v3`](skills/yuxor-3d-v3) | 55-70 sn dikey çizgi film kısa hikayesi: 3D dünyada 2D karakterler. Senaryo formülleri, seslendirme, çekim planı, kamera, oyunculuk preset'leri, ses miksajı, review ajanları, final render. Görünümler: painted, PBR, kağıt diorama, Minecraft voxel. |
-| [`yuxor-3d-v3-captions`](skills/yuxor-3d-v3-captions) | Kelime senkronlu altyazıyı AYRI bir yeşil ekran klibi olarak üretir (isteğe bağlı ProRes 4444 alpha). Varsayılan değildir. |
-| [`minecraft-shorts`](skills/minecraft-shorts) | Minecraft kısa film senaryoları (İngilizce / Endonezce). Upstream'ten değiştirilmedi. |
-| [`minecraft-story`](skills/minecraft-story) | Remotion'da tamamen kodla render edilen 2:15'lik Minecraft hikaye videoları. Upstream'ten değiştirilmedi. |
-
-## Kurulum
-
-Gerekli araçlar: Node 20+, Python 3, ffmpeg. Ses için (isteğe bağlı) bir ElevenLabs anahtarı.
-
-```bash
-git clone https://github.com/yucOx/yuxor-3d-v3
-mkdir -p ~/.claude/skills
-cp -r yuxor-3d-v3/skills/yuxor-3d-v3 yuxor-3d-v3/skills/yuxor-3d-v3-captions ~/.claude/skills/
-node ~/.claude/skills/yuxor-3d-v3/scripts/install-agents.mjs   # prop-builder alt ajanı
-# minecraft skill'lerini de istersen:
-# cp -r yuxor-3d-v3/skills/minecraft-* ~/.claude/skills/ && node ~/.claude/skills/minecraft-story/scripts/install.mjs
-claude
-```
-
-Claude Code'da örneğin: *"yuxor-3d-v3 skill'ini kullan, ilk asansör freni hakkında kısa film yap."*
-
-**Linux** (bu makinede doğrulandı): render scriptleri `vulkan`'ı ve Remotion'un kendi indirdiği headless
-tarayıcıyı kendisi seçer. Sistem Chrome'u başlıksız modda `vulkan` ile WebGL bağlamı açamıyor; bu yüzden
-`CHROME_PATH` vermeden bırakın. `npx remotion render` doğrudan çağrılırsa `--gl=vulkan` gerekir.
-
-**macOS / Windows**: upstream'in notları geçerli ([macOS bölümü](https://github.com/fahniazz/claude-shorts-skills#macos),
-[Windows rehberi](https://github.com/fahniazz/claude-shorts-skills/blob/main/README.id.md)). Bu fork'ta
-denenmedi.
-
-### Sürüm sabitleme
-
-`three@0.170.0`, `postprocessing@6.36.6`, `@react-three/postprocessing@3.0.4`. Daha yeni
-`@react-three/postprocessing` başlıksız Remotion'da boş kare üretiyor (upstream dersi; bu makinede pinli üçlü
-ile render alındı). Kontrol: `npm ls postprocessing three @react-three/postprocessing` — her biri tek kopya.
-
-### Ayarlar
-
-| Değişken | Ne için |
-|---|---|
-| `REMOTION_GL` | İsteğe bağlı üzerine yazma. Verilmezse platforma göre `vulkan` (linux) / `angle` (win, mac). |
-| `CHROME_PATH` | İsteğe bağlı tarayıcı yolu. `none` → Remotion'un kendi headless tarayıcısı (linux'ta varsayılan). |
-| `REMOTION_TMP` | Remotion bundle'ları için geçici klasör. Büyük asset setlerinde geniş diske alın. |
-| `ELEVENLABS_API_KEY` | `templates/scripts/eleven_voice.py` için. Ortam değişkeni ya da proje `.env`'i; asla commit etmeyin. |
-| `ELEVEN_KEY` | `templates/tr/gen_voice_el.py` için. Aynı uyarı. |
-| `HF_CACHE_DIR` | Kayıtlı ses için kelime zamanlaması üreten faster-whisper modelinin önbelleği. |
-| `PYTHON` | Node QA/render script'lerinin çağırdığı Python (linux/macOS'ta `python3`). |
-
-## Türkçe
-
-Ses yolları, senaryo kuralları ve gömülü altyazı: [`skills/yuxor-3d-v3/templates/tr/README.md`](skills/yuxor-3d-v3/templates/tr/README.md).
-
-## Forma
-
-[`skills/yuxor-3d-v3/templates/forma/README.md`](skills/yuxor-3d-v3/templates/forma/README.md) — CLI ve MCP
-kullanımı, doğrulanmış tuzaklar. Kurulum gerektirmez: `npx -y -p forma-3d forma-3d spec`.
-
-## Minecraft motoru
-
-[`engines/minecraft`](engines/minecraft) upstream'in voxel render'ıdır; Minecraft dokuları içermez.
-Ayrıntı: [kendi README'si](engines/minecraft/README.md).
-
-## Kurallar
-
-- Hikaye, karakter ve ses sizin olsun. Referanslar görünümü ölçmek içindir, içerik kopyalamak için değil.
-- Ses efektleri kayıt (CC0 / ücretsiz lisans), sentez değil.
-- Karakterler ve altyazılar Shorts'un güvenli bölgesinde kalır.
-
 ## Katkı
 
-Upstream katkıya açık: [fahniazz/claude-shorts-skills](https://github.com/fahniazz/claude-shorts-skills)
-([CONTRIBUTING](CONTRIBUTING.md)). Bu depo özel kullanım için tutulan bir fork'tur.
+Hata raporları, belge düzeltmeleri ve yeni objeler memnuniyetle karşılanır: [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Teşekkürler
 
-- **Mr omi** — ilk `cartoon-3d-short` skill'i (MIT).
-- **fahniazz** — diorama ve Minecraft görünümleri, AI director, hareket preset'leri, review ajanları.
-- Upstream katkımcıları: [@vugn](https://github.com/vugn) (macOS), [@FSA-G](https://github.com/FSA-G),
-  [@tun1r](https://github.com/tun1r), [@Divyanshgupta2580](https://github.com/Divyanshgupta2580).
-- [Forma](https://github.com/wrong-nebula/forma) (GPL-3.0) yalnızca dış araç olarak kullanılır.
+- **[Mr omi](https://github.com/mromidev)** — ilk `cartoon-3d-short` skill'i.
+- **[fahniazz](https://github.com/fahniazz)** — diorama ve Minecraft görünümleri, yönetmen planı, hareket
+  preset'leri, inceleme ajanları ve yayınlanmış filmlerden çıkarılan dersler; upstream katkımcıları
+  [@vugn](https://github.com/vugn), [@FSA-G](https://github.com/FSA-G), [@tun1r](https://github.com/tun1r) ve
+  [@Divyanshgupta2580](https://github.com/Divyanshgupta2580).
+- **[wrong-nebula](https://github.com/wrong-nebula)** — Forma.
+- **[nexu-io](https://github.com/nexu-io)** — örnek obje betikleri.
 
-Minecraft, Mojang Synergies AB'nin ticari markasıdır. Bu proje Mojang veya Microsoft'a bağlı değildir.
+Hikaye, karakter ve ses daima kendi üretiminiz olsun. Referanslar görünümü ölçmek içindir, içerik kopyalamak
+için değil.
 
 ## Lisans
 
-MIT, bkz. [`LICENSE`](LICENSE). `skills/yuxor-3d-v3/LICENSE` orijinal MIT notunu da taşır.
-
-## English summary
-
-Yuxor 3D v3 is a Linux-validated fork of fahniazz/claude-shorts-skills (itself derived from
-mromidev/claude-animated-shorts): Claude Code skills for vertical story shorts rendered with three.js inside
-Remotion. Changes: platform-aware render defaults (no env setup on Linux), a mandatory fresh-agent review
-before the final render, embedded single-line subtitles as the default, Turkish voice notes
-(`templates/tr/`), and an optional Forma prop pipeline (`templates/forma/`). The Minecraft skills and engine
-are unchanged from upstream. The demo GIFs are upstream's videos, not this fork's output.
+MIT, bkz. [`LICENSE`](LICENSE). `skills/yuxor-3d-v3/LICENSE` orijinal MIT notunu taşır. Üçüncü taraf
+bileşenlerin lisansları [yukarıdaki tabloda](#temeller-ve-lisanslar).
