@@ -9,10 +9,23 @@ three-dimensional world, thick ink outlines, gliding cameras, narration, music a
 The picture does not come from a video generation model. Every frame is drawn on your own machine with three.js
 inside Remotion; the film is not a clip but a Remotion project you can edit.
 
-<img src="docs/demo/ours/molasses-short-tr.jpg" alt="Four frames from the first short made with this project" width="100%">
+<img src="docs/demo/ours/goddard-tr.jpg" alt="Four frames from the first complete short made with Yuxor 3D v3" width="100%">
 
-*Four frames from the first short made with the first-generation line of this project (v1):
-"Boston'un Tatlı Selide Boğulduğu Gün", 76 seconds, Turkish narration and embedded subtitles.*
+*"Ay Profesörü — Goddard vs New York Times": the first complete short made with Yuxor 3D v3. 80 seconds,
+1440x2560, Turkish narration and embedded subtitles; an English version was made too. The props were ordered
+from the `prop-builder` agent: the V-2, Nell, Saturn V, telescope and launch tower were modelled with Forma.*
+
+## Shorts made with this repository
+
+**"Ay Profesörü" (v3, Turkish, 80 seconds).** The lift-off and the complete film:
+
+<img src="docs/demo/ours/goddard-liftoff.gif" width="180" alt="The Saturn V lifting off">
+[Complete film, 540p, 4 MB](docs/demo/ours/goddard-tr.mp4)
+
+**"Boston'un Tatlı Selide Boğulduğu Gün" (v1, Turkish, 76 seconds).** Made with the first-generation line of
+this project, which is not part of this repository.
+
+<img src="docs/demo/ours/molasses-short-tr.jpg" width="100%" alt="Four frames from the first short, made with the v1 line">
 
 ## Why render with code
 
@@ -46,7 +59,8 @@ flowchart LR
 2. **Script.** One beat per line. The formula: hook, escalation, an everyday analogy that explains why, the
    lesson and a callback.
 3. **Voice-over.** The narration recording and its word timings (`words.json`). Timings come from a speech
-   recognition model or from ElevenLabs' character alignment.
+   recognition model or from ElevenLabs' character alignment. Numbers are written out in words in the spoken
+   text and shown as digits in the subtitles.
 4. **Shot plan.** `story.ts` ties every shot to a word: cuts, glides, depth of field, impact shakes.
 5. **World and characters.** Sets are built from three.js geometry and code-painted textures. Characters are
    drawn at runtime with Canvas 2D and stand in the scene as lit cards.
@@ -188,11 +202,12 @@ this repository itself adds is [in the table above](#what-this-repository-adds).
 
 | Verified | Not verified yet |
 |---|---|
-| Rendering on Linux (Ubuntu, RTX 4050; no environment variables) | A complete film made end to end with this version |
-| A zero-context agent following the mandatory review step | The main session giving the order by itself and launching `prop-builder` in the background |
-| Turkish voice-over and embedded subtitles (in one short) | Music: skipped in the last smoke test |
-| One Forma prop passing cleanly through the cartoon look | How props with many small parts or fine bevels look in that look |
-| Two props built by the final `prop-builder`, launched without a registered agent type | macOS and Windows (upstream tried them, this repository did not) |
+| A complete short made end to end with this version ("Ay Profesörü", Turkish and English), including the 2K render | The main session ordering props from `prop-builder` by itself: in the first film it started when the user asked |
+| Rendering on Linux (Ubuntu, RTX 4050; no environment variables) | The number tokens (`{{spoken|shown}}`) with a real voice |
+| The mandatory review: once with a zero-context agent, and with fresh reviewer agents in the first film | macOS and Windows (upstream tried them, this repository did not) |
+| Turkish voice-over, embedded subtitles and numbers spoken in words (in two shorts) | |
+| Forma props in the cartoon look: a tower in a smoke test; rockets and a launch tower in the first film | |
+| `prop-builder`: two props launched without a registered agent type; five props for the first film | |
 
 Frames from the last smoke test: [the Forma-built tower in the cartoon look](docs/demo/ours/eiffel-smoke-test.jpg)
 on the left, a template character on the right.

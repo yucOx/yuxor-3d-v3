@@ -75,9 +75,14 @@ the summary does not cover a problem.
    - `templates/scripts/eleven_voice.py` (upstream's, the rail pipeline's own path) — request -> approve ->
      generate gate, one request per beat with the neighbouring lines as context, writes the story's
      `words.json` as `{w, s, e, beat}`. Key: `ELEVENLABS_API_KEY`. NOT yet run here on Turkish.
-   - `templates/tr/gen_voice_el.py` (verified on Turkish) — ONE take for the whole script
-     (`eleven_multilingual_v2`, key `ELEVEN_KEY`, script = `%%%` separator + one sentence per line), writes
-     `{w, s, d, sent}`; for rail convert `sent -> beat`, `s + d -> e`.
+   - `templates/tr/gen_voice_el.py` (the voice used on Turkish) — ONE take for the whole script
+     (`eleven_multilingual_v2`, key `ELEVEN_KEY` or `ELEVENLABS_API_KEY`, script = `%%%` separator + one
+     sentence per line). It writes the story's `words.json` in the rail shape `{w, s, e, beat}` into
+     `<script folder>/voice/`. `--dry-run` prints the spoken text and warns about digits without spending quota.
+   - **Numbers are spoken in words.** Text-to-speech misreads digits in Turkish (years, decimals, model
+     names). Write each one as a token, spoken form first and shown form second: `{{bin dokuz yirmide|1920'de}}`.
+     The voice says the first form; `words.json`, the subtitles and the `B()` anchors carry the second. Keep a
+     suffix inside the token on both sides. Rules and examples: `templates/tr/README.md`.
    Details and script rules: `templates/tr/README.md`. Embedded single-line subtitles:
    `templates/tr-subtitle/Subtitle.tsx` (default on; `{ subs: false }` hides them).
 
@@ -146,10 +151,10 @@ check `npx -y -p forma-3d forma-3d render --scene --out props.png props.forma` (
   Details: `templates/forma/README.md`.
 - MCP, optional: `npx -y -p forma-3d forma-3d-mcp` serves the same engine over stdio (`eval`, `inspect`, `tx`,
   `export`). Same results as the CLI; register it in Claude Code only if you prefer tool calls over Bash.
-- Seen in the look once: a Forma tower (lofts + bevelled platforms) rendered through the rail look with clean
-  ink outlines (`docs/demo/forma-in-look.jpg`, from a 10 s smoke-test draft). Props with many small parts or
-  fine bevels have not been checked in the look yet. `docs/demo/forma-props-remotion.jpg` is the plain
-  `MeshToonMaterial` demo.
+- In the look: a Forma tower rendered cleanly through the rail look in a smoke test
+  (`docs/demo/forma-in-look.jpg`), and five Forma props ordered from `prop-builder` for the first complete v3
+  film (rockets and a launch tower; frames in `docs/demo/ours/goddard-tr.jpg`).
+  `docs/demo/forma-props-remotion.jpg` is the plain `MeshToonMaterial` demo.
 
 ## Templates
 - **Rail** (`templates/rail/`) — the default. Newest base; every acting and look upgrade. Use for everything
@@ -172,6 +177,8 @@ check `npx -y -p forma-3d forma-3d render --scene --out props.png props.forma` (
 2. Read first (above).
 3. Script: `SCRIPT.md` + `words.json`, then the director plan, then straight to the build (no thumbnail storyboard:
    user rule 2026-11-16; the director plan's `review.md` is the per-word picture plan).
+   For Turkish, every number in the narration goes in as a `{{spoken|shown}}` token (item 5 of "Linux + Turkish
+   pipeline"): the voice says it in words, the subtitle shows the digits.
    Director plan: `npm run director -- plan stories/<slug>/SCRIPT.md --lean`; this session writes the draft it asks
    for, reruns until exit 0, and reads `out/director/<slug>/review.md`. The loop is in `references/DIRECTOR.md`.
 4. Shot plan in `story.ts` (copy the right template to `src/videos/<name>/`, register the composition in `src/Root.tsx`).

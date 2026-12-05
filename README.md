@@ -9,10 +9,23 @@ kalın mürekkep konturlar, kayan kameralar, seslendirme, müzik ve ses efektler
 Görüntü bir video üretici modelden gelmez. Her kare, Remotion içinde three.js ile kendi bilgisayarında çizilir;
 film bir klip değil, düzenlenebilen bir Remotion projesidir.
 
-<img src="docs/demo/ours/molasses-short-tr.jpg" alt="Bu projenin ilk hattıyla üretilen kısa filmden dört kare" width="100%">
+<img src="docs/demo/ours/goddard-tr.jpg" alt="Yuxor 3D v3 ile yapılan ilk tam filmden dört kare" width="100%">
 
-*Bu projenin ilk nesil hattıyla (v1) üretilen ilk filmden dört kare: "Boston'un Tatlı Selide Boğulduğu Gün",
-76 saniye, Türkçe seslendirme ve gömülü altyazı.*
+*"Ay Profesörü — Goddard vs New York Times": Yuxor 3D v3 ile yapılan ilk tam film. 80 saniye, 1440x2560,
+Türkçe seslendirme ve gömülü altyazı; İngilizce sürümü de üretildi. Objeler `prop-builder` ajanına
+sipariş edildi: V-2, Nell, Satürn V, teleskop ve fırlatma kulesi Forma ile üretildi.*
+
+## Bu depoyla yapılan filmler
+
+**"Ay Profesörü" (v3, Türkçe, 80 saniye).** Kalkış anı ve filmin tamamı:
+
+<img src="docs/demo/ours/goddard-liftoff.gif" width="180" alt="Satürn V'nin kalkışı">
+[Filmin tamamı, 540p, 4 MB](docs/demo/ours/goddard-tr.mp4)
+
+**"Boston'un Tatlı Selide Boğulduğu Gün" (v1, Türkçe, 76 saniye).** Bu projenin ilk nesil hattıyla yapıldı;
+o hat bu depoda yok.
+
+<img src="docs/demo/ours/molasses-short-tr.jpg" width="100%" alt="v1 hattıyla yapılan ilk filmden dört kare">
 
 ## Neden kod ile render
 
@@ -46,7 +59,8 @@ flowchart LR
 2. **Senaryo.** Her cümle bir beat. Formül: kanca, tırmanış, "nedenini" açıklayan günlük bir benzetme, ders ve
    geri dönüş.
 3. **Seslendirme.** Anlatıcı kaydı ve kelime zamanlamaları (`words.json`). Zamanlamalar bir konuşma tanıma
-   modelinden ya da ElevenLabs'in karakter hizalamasından gelir.
+   modelinden ya da ElevenLabs'in karakter hizalamasından gelir. Sayılar seslendirilecek metinde yazıyla
+   yazılır; altyazıda rakam görünür.
 4. **Çekim planı.** `story.ts` her çekimi bir kelimeye bağlar: kesmeler, kaymalar, odak derinliği, sarsıntılar.
 5. **Dünya ve karakterler.** Setler three.js geometrisi ve kodla boyanmış dokularla kurulur. Karakterler çalışma
    anında Canvas 2D ile çizilir ve sahnede ışık alan kartlar olarak durur.
@@ -187,11 +201,12 @@ deponun kendi katkısı [yukarıdaki tabloda](#bu-depo-ne-ekledi).
 
 | Doğrulandı | Henüz doğrulanmadı |
 |---|---|
-| Linux'ta render (Ubuntu, RTX 4050; ortam değişkeni gerekmeden) | Bu sürümle baştan sona üretilmiş tam bir film |
-| Zorunlu inceleme adımını sıfır bağlamlı bir ajanın izlemesi | Ana oturumun siparişi kendiliğinden verip `prop-builder`ı arka planda başlatması |
-| Türkçe seslendirme ve gömülü altyazı (bir kısa filmde) | Müzik: son deneme filminde atlandı |
-| Tek bir Forma objesinin çizgi film görünümünden temiz geçmesi | Küçük parçalı ya da ince pahlı objelerin aynı görünümde nasıl çıktığı |
-| `prop-builder`ın son haliyle, ajan tipi kayıtlı olmadan iki obje üretmesi | macOS ve Windows (upstream denedi, bu depo denemedi) |
+| Bu sürümle baştan sona tam bir film ("Ay Profesörü", Türkçe ve İngilizce), 2K render dahil | Ana oturumun objeleri kendiliğinden `prop-builder`a sipariş etmesi: ilk filmde kullanıcı isteyince başladı |
+| Linux'ta render (Ubuntu, RTX 4050; ortam değişkeni gerekmeden) | Sayı belirteçlerinin (`{{yazıyla|rakam}}`) gerçek sesle denenmesi |
+| Zorunlu inceleme: sıfır bağlamlı bir ajanla bir kez; ilk filmde taze inceleme ajanlarıyla | macOS ve Windows (upstream denedi, bu depo denemedi) |
+| Türkçe seslendirme, gömülü altyazı ve sayıların yazıyla söylenmesi (iki kısa filmde) | |
+| Forma objeleri çizgi film görünümünde: duman testinde bir kule; ilk filmde roketler ve fırlatma kulesi | |
+| `prop-builder`: ajan tipi kayıtlı olmadan iki obje; ilk film için beş obje | |
 
 Son deneme filminin kareleri: [Forma ile yapılmış kule, çizgi film görünümünde](docs/demo/ours/eiffel-smoke-test.jpg)
 solda; şablonun karakteri sağda.

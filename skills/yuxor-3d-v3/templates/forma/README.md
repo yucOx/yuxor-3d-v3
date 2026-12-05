@@ -68,7 +68,8 @@ klasöründeki hazine sandığı, glb'deki renklerle Remotion'da render edildi (
 
 - Şablon görünümünde bir kez görüldü: Forma ile yapılmış bir kule (loft + pahlı platformlar) rail görünümünün
   iki tonlu gölgelemesinden ve çizgi pass'inden temiz çizgilerle geçti (`docs/demo/forma-in-look.jpg`).
-  Çok sayıda küçük parçalı ya da ince pahlı objeler görünümde henüz kontrol edilmedi.
+  Çok sayıda küçük parçalı ya da ince pahlı objeler görünümde henüz kontrol edilmedi. İlk tam filmde (Ay
+  Profesörü) `prop-builder`a sipariş edilen beş Forma objesi kullanıldı: roketler ve fırlatma kulesi kadrajda.
   `docs/demo/forma-props-remotion.jpg` düz ışık altında `MeshToonMaterial` ile çekildi;
   `docs/demo/forma-props-studio.png` Forma'nın kendi 4 açılı önizlemesidir.
 - `prop-builder` ajanı iki kez baştan sona çalıştırıldı. İlk koşuda (ilk hâli) üç obje üretti ama brief
