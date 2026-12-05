@@ -98,7 +98,7 @@ Other tools:
 
 With Claude Code, the [`minecraft-story`](../../skills/minecraft-story) skill's **jalur R** drives all of this: VO lock,
 one-world shotlist, parallel build agents, per-section keying with the gate, review, sound, and the final 2K 60 fps render.
-The [`cartoon-3d-short`](../../skills/cartoon-3d-short) skill's Minecraft mode uses the same engine.
+The [`yuxor-3d-v3`](../../skills/yuxor-3d-v3) skill's Minecraft mode uses the same engine.
 
 ## Game versions
 
