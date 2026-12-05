@@ -11,3 +11,6 @@ Thumbs.db
 # Claude Code personal files
 CLAUDE.local.md
 .claude/settings.local.json
+
+# the demo film linked from the README
+!docs/demo/ours/*.mp4
