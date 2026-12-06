@@ -6,7 +6,7 @@
 import type { LightName } from "./lights";
 import WORDS from "../../../stories/goddard/voice/words.json";
 import { SENT_TIMES } from "./words";
-import { V3, SetName, at, GD, GD_BENCH, ED, LAMP, LEDGER, NELL, FRAME, CABBAGE, V2, SATURN, WIN, GANTRY } from "./layout";
+import { V3, SetName, at, GD, GD_BENCH, ED, STAFF, LAMP, LEDGER, NELL, FRAME, CABBAGE, V2, SATURN, WIN, GANTRY } from "./layout";
 export type { V3 } from "./layout";
 
 export const FPS = 30;
@@ -36,6 +36,8 @@ export const talkAt = (beat: number, f: number) => {
 };
 /** frames where each word of line `beat` starts */
 export const wordFrames = (beat: number) => words.filter((w) => w.beat === beat).map((w) => Math.round(w.s * FPS));
+/** first frame of script line `beat` (language-neutral anchor for the cast code) */
+export const SENTF = (beat: number) => wordFrames(beat)[0] ?? 0;
 export const VOICE_END = Math.round(words[words.length - 1].e * FPS);
 export const TOTAL = VOICE_END + 10;
 /** sentence i starts at this frame (shot boundaries ride the sentences) */
@@ -91,10 +93,10 @@ const PLAN: [string, number, Light, SetName, { sunAz?: number; sunEl?: number }?
   ["launch", sentStart(5), "day", "farm", { sunAz: 135, sunEl: 32 }],
   ["silence", sentStart(6), "day", "news", { sunAz: 145, sunEl: 36 }],
   ["reader", sentStart(7), "night", "lab"],
-  ["visitor", sentStart(8), "night", "farm"],
+  ["visitor", sentStart(8), "night", "farm", { sunAz: 150, sunEl: 30 }],
   ["proof", sentStart(9), "day", "lab", { sunAz: 120, sunEl: 28 }],
   ["ledger", sentStart(10), "day", "lab", { sunAz: 100, sunEl: 18 }],
-  ["moon", sentStart(11), "night", "lab"],
+  ["moon", sentStart(11), "night", "lab", { sunAz: 140, sunEl: 35 }],
   ["apollo", sentStart(12), "golden", "pad", { sunAz: 10, sunEl: 6 }],
   ["stages", sentStart(13), "golden", "pad", { sunAz: 8, sunEl: 5 }],
   ["sorry", sentStart(14), "day", "news", { sunAz: 150, sunEl: 32 }],
@@ -154,26 +156,30 @@ export const nellZ = (f: number) => {
 export const nellTip = (f: number) => (f < LAND + 4 ? 0 : Math.min(1, (f - LAND - 4) / 12) * 85 * (Math.PI / 180) * 0.85);
 /** the V-2: rises slowly through the night shot once "V-2" lands */
 export const v2Y = (f: number) => {
-  if (f <= IGN9) return 0;
-  const u = clamp01((f - IGN9) / (S1("visitor") - IGN9));
-  return 24 * u ** 1.5;
+  if (f <= V0) return 0;
+  const u = clamp01((f - V0) / (S1("visitor") - V0));
+  return 26 * u ** 1.6;
 };
-/** the Saturn V: barely lifts for 20 f, then accelerates; still climbing at the cut */
+/** the V-2 leaves its table shortly after the shot opens (its name is the line's last word, too late to wait for) */
+export const V0 = SENTF(8) + 12;
+/** the Saturn V: quick off the pad, still climbing at the cut (70 m by the end of the stages shot) */
 export const satY = (f: number) => {
   if (f <= IGN13) return 0;
   const u = clamp01((f - IGN13) / (S1("stages") - IGN13));
-  return 165 * u * u;
+  return 70 * u ** 1.15;
 };
+/** metres from the stack's base up to the engines that burn: stage 1, stage 2 after "kademeli", stage 3 after "jiroskoplu" */
+export const flameOff = (f: number) => (f >= STAGE1 + 6 ? 42 : 0) + (f >= STAGE2 + 6 ? 28 : 0);
 /** stage separation offsets: stage 1 drops away from "kademeli", stage 2 from "jiroskoplu" */
 export const s1Drop = (f: number) => {
   if (f <= STAGE1) return 0;
   const u = clamp01((f - STAGE1) / 40);
-  return -(u * u) * 0.3; // metres: the glb comes from Forma with units("cm")
+  return -(0.08 * u + 0.82 * u * u); // metres (the glb comes from Forma with units("cm")): pushed off, then it drops away from the stack
 };
 export const s2Drop = (f: number) => {
   if (f <= STAGE2) return 0;
   const u = clamp01((f - STAGE2) / 36);
-  return -(u * u) * 0.26;
+  return -(0.06 * u + 0.58 * u * u);
 };
 
 // ---------------- marks ----------------
@@ -205,34 +211,43 @@ const run = (keys: Key[], f: number) => {
 };
 const R = (deg: number) => (deg * Math.PI) / 180;
 type RK = { f: number; pos: V3; look: V3 | ((f: number) => V3); fov?: number; roll?: number; ease?: boolean };
-const rail = (ks: RK[]) => (f: number): Shot => {
-  const n = ks.length;
+type Rail = ((f: number) => Shot) & { ks: RK[] };
+const rail = (ks: RK[]): Rail => {
   // a function look is sampled at its OWN key frame (frozen), so the spline stays stable while targets move
-  const val = (k: RK) => [...k.pos, ...(typeof k.look === "function" ? k.look(k.f) : k.look), k.fov ?? 40, k.roll ?? 0];
+  const val = (k: RK): number[] => [...k.pos, ...(typeof k.look === "function" ? k.look(k.f) : k.look), k.fov ?? 40, k.roll ?? 0];
   const out = (v: number[]): Shot => ({ pos: v.slice(0, 3) as V3, look: v.slice(3, 6) as V3, fov: v[6], roll: v[7] });
-  if (f <= ks[0].f || n === 1) return out(val(ks[0]));
-  if (f >= ks[n - 1].f) return out(val(ks[n - 1]));
-  let i = 0; while (f >= ks[i + 1].f) i++;
-  const a = ks[i], b = ks[i + 1], h = b.f - a.f, u = (f - a.f) / h, va = val(a), vb = val(b);
-  const tan = (j: number) => { if (ks[j].ease) return val(ks[j]).map(() => 0); const p = ks[Math.max(0, j - 1)], q = ks[Math.min(n - 1, j + 1)], vp = val(p), vq = val(q); return vp.map((x, m) => (vq[m] - x) / (q.f - p.f)); };
-  const ma = tan(i), mb = tan(i + 1), u2 = u * u, u3 = u2 * u;
-  return out(va.map((x, m) => (2 * u3 - 3 * u2 + 1) * x + (u3 - 2 * u2 + u) * h * ma[m] + (-2 * u3 + 3 * u2) * vb[m] + (u3 - u2) * h * mb[m]));
+  const fn = (f: number): Shot => {
+    const n = ks.length; // read per call: the hold-and-glide pass below adds keys after the rail is built
+    if (f <= ks[0].f || n === 1) return out(val(ks[0]));
+    if (f >= ks[n - 1].f) return out(val(ks[n - 1]));
+    let i = 0; while (f >= ks[i + 1].f) i++;
+    const a = ks[i], b = ks[i + 1], h = b.f - a.f, u = (f - a.f) / h, va = val(a), vb = val(b);
+    const tan = (j: number): number[] => { if (ks[j].ease) return val(ks[j]).map(() => 0); const p = ks[Math.max(0, j - 1)], q = ks[Math.min(n - 1, j + 1)], vp = val(p), vq = val(q); return vp.map((x, m) => (vq[m] - x) / (q.f - p.f)); };
+    const ma = tan(i), mb = tan(i + 1), u2 = u * u, u3 = u2 * u;
+    return out(va.map((x, m) => (2 * u3 - 3 * u2 + 1) * x + (u3 - 2 * u2 + u) * h * ma[m] + (-2 * u3 + 3 * u2) * vb[m] + (u3 - u2) * h * mb[m]));
+  };
+  fn.ks = ks;
+  return fn;
 };
 const eye = (p: V3, h = 1.5): V3 => [p[0], p[1] + h, p[2]];
 const lb = (p: V3, dy = 0, dz = 0): V3 => [p[0], p[1] + dy, p[2] + dz];
 
 const winMid: V3 = at("lab", (WIN.x0 + WIN.x1) / 2, (WIN.y0 + WIN.y1) / 2, WIN.z + 0.1);
-const satTop = (f: number): V3 => [SATURN[0], SATURN[1] + 20 + satY(f) * 0.9, SATURN[2]];
+/** the pull-back lands here (1.9 s), on the line's "Ay'a" / "Moon" */
+const REVEAL = 56;
+/** where the painted moon sits on the night window card (sets.ts windowNight: 168,132 of 512 x 384) */
+const MOON: V3 = at("lab", WIN.x0 + 0.328 * (WIN.x1 - WIN.x0), WIN.y1 - 0.344 * (WIN.y1 - WIN.y0), WIN.z + 0.1);
+const satLook = (f: number, up: number): V3 => [SATURN[0], SATURN[1] + satY(f) + flameOff(f) * 0.85 + up, SATURN[2]] as V3; // follows the live stack
 const nellHead = (f: number): V3 => [AT.nellBase(f)[0], AT.nellBase(f)[1] + 3.1, AT.nellBase(f)[2]];
 
 const CAMS: Record<number, Key[]> = {
   // HOOK: the dark lab, the lamp pool, Goddard at the desk; he pinches the powder, points at the window moon
   [SH.hook]: [{ f: 0, s: rail([
-    // opens on man AND moon together: the window sits frame-right of Goddard
-    { f: 0, pos: at("lab", 3.6, 1.7, 1.9), look: at("lab", 0.2, 1.55, -2.6), fov: 46, roll: R(-3) },
-    { f: SPARK - 6, ease: true, pos: at("lab", 3.0, 1.65, 1.5), look: at("lab", 0.0, 1.6, -2.6), fov: 44, roll: R(-1) },
-    { f: POINT + 6, ease: true, pos: at("lab", 2.0, 1.62, 0.9), look: lb(GD, 1.42), fov: 40, roll: R(2) },
-    { f: S1("hook"), pos: at("lab", 1.5, 1.64, 0.6), look: lb(GD, 1.45), fov: 38, roll: R(3) },
+    // frame 0 is the full moon in the window; the lens pulls back and the window becomes a window: the professor
+    // sits at his desk under it, just as the line reaches "Ay'a" (the reveal lands on that word)
+    { f: 0, pos: at("lab", -1.4, 1.9, -0.6), look: MOON, fov: 20, roll: R(-2) },
+    { f: REVEAL, ease: true, pos: at("lab", -3.6, 1.72, 3.0), look: at("lab", 0.3, 1.55, -3.0), fov: 54, roll: R(-1) },
+    { f: S1("hook"), pos: at("lab", -3.3, 1.68, 2.5), look: at("lab", 0.25, 1.55, -3.0), fov: 54, roll: R(0) },
   ]) }],
   // VERDICT: the editor's desk; the editorial goes up; the chop on "uçamaz"
   [SH.verdict]: [{ f: S0("verdict"), s: rail([
@@ -255,61 +270,54 @@ const CAMS: Record<number, Key[]> = {
   ]) }],
   // FARM: wide reveal, the frame, two figures in the snow
   [SH.farm]: [{ f: S0("farm"), s: rail([
-    { f: S0("farm"), pos: at("farm", 17, 5.2, 12.5), look: at("farm", 0, 2.2, -6), fov: 46, roll: R(2) },
-    { f: ARRIVE + 8, ease: true, pos: at("farm", 12.5, 4.0, 9.0), look: at("farm", 1, 2.0, -6), fov: 44, roll: R(-1) },
-    { f: S1("farm"), pos: at("farm", 10.5, 3.5, 7.8), look: at("farm", 1.5, 1.9, -6), fov: 43, roll: R(-2) },
+    { f: S0("farm"), pos: at("farm", 15, 5, 13), look: at("farm", -0.8, 2.0, -2.3), fov: 44, roll: R(2) },
+    { f: ARRIVE + 8, ease: true, pos: at("farm", 11.5, 3.9, 11.8), look: at("farm", -1.2, 1.8, -3.6), fov: 43, roll: R(-1) },
+    { f: S1("farm"), pos: at("farm", 9, 3.2, 11), look: at("farm", -1.6, 1.7, -4.7), fov: 42, roll: R(-2) },
   ]) }],
-  // LAUNCH: low hero angle; the lens tilts up with Nell, catches the apex, follows into the cabbages
+  // LAUNCH: A: low hero angle, Nell climbs out of the top; CUT; B: the wide that holds the whole fall and the landing
   [SH.launch]: (() => {
-    // A: far wide, the lens tilts up with the climb; CUT; B: static on the drop zone, Nell falls into frame
     const a = S0("launch"), b = S1("launch");
-    const cutF = Math.max(a + 36, Math.min(APEX + 8, b - 42));
-    const riseEnd = Math.min(cutF, Math.max(a + 20, LIFT0 + 6));
+    const cutF = Math.min(b - 50, LIFT0 + Math.round((APEX - LIFT0) * 0.3) + 4);
     return [
       { f: a, s: rail([
-        { f: a, pos: at("farm", -6.5, 1.4, 4.5), look: at("farm", 0, 2.2, -6), fov: 47, roll: R(-2) },
-        { f: Math.max(a + 14, Math.min(HISS, cutF - 24)), ease: true, pos: at("farm", -6.2, 1.45, 4.2), look: at("farm", 0, 3.0, -6), fov: 47, roll: R(-1) },
-        { f: riseEnd, ease: true, pos: at("farm", -5.8, 1.55, 3.6), look: nellHead, fov: 46, roll: R(1) },
-        { f: cutF, ease: true, pos: at("farm", -5.6, 1.6, 3.4), look: nellHead, fov: 46, roll: R(2) },
+        { f: a, pos: at("farm", -6.0, 1.35, 4.2), look: at("farm", 0, 2.3, -6), fov: 46, roll: R(-2) },
+        { f: Math.max(a + 14, Math.min(HISS, cutF - 20)), ease: true, pos: at("farm", -5.6, 1.4, 3.9), look: at("farm", 0, 2.6, -6), fov: 45, roll: R(-1) },
+        { f: cutF, ease: true, pos: at("farm", -5.2, 1.5, 3.4), look: at("farm", 0, 3.6, -6), fov: 45, roll: R(1) },
       ]) },
       { f: cutF, cut: true, s: rail([
-        { f: cutF, pos: at("farm", -7.2, 1.4, 6.2), look: [CABBAGE[0] - 0.7, 2.6, CABBAGE[2] - 1.0] as V3, fov: 47, roll: R(1) },
-        { f: Math.min(b - 8, LAND + 6), ease: true, pos: at("farm", -7.0, 1.4, 5.8), look: [CABBAGE[0] - 0.7, 1.0, CABBAGE[2] - 0.8] as V3, fov: 47, roll: R(2) },
-        { f: b, pos: at("farm", -6.8, 1.38, 5.5), look: [CABBAGE[0] - 0.7, 0.5, CABBAGE[2] - 0.6] as V3, fov: 46, roll: R(3) },
+        { f: cutF, pos: at("farm", -6, 2.6, 16), look: at("farm", 4.7, 4.6, -0.9), fov: 54, roll: R(1) },
+        { f: LAND + 4, ease: true, pos: at("farm", -5.8, 2.5, 15.6), look: at("farm", 5.4, 2.0, -0.2), fov: 50, roll: R(2) },
+        { f: b, pos: at("farm", -5.6, 2.4, 15.2), look: at("farm", 5.6, 0.9, 0.4), fov: 48, roll: R(3) },
       ]) },
     ];
   })(),
-  // SILENCE: a slow lateral dolly along the desk row, one fixed look
-  [SH.silence]: (() => {
-    const a = S0("silence"), b = S1("silence");
-    return [{ f: a, s: rail([
-      { f: a, pos: at("news", -2.8, 1.6, 2.8), look: at("news", 0.4, 1.0, -0.6), fov: 46, roll: R(2) },
-      { f: a + Math.round((b - a) * 0.5), ease: true, pos: at("news", -1.4, 1.62, 2.65), look: at("news", 0.4, 1.0, -0.6), fov: 46, roll: R(0) },
-      { f: b, pos: at("news", 0.2, 1.6, 2.5), look: at("news", 0.4, 1.0, -0.6), fov: 45, roll: R(-2) },
-    ]) }];
-  })(),
-  // SILENCE: the floor keeps printing OTHER stories; a page flutters past the lens
+  // SILENCE: the floor keeps typing other stories; pages come down in front of the lens
+  [SH.silence]: [{ f: S0("silence"), s: rail([
+    { f: S0("silence"), pos: at("news", -3.2, 1.65, 3.1), look: at("news", -4.2, 1.1, -0.9), fov: 46, roll: R(2) },
+    { f: PAGES0 + 22, ease: true, pos: at("news", -3.95, 1.5, 1.85), look: at("news", -4.3, 1.05, -0.9), fov: 42, roll: R(-1) },
+    { f: S1("silence"), pos: at("news", -4.0, 1.48, 1.7), look: at("news", -4.3, 1.05, -0.9), fov: 42, roll: R(-2) },
+  ]) }],
   // READER: the lamp pool, the young engineer at Goddard's own desk
   [SH.reader]: [{ f: S0("reader"), s: rail([
     { f: S0("reader"), pos: at("lab", 1.5, 1.5, 1.3), look: lb(GD, 1.35), fov: 40, roll: R(-2) },
     { f: PAGE8 + 8, ease: true, pos: at("lab", 0.9, 1.55, 0.6), look: lb(GD, 1.38), fov: 38, roll: R(1) },
     { f: S1("reader"), pos: at("lab", 0.55, 1.55, 0.2), look: lb(GD, 1.4), fov: 37, roll: R(2) },
   ]) }],
-  // VISITOR: the dark field; the V-2 climbs, the glint on its gyro
+  // VISITOR: the dark field; the whole V-2 stands on its table, then climbs out of the top, the glint on its gyro
   [SH.visitor]: (() => {
     const a = S0("visitor"), b = S1("visitor"), t = (k: number) => Math.round(a + (b - a) * k);
     return [{ f: a, s: rail([
-      { f: a, pos: at("farm", -7.5, 1.3, 5.5), look: () => [V2[0] - 1, 2.4 + v2Y(a) * 0.42, V2[2]] as V3, fov: 42, roll: R(-2) },
-      { f: t(0.4), ease: true, pos: at("farm", -6.8, 1.5, 4.6), look: () => [V2[0] - 1, 2.8 + v2Y(t(0.4)) * 0.42, V2[2]] as V3, fov: 41, roll: R(1) },
-      { f: t(0.72), ease: true, pos: at("farm", -5.4, 2.6, 3.2), look: () => [V2[0] - 0.6, 3.2 + v2Y(t(0.72)) * 0.42 + 2.0, V2[2]] as V3, fov: 40, roll: R(-1) },
-      { f: b, pos: at("farm", -4.6, 3.4, 2.6), look: () => [V2[0] - 0.4, 3.0 + v2Y(b - 1) * 0.42 + 1.8, V2[2]] as V3, fov: 39, roll: R(-3) },
+      { f: a, pos: at("farm", -14.5, 1.6, 15.5), look: () => [V2[0] - 0.2, 7.0 + v2Y(a) * 0.85, V2[2]] as V3, fov: 46, roll: R(-2) },
+      { f: t(0.5), ease: true, pos: at("farm", -14.2, 1.7, 14.9), look: () => [V2[0] - 0.2, 7.0 + v2Y(t(0.5)) * 0.85, V2[2]] as V3, fov: 45, roll: R(1) },
+      { f: b, pos: at("farm", -13.9, 1.9, 14.3), look: () => [V2[0] - 0.2, 7.0 + v2Y(b - 1) * 0.85, V2[2]] as V3, fov: 44, roll: R(-2) },
     ]) }];
   })(),
   // PROOF: insert over the desk, the patent and the plan side by side, glints walking the matching lines
   [SH.proof]: [{ f: S0("proof"), s: rail([
-    { f: S0("proof"), pos: at("lab", 0.75, 2.3, 0.6), look: at("lab", -1.15, DESKQ, -1.8), fov: 37, roll: R(-2) },
-    { f: G2 + 6, ease: true, pos: at("lab", 0.55, 2.2, 0.2), look: at("lab", -1.15, DESKQ, -1.82), fov: 36, roll: R(1) },
-    { f: S1("proof"), pos: at("lab", 0.4, 2.15, -0.2), look: at("lab", -1.15, DESKQ, -1.84), fov: 35, roll: R(2) },
+    // one continuous push: from the whole desk corner down onto the two documents (twice the scale over the shot)
+    { f: S0("proof"), pos: at("lab", 1.35, 2.65, 1.35), look: at("lab", -1.1, DESKQ, -1.75), fov: 38, roll: R(-2) },
+    { f: G1 + 10, pos: at("lab", 0.7, 2.3, 0.5), look: at("lab", -1.12, DESKQ, -1.78), fov: 37, roll: R(0) },
+    { f: S1("proof"), pos: at("lab", 0.1, 2.08, -0.3), look: at("lab", -1.15, DESKQ, -1.8), fov: 36, roll: R(2) },
   ]) }],
   // LEDGER: CU Goddard, grey day; his hand drops from the ledger
   [SH.ledger]: [{ f: S0("ledger"), s: rail([
@@ -320,8 +328,8 @@ const CAMS: Record<number, Key[]> = {
   // MOON: from the closed ledger up to the window; the moon he never reached
   [SH.moon]: [
     { f: S0("moon"), s: rail([
-      { f: S0("moon"), pos: at("lab", 0.35, 1.45, 0.15), look: LEDGER, fov: 36, roll: R(-2) },
-      { f: MOONW - 4, ease: true, pos: at("lab", 0.5, 1.48, 0.4), look: LEDGER, fov: 36, roll: R(-1) },
+      { f: S0("moon"), pos: at("lab", 0.2, 1.42, -0.2), look: lb(GD, 1.32), fov: 34, roll: R(2) },
+      { f: Math.max(S0("moon") + 2, MOONW - 4), ease: true, pos: at("lab", 0.2, 1.42, -0.25), look: lb(GD, 1.32), fov: 34, roll: R(2) },
     ]) },
     { f: MOONW + 2, cut: true, s: rail([
       { f: MOONW + 2, pos: at("lab", 3.0, 1.75, 2.2), look: winMid, fov: 44, roll: R(1) },
@@ -330,17 +338,15 @@ const CAMS: Record<number, Key[]> = {
   ],
   // APOLLO: the marsh wide; ignition on "yardı"; the lens leans back as the column rises
   [SH.apollo]: [{ f: S0("apollo"), s: rail([
-    { f: S0("apollo"), pos: at("pad", -48, 3.5, 40), look: () => [SATURN[0], SATURN[1] + 24, SATURN[2]] as V3, fov: 52, roll: R(-2) },
-    { f: IGN13 - 6, ease: true, pos: at("pad", -43, 3.2, 34), look: () => [SATURN[0], SATURN[1] + 22, SATURN[2]] as V3, fov: 50, roll: R(-1) },
-    { f: IGN13 + 24, ease: true, pos: at("pad", -40, 4.5, 30), look: () => satTop(IGN13 + 24), fov: 49, roll: R(1) },
-    { f: S1("apollo"), pos: at("pad", -38, 6.0, 28), look: () => satTop(S1("apollo") - 1), fov: 48, roll: R(2) },
+    { f: S0("apollo"), pos: at("pad", -78, 9, 112), look: () => satLook(S0("apollo"), 58), fov: 50, roll: R(-2) },
+    { f: IGN13 - 4, ease: true, pos: at("pad", -66, 8, 96), look: () => satLook(IGN13 - 4, 46), fov: 50, roll: R(-1) },
+    { f: S1("apollo"), pos: at("pad", -60, 7.5, 88), look: () => satLook(S1("apollo") - 1, 40), fov: 50, roll: R(1) },
   ]) }],
   // STAGES: closer, low; stages peel away as the climb steepens
   [SH.stages]: [{ f: S0("stages"), s: rail([
-    { f: S0("stages"), pos: at("pad", 17.5, 2.4, 15.5), look: () => satTop(S0("stages")), fov: 50, roll: R(2) },
-    { f: STAGE1 + 14, ease: true, pos: at("pad", 15.4, 5.0, 13.6), look: () => satTop(STAGE1 + 14), fov: 48, roll: R(-1) },
-    { f: STAGE2 + 12, ease: true, pos: at("pad", 13.2, 9.5, 12.0), look: () => satTop(STAGE2 + 12), fov: 46, roll: R(1) },
-    { f: S1("stages"), pos: at("pad", 11.6, 13.5, 10.6), look: () => satTop(S1("stages") - 1), fov: 45, roll: R(2) },
+    { f: S0("stages"), pos: at("pad", 74, 6, 86), look: () => satLook(S0("stages"), 16), fov: 46, roll: R(2) },
+    { f: STAGE2 + 12, ease: true, pos: at("pad", 69, 6.6, 80), look: () => satLook(STAGE2 + 12, 20), fov: 46, roll: R(-1) },
+    { f: S1("stages"), pos: at("pad", 66, 7, 78), look: () => satLook(S1("stages") - 1, 24), fov: 46, roll: R(2) },
   ]) }],
   // SORRY: the editor holds the little correction, his head bows on "pişmanlık"
   [SH.sorry]: [{ f: S0("sorry"), s: rail([
@@ -361,6 +367,26 @@ const CAMS: Record<number, Key[]> = {
     { f: S1("empty"), pos: at("lab", 2.4, 1.66, 1.8), look: winMid, fov: 42, roll: R(1) },
   ]) }],
 };
+// more lens travel on the dialogue shots: the reference keeps the lens moving on most frames. (1) every later key of
+// these rails stands `k` times further from the shot's first lens position (the look targets stay on the subject);
+// (2) hold-and-glide: wherever two keys are more than 56 f apart, the framing creeps in 3 % until 26 f before the
+// next key, then a 26 f glide lands on that key's word. The first key is never duplicated.
+for (const [n, k] of [["verdict", 1.5], ["jab", 1.2], ["reply", 1.5], ["farm", 1.3], ["reader", 1.5], ["ledger", 1.4], ["apollo", 1.3], ["sorry", 1.5], ["nomoon", 1.5], ["empty", 1.4]] as [string, number][]) {
+  const ks = (CAMS[SH[n]][0].s as Rail).ks, p0 = ks[0].pos;
+  const out: RK[] = [];
+  for (let i = 0; i < ks.length; i++) {
+    const key = { ...ks[i], pos: i ? (ks[i].pos.map((v, j) => p0[j] + (v - p0[j]) * k) as V3) : ks[i].pos };
+    out.push(key);
+    if (i + 1 < ks.length && ks[i + 1].f - ks[i].f > 56) { // the hold creeps in 3 % (nobody is ever frozen)
+      const lk = ks[i].look, l = typeof lk === "function" ? lk(ks[i].f) : lk;
+      const gap = ks[i + 1].f - ks[i].f - 26, hl = Math.hypot(l[0] - key.pos[0], l[2] - key.pos[2]) || 1;
+      const side = 0.38 * Math.min(1, gap / 130);           // metres of sideways truck over the hold
+      const creep = key.pos.map((v, j) => l[j] + (v - l[j]) * (1 - 0.03 * Math.min(1, gap / 90)));
+      out.push({ ...key, f: ks[i + 1].f - 26, ease: true, pos: [creep[0] + ((l[2] - key.pos[2]) / hl) * side, creep[1], creep[2] - ((l[0] - key.pos[0]) / hl) * side] as V3 });
+    }
+  }
+  ks.splice(0, ks.length, ...out);
+}
 const KICKS: number[] = [CHOP, TAP, LIFT0, LAND, IGN9, G3, DROP, IGN13, STAGE1, BOW, VOICE_END - 6];
 
 export const kickAt = (t: number) => {
@@ -389,7 +415,8 @@ export const zoomBlurAt = (f: number) => {
 // ---------------- lens ----------------
 export type Dof = { f: number; dur?: number; cInf: number; focus?: (f: number) => V3 };
 export const DOF: Dof[] = [
-  { f: 0, cInf: 8, focus: () => lb(GD, 1.4) },
+  { f: 0, cInf: 3, focus: () => MOON },
+  { f: REVEAL - 30, dur: 24, cInf: 8, focus: () => lb(GD, 1.4) },
   { f: SPARK, dur: 8, cInf: 11, focus: () => lb(GD, 1.45) },
   { f: S0("verdict"), cInf: 10, focus: () => eye(ED, 1.5) },
   { f: CHOP - 4, dur: 8, cInf: 12, focus: () => eye(ED, 1.55) },
@@ -399,20 +426,18 @@ export const DOF: Dof[] = [
   { f: HISS, dur: 8, cInf: 6, focus: () => at("farm", 0, 2.0, -6) },
   { f: LIFT0, dur: 6, cInf: 3 },
   { f: LAND - 2, dur: 8, cInf: 5, focus: () => [CABBAGE[0], 0.6, CABBAGE[2]] as V3 },
-  { f: S0("silence"), cInf: 4 },
-  { f: PAGES0 + 20, dur: 10, cInf: 8, focus: () => at("news", 2.4, 1.0, -0.7) },
+  { f: S0("silence"), cInf: 9, focus: () => [STAFF[0][0], 1.3, STAFF[0][2]] as V3 },
   { f: S0("reader"), cInf: 11, focus: () => lb(GD, 1.35) },
   { f: S0("visitor"), cInf: 5 },
   { f: IGN9, dur: 8, cInf: 7, focus: () => [V2[0], 3.4, V2[2]] as V3 },
   { f: GLINT9, dur: 8, cInf: 9, focus: () => [V2[0], 5.4, V2[2]] as V3 },
   { f: S0("proof"), cInf: 12, focus: () => at("lab", -0.75, DESKQ, -1.75) },
   { f: S0("ledger"), cInf: 12, focus: () => lb(GD, 1.38) },
-  { f: S0("moon"), cInf: 10, focus: () => LEDGER },
+  { f: S0("moon"), cInf: 12, focus: () => lb(GD, 1.32) },
   { f: MOONW + 2, dur: 6, cInf: 9, focus: () => winMid },
   { f: S0("apollo"), cInf: 0 },
   { f: IGN13, dur: 8, cInf: 4 },
-  { f: S0("stages"), cInf: 3 },
-  { f: STAGE2 + 10, dur: 10, cInf: 5 },
+  { f: S0("stages"), cInf: 2 },
   { f: S0("sorry"), cInf: 11, focus: () => [ED[0], ED[1] + 1.4, ED[2]] as V3 },
   { f: S0("nomoon"), cInf: 12, focus: () => [ED[0], ED[1] + 1.42, ED[2]] as V3 },
   { f: S0("empty"), cInf: 8, focus: () => winMid },

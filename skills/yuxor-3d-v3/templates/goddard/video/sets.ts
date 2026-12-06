@@ -110,6 +110,14 @@ const card = (w: number, h: number, tex: THREE.Texture, mat: THREE.Material, unl
   return new THREE.Mesh(g, m);
 };
 
+/** a room's ceiling slab. Added as its own mesh AFTER the batch so it can be kept out of the shadow map: the rooms
+ *  are lit by the look's sun and sky light, and a shadow-casting ceiling would put every interior in the shade. */
+const ceiling = (x0: number, x1: number, y: number, z0: number, z1: number, col: string): THREE.Mesh => {
+  const m = new THREE.Mesh(boxGeo(V(x0, y, z0), V(x1, y + 0.12, z1), 0, true), lam(`ceiling${col}`, () => ({ color: col }))); // bottom face = what the room sees
+  m.castShadow = false; m.receiveShadow = true;
+  return m;
+};
+
 // ---------------- the lab ----------------
 const buildLab = (batch: Batch, reg: Record<string, THREE.Mesh>) => {
   const r = rng(11);
@@ -127,8 +135,9 @@ const buildLab = (batch: Batch, reg: Record<string, THREE.Mesh>) => {
   b(batch, O.lab[0] + x0, 0, O.lab[2] + z0 - 0.14, O.lab[0] + x1, h, O.lab[2] + z0, wallM, 2, "labBack");
   b(batch, O.lab[0] + x0, 0, O.lab[2] + z0, O.lab[0] + x0 + 0.14, h, O.lab[2] + z1, wallM, 2, "labLeft");
   b(batch, O.lab[0] + x1 - 0.14, 0, O.lab[2] + z0, O.lab[0] + x1, h, O.lab[2] + z1, wallM, 2, "labRight");
-  // ceiling strip of beams, no full ceiling (the sky shader takes over above)
+  // beams under a ceiling: the room is closed, no sky above the wall tops (the ceiling never casts shadows)
   for (let zz = z0 + 0.4; zz < z1; zz += 1.15) b(batch, O.lab[0] + x0, h - 0.1, O.lab[2] + zz, O.lab[0] + x1, h, O.lab[2] + zz + 0.14, darkM, 0, "beam");
+  reg.labCeiling = ceiling(O.lab[0] + x0 - 0.14, O.lab[0] + x1 + 0.14, h, O.lab[2] + z0 - 0.14, O.lab[2] + z1, "#2c2638");
 
   // the moon window: wall strips around WIN, then two swappable sky cards (world.ts toggles them)
   const wy0 = WIN.y0, wy1 = WIN.y1;
@@ -140,6 +149,10 @@ const buildLab = (batch: Batch, reg: Record<string, THREE.Mesh>) => {
     [WIN.x1, wy0, WIN.x1 + 0.16, wy1], // right jamb
   ] as [number, number, number, number][])
     b(batch, O.lab[0] + fx0, fy0, O.lab[2] + z0 + 0.01, O.lab[0] + fx1, fy1, O.lab[2] + z0 + 0.13, paleWoodM, 0, "winFrameStrip");
+  // glazing bars and a deep sill: without them the opening reads as a picture frame on the wall, not a window
+  b(batch, O.lab[0] + (WIN.x0 + WIN.x1) / 2 - 0.035, wy0, O.lab[2] + z0 + 0.02, O.lab[0] + (WIN.x0 + WIN.x1) / 2 + 0.035, wy1, O.lab[2] + z0 + 0.11, paleWoodM, 0, "winBarV");
+  b(batch, O.lab[0] + WIN.x0, 1.75, O.lab[2] + z0 + 0.02, O.lab[0] + WIN.x1, 1.82, O.lab[2] + z0 + 0.11, paleWoodM, 0, "winBarH");
+  b(batch, O.lab[0] + WIN.x0 - 0.22, wy0 - 0.2, O.lab[2] + z0, O.lab[0] + WIN.x1 + 0.22, wy0 - 0.04, O.lab[2] + z0 + 0.34, paleWoodM, 0, "winSill");
   const wDay = card(WIN.x1 - WIN.x0, wy1 - wy0, windowDay(), wallM, true);
   wDay.position.set(O.lab[0] + (WIN.x0 + WIN.x1) / 2, (wy0 + wy1) / 2, O.lab[2] + z0 + 0.05);
   wDay.name = "windowDay"; // plane normal +z faces the lens
@@ -208,6 +221,7 @@ const buildNews = (batch: Batch, reg: Record<string, THREE.Mesh>) => {
   b(batch, O.news[0] + x0, 0, O.news[2] + z0, O.news[0] + x0 + 0.14, h, O.news[2] + z1, wallM, 2, "newsLeft");
   b(batch, O.news[0] + x1 - 0.14, 0, O.news[2] + z0, O.news[0] + x1, h, O.news[2] + z1, wallM, 2, "newsRight");
   for (let zz = z0 + 0.5; zz < z1; zz += 1.3) b(batch, O.news[0] + x0, h - 0.12, O.news[2] + zz, O.news[0] + x1, h, O.news[2] + zz + 0.16, darkM, 0, "nbeam");
+  reg.newsCeiling = ceiling(O.news[0] + x0 - 0.14, O.news[0] + x1 + 0.14, h, O.news[2] + z0 - 0.14, O.news[2] + z1, "#3a3444");
 
   // the city window: frame + swappable sky cards handled here; the view card is one mesh (always day)
   for (const [fx0, fy0, fx1, fy1] of [
@@ -311,8 +325,8 @@ const buildFarm = (batch: Batch) => {
     batch.add(cg, cabM, new THREE.Matrix4().makeTranslation(O.farm[0] + cx, 0.12, O.farm[2] + cz));
   }
   // the fence along the front
-  for (let fx = -20; fx <= 20; fx += 2.5) cyl(batch, O.farm[0] + fx, 0, O.farm[2] + 8, 0.05, 1.0, darkM, "fencePost", 6);
-  for (const hy of [0.45, 0.85]) b(batch, O.farm[0] - 20, hy, O.farm[2] + 7.96, O.farm[0] + 20, hy + 0.07, O.farm[2] + 8.04, woodM, 0, `fenceRail${hy}`);
+  for (let fx = -12; fx <= 20; fx += 2.5) cyl(batch, O.farm[0] + fx, 0, O.farm[2] + 8, 0.05, 1.0, darkM, "fencePost", 6); // leaves the V-2 corner open
+  for (const hy of [0.45, 0.85]) b(batch, O.farm[0] - 12, hy, O.farm[2] + 7.96, O.farm[0] + 20, hy + 0.07, O.farm[2] + 8.04, woodM, 0, `fenceRail${hy}`);
   // bare trees
   for (const [ti, t] of TREES.entries()) {
     cyl(batch, t[0], 0, t[2], 0.22 + 0.04 * (ti % 2), 3.4 + 0.8 * (ti % 3), trunkM, `ftrunk${ti}`, 10);
@@ -328,7 +342,7 @@ const buildPad = (batch: Batch) => {
   const r = rng(47);
   label("pad");
   const { x0, x1, z0, z1 } = PAD;
-  const marshM = lam("padMarsh", () => ({ map: rep(marsh(), 8, 8) }));
+  const marshM = lam("padMarsh", () => ({ map: rep(marsh(), 16, 16) }));
   const concM = lam("padConcrete", () => ({ map: rep(concrete(), 2, 2) }));
   const ironM = lam("padIron", () => ({ color: "#3c4044" }));
 
@@ -368,7 +382,7 @@ export const buildSets = (root: THREE.Object3D, rays: Ray[] = []): Record<string
   buildFarm(batch);
   buildPad(batch);
   batch.build(root, true);
-  for (const k of Object.keys(reg)) root.add(reg[k]);
+  for (const k of Object.keys(reg)) { reg[k].castShadow = false; root.add(reg[k]); } // cards and ceilings never cast
   return reg;
 };
 void at;

@@ -77,15 +77,25 @@ Objeler: Nell (1926 sıvı yakıtlı roket, 5 parça), Satürn V (3 kademe ayrı
 - Beat numaraları bu şablonda **0'dan** başlar (`B(0, …)` ilk satır). `gen_voice_el.py` de varsayılan olarak
   0'dan başlar; upstream `rail` şablonu 1'den başlar, orada `--beat-from 1` ver.
 
-## Bu filmde bilinen zayıflar
+## İkinci tur inceleme düzeltmeleri (şablona eşitlendi)
 
-- Gece sahnesindeki V-2 çok karanlık; roket zor seçiliyor.
-- Patent sahnesinde yaklaşık 7 saniye neredeyse sabit bir masa planı var.
-- Gazete çoğu planda editörün gövdesini örtüyor.
-- Teslim edilen Türkçe `.srt` dosyasında sayılar yazıyla kalmış.
+- Açılış artık ay penceresiyle açılıp profesöre çekiliyor; editör gazeteyi göğüs hizasında tutuyor.
+- Gece sahnesindeki V-2'nin gövdesi açık renge çevrildi; pencere çubukları ve derin denlik eklendi.
+- Altyazı parçaları artık kelimelerin gerçek zamanlarıyla değişiyor (ilk turda her cümlenin ilk parçası
+  düşüyordu); teslim edilen `.srt` de rakamları gösteriyor.
+- Uzer bekleme planları yan doğru kayarak oynuyor; ateşleme anlarında alev kartları var.
+
+## Hâlâ bilinen zayıflar
+
+- Patent sahnesi (~8 saniye, "proof") hâlâ masa üstündeki belgelerde geçiyor; artık yan kaymayla oynuyor ama
+  tek plan.
 
 ## Doğrulama
 
-Şablon, bu dosyadaki adımlarla boş bir klasörde kuruldu ve filmle karşılaştırıldı: Türkçe ve İngilizce
-kompozisyonlardan yedi kare, filmin aynı kareleriyle sıkıştırma farkı düzeyinde aynı çıktı (kademe ayrılması
-dâhil).
+Şablon, bu dosyadaki adımlarla boş bir klasörde kuruldu ve filmle karşılaştırıldı: sıkıştırma farkı düzeyinde
+aynı çıktı. İlk kurulumda yedi kare (Türkçe ve İngilizce, kademe ayrılması dâhil); filmin ikinci tur
+inceleme düzeltmeleri (ay-öncelikli açılış, V-2 gece okunurluğu, altyazı parçalama, kamera rayı) şablona
+eşitlendikten sonra dört kareyle yeniden doğrulandı.
+
+Bu şablon filmin referans kodudur: makine dosyalarındaki iyileştirmeler önce gerçek filmde denenir, sonra
+buraya gelir.

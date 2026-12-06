@@ -169,7 +169,7 @@ export const GoddardShortEN: React.FC = () => {
       <AbsoluteFill style={{ background: "radial-gradient(ellipse 75% 62% at 50% 48%, rgba(0,0,0,0) 55%, rgba(18,10,28,0.32) 100%)" }} />
       {flash > 0 && <AbsoluteFill style={{ background: "#ffffff", opacity: flash }} />}
       {blackoutAt(f) > 0 && <AbsoluteFill style={{ background: "#000000", opacity: blackoutAt(f) }} />}
-      <SubtitleTrack words={WORDS} />
+      <SubtitleTrack words={WORDS} max={26} />
       {f >= BLACK_AT && <AbsoluteFill style={{ background: "#000000", opacity: Math.min(1, (f - BLACK_AT + 1) / (BLACK_FULL - BLACK_AT)) }} />}
     </AbsoluteFill>
   );

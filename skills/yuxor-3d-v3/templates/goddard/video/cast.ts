@@ -5,7 +5,7 @@
 import * as THREE from "three";
 import { Pen, bodyFront, bodySide, fxShadow, fxContact, fxPuff, Outfit, Expr, ExprIn, exprSnaps, FrontOpts, SideOpts, Prop, INK } from "./toon";
 import { crowdOut, fxGlowCol, fxSparkle, fxPaper, q } from "./filmfx";
-import { FPS, SHOTS, SH, AT, V3, clamp01, B, LEADF, SPARK, POINT, RAISE, CHOP, TAP, FOLD, TURN, HISS, LIFT0, LAND, PAGES0, PAGE8, IGN9, GLINT9, G1, G2, G3, DROP, MOONW, IGN13, STAGE1, STAGE2, BOW, AWAY, PUSH, nellY, v2Y, satY } from "./story";
+import { FPS, SHOTS, SH, AT, V3, clamp01, B, LEADF, SPARK, POINT, RAISE, CHOP, TAP, FOLD, TURN, HISS, LIFT0, APEX, LAND, PAGES0, PAGE8, IGN9, GLINT9, G1, G2, G3, DROP, MOONW, IGN13, STAGE1, STAGE2, BOW, AWAY, PUSH, SENTF, nellY, v2Y, satY, flameOff, s1Drop } from "./story";
 import { at, GD, ED, GD_FARM, EST_FARM, STAFF, LAMP, WIN, CABBAGE, V2, SATURN, NELL } from "./layout";
 import { groundAt } from "./solids";
 /** a mark between -0.5 and 0.3 m is relative to the ground under it (feet ON the floor) */
@@ -284,21 +284,89 @@ const profile = (out: Stage, cam: CamInfo, t: number, who: Who, at2: V3, dx: num
 };
 
 // ---------------- custom fx drawings ----------------
-/** rocket exhaust: an additive teardrop that flickers */
-const fxFlame = (p: Pen, t: number, w = 1) => {
-  const g = p.g, cy = 460, flick = 1 + 0.16 * Math.sin(t * 41) + 0.09 * Math.sin(t * 97);
-  const grd = g.createLinearGradient(0, cy - 620 * flick, 0, cy + 40);
-  grd.addColorStop(0, "rgba(255,120,40,0)");
-  grd.addColorStop(0.45, "rgba(255,150,60,0.75)");
-  grd.addColorStop(0.8, "rgba(255,214,120,0.95)");
-  grd.addColorStop(1, "rgba(255,250,230,1)");
-  g.fillStyle = grd;
-  g.beginPath();
-  g.moveTo(230 - 150 * w, cy + 40);
-  g.quadraticCurveTo(230 - 185 * w, cy - 240, 230, cy - 620 * flick);
-  g.quadraticCurveTo(230 + 185 * w, cy - 240, 230 + 150 * w, cy + 40);
-  g.closePath(); g.fill();
+/** cartoon exhaust plume: hangs from the nozzle at the top of the card and flares downward. Flat colours with an
+ *  ink edge, so it reads on a bright sky; the envelope flickers with t. Canvas 460 x 560, nozzle at (230, 12). */
+const fxPlume = (p: Pen, t: number) => {
+  const g = p.g, cx = 230, y0 = 12;
+  const fl = (a: number) => 1 + 0.06 * Math.sin(t * 37 + a) + 0.05 * Math.sin(t * 83 + a * 2.1);
+  const tail = 536 - 16 * (0.5 + 0.5 * Math.sin(t * 29));
+  const shape = (w0: number, w1: number, w2: number, w3: number, a: number, yb: number) => {
+    g.beginPath();
+    g.moveTo(cx - w0, y0);
+    g.bezierCurveTo(cx - w1 * fl(a), y0 + 150, cx - w2 * fl(a + 1), y0 + 340, cx - w3 * fl(a + 2), yb);
+    g.lineTo(cx + w3 * fl(a + 2), yb);
+    g.bezierCurveTo(cx + w2 * fl(a + 1), y0 + 340, cx + w1 * fl(a), y0 + 150, cx + w0, y0);
+    g.closePath();
+  };
+  g.lineJoin = "round";
+  shape(64, 170, 210, 150, 0, tail); g.fillStyle = "#e0461c"; g.fill(); g.lineWidth = 9; g.strokeStyle = "#4a1208"; g.stroke();
+  shape(54, 134, 156, 100, 4, tail - 62); g.fillStyle = "#ff8a1e"; g.fill();
+  shape(42, 92, 98, 48, 8, tail - 130); g.fillStyle = "#ffd23a"; g.fill();
+  shape(28, 48, 42, 16, 12, tail - 210); g.fillStyle = "#fff6d8"; g.fill();
+  g.fillStyle = "rgba(255,255,255,0.9)"; // shock diamonds down the core
+  for (const [dy, r] of [[64, 21], [138, 16], [206, 11]] as [number, number][]) { g.beginPath(); g.ellipse(cx, y0 + dy, r, r * 1.6, 0, 0, 7); g.fill(); }
 };
+/** tongues of fire standing on a base line, three licking tips that waver with t. Flat colours with an ink edge.
+ *  Canvas 400 x 400, the fire stands on y = 386 and is up to 330 px tall. `seed` staggers several cards. */
+const fxFire = (p: Pen, t: number, seed = 0) => {
+  const g = p.g, base = 386, cx = 200;
+  const fl = (a: number) => 1 + 0.12 * Math.sin(t * 33 + a + seed) + 0.08 * Math.sin(t * 71 + a * 2.3 + seed * 1.7);
+  const shape = (k: number) => {
+    const H = 330 * k, W = 190 * k;
+    g.beginPath(); g.moveTo(cx - W, base);
+    g.bezierCurveTo(cx - W * 1.02, base - H * 0.30, cx - W * 0.80 * fl(0), base - H * 0.52, cx - W * 0.50 * fl(1), base - H * 0.66 * fl(4));
+    g.bezierCurveTo(cx - W * 0.38, base - H * 0.52, cx - W * 0.36 * fl(2), base - H * 0.74, cx - W * 0.14, base - H * 0.86);
+    g.bezierCurveTo(cx - W * 0.04 * fl(3), base - H * 0.98 * fl(5), cx + W * 0.10 * fl(6), base - H * 0.96, cx + W * 0.16, base - H * 0.82);
+    g.bezierCurveTo(cx + W * 0.30, base - H * 0.70, cx + W * 0.44 * fl(7), base - H * 0.72, cx + W * 0.56 * fl(8), base - H * 0.58);
+    g.bezierCurveTo(cx + W * 0.80 * fl(9), base - H * 0.44, cx + W * 1.02 * fl(10), base - H * 0.26, cx + W, base);
+    g.closePath();
+  };
+  g.lineJoin = "round";
+  shape(1); g.fillStyle = "#e0461c"; g.fill(); g.lineWidth = 7; g.strokeStyle = "#4a1208"; g.stroke();
+  shape(0.72); g.fillStyle = "#ff8a1e"; g.fill();
+  shape(0.46); g.fillStyle = "#ffd23a"; g.fill();
+  shape(0.22); g.fillStyle = "#fff6d8"; g.fill();
+};
+/** steam / smoke billow: lobed cut-out cloud that grows with its card; u = age 0..1 (thins out after 0.72). Canvas 400 x 400 */
+const fxCloud = (p: Pen, u: number, warm = false) => {
+  const g = p.g, a = Math.min(1, 1.3 * (1 - Math.max(0, u - 0.72) / 0.28));
+  const lobes = [[0.5, 0.58, 0.29], [0.27, 0.64, 0.21], [0.73, 0.64, 0.21], [0.37, 0.42, 0.22], [0.63, 0.44, 0.21], [0.15, 0.74, 0.14], [0.85, 0.74, 0.14]] as [number, number, number][];
+  g.fillStyle = `rgba(58,48,74,${(0.6 * a).toFixed(3)})`; // the toon look's dark rim
+  for (const [x, y, r] of lobes) { g.beginPath(); g.arc(400 * x, 400 * y + 9, 400 * r + 9, 0, 7); g.fill(); }
+  g.fillStyle = warm ? `rgba(255,206,150,${a.toFixed(3)})` : `rgba(246,238,226,${a.toFixed(3)})`;
+  for (const [x, y, r] of lobes) { g.beginPath(); g.arc(400 * x, 400 * y, 400 * r, 0, 7); g.fill(); }
+  g.fillStyle = `rgba(255,255,255,${(0.45 * a).toFixed(3)})`;
+  for (const [x, y, r] of lobes.slice(0, 5)) { g.beginPath(); g.arc(400 * x - 6, 400 * y - 14, 400 * r * 0.55, 0, 7); g.fill(); }
+};
+/** a loose sheet of newsprint (no print: the camera never reads it) */
+const fxPage = (p: Pen) => {
+  const g = p.g;
+  g.fillStyle = "#f4eedb"; g.strokeStyle = INK; g.lineWidth = 5; g.lineJoin = "round";
+  g.beginPath(); g.moveTo(70, 50); g.lineTo(232, 44); g.lineTo(238, 330); g.lineTo(64, 336); g.closePath(); g.fill(); g.stroke();
+  g.strokeStyle = "rgba(90,86,104,0.7)"; g.lineWidth = 4;
+  for (let k = 0; k < 9; k++) { g.beginPath(); g.moveTo(84, 84 + k * 27); g.lineTo(218 - (k % 3) * 30, 82 + k * 27); g.stroke(); }
+};
+/** the exhaust plume hanging from (x, y, z): the cut-out flame, a glow behind it and a hot core for the bloom */
+const plume = (out: Stage, cam: CamInfo, t: number, x: number, y: number, z: number, w: number, h: number, k = 1) => {
+  const ph = q((t * 15) % 1, 30);
+  out.fx.push({ key: `plume${ph}${w}`, cw: 460, ch: 560, draw: (p) => fxPlume(p, t), x, y: y - h * 0.486, z, w, h, mode: "cut", tint: 1 });
+  glow(out, cam, t, x, y - h * 0.3, z, h * 0.95, 0.55 * k, "255,150,50", -w * 0.3); // behind: only its halo shows round the flame
+  glow(out, cam, t, x, y - h * 0.06, z, w * 0.8, 1.1 * k, "255,230,170", -w * 0.05);
+};
+/** an additive halo (bloom feed); pushed a little toward the lens so it never z-fights what it sits on */
+const glow = (out: Stage, cam: CamInfo, t: number, x: number, y: number, z: number, size: number, tint: number, rgb = "255,170,80", push = 0) => {
+  const d = cam.pos, dx = d.x - x, dy = d.y - y, dz = d.z - z, L = Math.hypot(dx, dy, dz) || 1;
+  out.fx.push({ key: `glow${rgb}${q(t * 8, 32)}${q(size, 8)}`, cw: 256, ch: 256, draw: (p) => fxGlowCol(p, rgb, 0.5 + 0.1 * Math.sin(t * 31)),
+    x: x + (dx / L) * push, y: y + (dy / L) * push, z: z + (dz / L) * push, w: size, h: size, mode: "add", tint });
+};
+/** 0..1..0 envelope from frame a over d frames: effects fade in and out, they never pop */
+const env = (f: number, a: number, d: number) => Math.sin(Math.PI * clamp01((f - a) / d));
+/** a fire card `w` metres wide standing ON (x, y, z) */
+const fire = (out: Stage, x: number, y: number, z: number, w: number, t: number, seed = 0) =>
+  out.fx.push({ key: `fire${seed}${q((t * 15) % 1, 30)}${q(w, 8)}`, cw: 400, ch: 400, draw: (p) => fxFire(p, t, seed), x, y: y + w * 0.4825, z, w, h: w, mode: "cut", tint: 1 });
+/** a cut-out cloud card (u = age 0..1) */
+const cloud = (out: Stage, x: number, y: number, z: number, w: number, u: number, key: string, warm = false, tint = 0.94) =>
+  out.fx.push({ key: `cloud${key}${q(u, 16)}${warm ? "w" : ""}`, cw: 400, ch: 400, draw: (p) => fxCloud(p, u, warm), x, y, z, w, h: w * 0.86, mode: "cut", tint });
 /** snowfall: drifting white specks inside one card */
 const fxSnow = (p: Pen, ph: number) => {
   const g = p.g;
@@ -352,6 +420,44 @@ const fxPlan = (p: Pen) => {
   g.setLineDash([10, 12]); g.lineWidth = 4; g.beginPath(); g.moveTo(190, 120); g.lineTo(190, 395); g.stroke(); g.setLineDash([]);
 };
 
+/** the Saturn V from ignition to the end of the climb. Picture times from story.ts (IGN13, STAGE1, STAGE2, satY). */
+const saturnFx = (out: Stage, cam: CamInfo, t: number, f: number) => {
+  if (f < IGN13 - 2) return;
+  const y = satY(f), base = SATURN[1] + y, a = clamp01((f - IGN13 + 2) / 60);
+  // 1. ignition: the exhaust hits the pad and rolls out sideways as fire, then steam (first ~2.5 s)
+  if (f < IGN13 + 76) {
+    const g = easeOutQ(a);
+    const lobs = [[-1, 0.5, 1], [1, 0.5, 1], [-0.55, 1.5, 0.8], [0.6, 1.3, 0.9], [0, 2.2, 1.15], [-0.2, -1.2, 0.9]] as [number, number, number][];
+    for (const [sx, sz, k] of lobs) {
+      const w = (8 + 18 * g) * k;
+      cloud(out, SATURN[0] + sx * (4 + 15 * g) * k, 1 + w * 0.38, SATURN[2] + 3 + sz * 6, w, 0.05 + a * 0.9, `pad${sx}${sz}`, Math.abs(sx) === 1, 0.96);
+    }
+        if (f < IGN13 + 36) { // fire licking round the base, in among the steam, until the stack clears it
+      const k = clamp01((f - IGN13 + 2) / 8) * (1 - clamp01((f - IGN13 - 22) / 14));
+      fire(out, SATURN[0], 0.6, SATURN[2] + 17, 22 * k, t, 0);
+      fire(out, SATURN[0] - 11 * g, 0.4, SATURN[2] + 12, 14 * k, t, 2);
+      fire(out, SATURN[0] + 12 * g, 0.4, SATURN[2] + 10, 13 * k, t, 4);
+    }
+    glow(out, cam, t, SATURN[0], base + 5, SATURN[2] + 4, 26 + 54 * g, 1.5 * (1 - a * 0.8));
+  }
+  // 2. the plume hangs from whichever stage burns (stage 1, then 2, then 3); it cuts for 6 f at each separation
+  const lit = f >= STAGE2 + 6 ? clamp01((f - STAGE2 - 6) / 12) : f >= STAGE1 + 6 ? clamp01((f - STAGE1 - 6) / 12) : clamp01((f - IGN13 + 2) / 12);
+  if (lit > 0) plume(out, cam, t, SATURN[0], base + flameOff(f) - 0.5, SATURN[2] + 1.5, 24 * lit, 60 * lit, 1.0);
+  // 3. the trail the climb leaves in the air
+  for (let h = 6; h <= 80; h += 10) if (y > h + 4) {
+    const ta = clamp01((y - h) / 45);
+    cloud(out, SATURN[0] + Math.sin(h * 1.7) * 1.5, SATURN[1] + h + ta * 3, SATURN[2] + 1.5, 13 + ta * 18, 0.05 + ta * 0.75, `trail${h}`);
+  }
+  // 4. separation: a ring of puffs where the stage lets go
+  for (const [sf, up] of [[STAGE1, 0], [STAGE2, 42]] as [number, number][]) {
+    if (f >= sf && f < sf + 22) {
+      const u = clamp01((f - sf) / 22);
+      for (const sx of [-1, 1]) cloud(out, SATURN[0] + sx * (5 + 13 * u), base + up + 1, SATURN[2] + 3.5, 0.4 + 19 * u, 0.05 + u * 0.6, `sep${sf}${sx}`);
+    }
+  }
+};
+const easeOutQ = (u: number) => 1 - (1 - clamp01(u)) ** 4;
+
 // ---------------- the cast ----------------
 /** Goddard: dark suit, round glasses; the same card ages by expression (grey for 1945) */
 const GODDARD: Outfit = { jacket: "#3a3a46", pants: "#2e2e3a", boots: "#1e1c22", hat: "hair", hair: "#4a3826", glasses: true, tie: "#5a2a30", skin: "#f2d9c4" };
@@ -373,7 +479,6 @@ const C = {
   f2: { i: 13, o: crowdOut(2), okey: "folk2" },
 } satisfies Record<string, Who>;
 
-const r2 = (t: number) => 0.5 + 0.5 * Math.sin(t * 9.1) * Math.cos(t * 3.3);
 const winMidFx = () => at("lab", (WIN.x0 + WIN.x1) / 2, (WIN.y0 + WIN.y1) / 2, WIN.z + 0.35) as V3;
 
 // ---------------- per-shot staging ----------------
@@ -387,14 +492,14 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
   switch (id) {
     // ---- s1 the hook: Goddard at his desk by lamplight; the pinch of flash powder, the point at the moon ----
     case SH.hook: {
-      const m = exprMorph(f, [[0, "thinking"], [SPARK - 4, "plotting"], [POINT - 2, "aha", 8]]);
+      const m = exprMorph(f, [[0, "neutral"], [SPARK - 4, "plotting", 8], [POINT - 2, "aha", 8]]);
       stand(out, cam, t, C.gd, GD, { mode: "sit", ...m, swaps: m.blinks,
         arm: f >= POINT - 4 ? "up" : "chest", armK: f >= POINT - 4 ? hit(f - (POINT - 4)) : 0.55 + 0.1 * Math.sin(t * 2.1), armRaw: true,
         look: f >= POINT - 6 ? 0.3 : -0.2, reach: f >= SPARK - 4 && f < POINT ? 0.55 : 0.1 });
       // the pinch of flash powder glitters on "parıltı"
-      if (f >= SPARK - 2 && f < SPARK + 26) for (const k of [0, 1, 2]) {
-        const ph = q(((t * 3 + k * 0.33) % 1), 12);
-        out.fx.push({ key: `pin${ph}${k}`, cw: 200, ch: 200, draw: (pp) => fxSparkle(pp, ph * 7, "#fff0b8"), x: GD[0] + 0.3 + k * 0.06, y: 1.28 - k * 0.16, z: GD[2] + 0.3, w: 0.16, h: 0.16, mode: "add", tint: 1.4 });
+      if (f >= SPARK - 2 && f < SPARK + 28) for (const k of [0, 1, 2]) {
+        const ph = q(((t * 30 + k * 0.33) % 1), 60);
+        out.fx.push({ key: `pin${ph}${k}`, cw: 200, ch: 200, draw: (pp) => fxSparkle(pp, ph * 7, "#fff0b8"), x: GD[0] + 0.3 + k * 0.06, y: 1.28 - k * 0.16, z: GD[2] + 0.3, w: 0.16, h: 0.16, mode: "add", tint: 1.4 * env(f, SPARK - 2, 30) });
       }
       break;
     }
@@ -406,15 +511,15 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
         arm: f >= CHOP - 6 ? "point" : "fold", armK: f >= CHOP - 6 ? hit(f - (CHOP - 6)) : 0.5,
         armRaw: true, lean: f >= CHOP - 4 ? hit(f - (CHOP - 4)) * -3 : 0 });
       // the paper stack on the desk shivers on the chop
-      if (f >= CHOP - 2 && f < CHOP + 10) out.fx.push({ key: "chopline", cw: 300, ch: 120, draw: (p) => { const g = p.g; g.strokeStyle = "rgba(255,240,200,0.9)"; g.lineWidth = 7; for (let i = 0; i < 3; i++) { g.beginPath(); g.moveTo(30 + i * 90, 60 + i * 18); g.lineTo(120 + i * 90, 40 + i * 18); g.stroke(); } },
-        x: ED[0] + 0.8, y: 1.05, z: ED[2] + 1.6, w: 0.7, h: 0.3, mode: "add", tint: 0.7 });
+      if (f >= CHOP - 2 && f < CHOP + 14) out.fx.push({ key: "chopline", cw: 300, ch: 120, draw: (p) => { const g = p.g; g.strokeStyle = "rgba(255,240,200,0.9)"; g.lineWidth = 7; for (let i = 0; i < 3; i++) { g.beginPath(); g.moveTo(30 + i * 90, 60 + i * 18); g.lineTo(120 + i * 90, 40 + i * 18); g.stroke(); } },
+        x: ED[0] + 0.8, y: 1.05, z: ED[2] + 1.6, w: 0.7, h: 0.3, mode: "add", tint: 0.7 * env(f, CHOP - 2, 16) });
       break;
     }
     // ---- s3 the jab: smug; the temple tap on "unutmuş" ----
     case SH.jab: {
       const m = exprMorph(f, [[0, "smug_content"], [TAP - 2, "smirk", 8]]);
       stand(out, cam, t, C.ed, ED, { ...m, swaps: m.blinks,
-        arm: f >= TAP - 5 ? "up" : "hips", armK: f >= TAP - 5 ? hit(f - (TAP - 5)) : 0.5, armRaw: true,
+        arm: f >= TAP - 5 ? "reach" : "hips", armK: f >= TAP - 5 ? hit(f - (TAP - 5)) : 0.5, armRaw: true, // the hand goes to the temple
         look: 0.15, tilt: keys(f, [[0, 2], [TAP - 2, -4]]) });
       break;
     }
@@ -438,40 +543,33 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       const lift = f >= LIFT0 - 2;
       profile(out, cam, t, C.gd, GD_FARM, 0, -1, { mode: "stand", scale: 1, blinks: lift ? [LIFT0] : undefined });
       profile(out, cam, t, C.est, EST_FARM, 0, -1, { mode: "stand", scale: 0.96 });
-      if (f >= HISS - 2 && f < LIFT0 + 20) {
+      if (f >= HISS - 2 && f < LIFT0 + 4) { // venting until the burn starts
         const age = clamp01((f - (HISS - 2)) / 18);
-        out.fx.push({ key: `hispuff${q(age, 10)}`, cw: 300, ch: 300, draw: (p) => fxPuff(p, age * 3), x: NELL[0], y: 0.5 + age * 0.7, z: NELL[2] + 0.4, w: 0.9 + age * 1.4, h: 0.9 + age * 1.4, mode: "soft", tint: 0.85 });
+        cloud(out, NELL[0] + 0.2, 0.7 + age * 0.9, NELL[2] + 0.6, 0.9 + age * 2.0, 0.05 + age * 0.5, "hiss");
       }
-      if (f >= LIFT0 && f < LAND + 12) {
-        const y = nellY(f);
-        out.fx.push({ key: `nellflame${q(y, 30)}`, cw: 460, ch: 560, draw: (p) => fxFlame(p, t, 1), x: AT.nellBase(f)[0], y: AT.nellBase(f)[1] - 0.35, z: AT.nellBase(f)[2], w: 0.9, h: 1.15, mode: "add", tint: 1.3 });
-        out.fx.push({ key: `nellspark${q(t * 2, 12)}`, cw: 200, ch: 200, draw: (p) => fxSparkle(p, q(t * 5, 12), "#ffd9a0"), x: AT.nellBase(f)[0], y: AT.nellBase(f)[1] - 0.7, z: AT.nellBase(f)[2], w: 0.5, h: 0.5, mode: "add", tint: 1.2 });
+      if (f >= LIFT0 && f < APEX - 2) { // the burn: the engine cuts at the apex, then Nell just falls
+        const b = AT.nellBase(f);
+        plume(out, cam, t, b[0], b[1] - 0.02, b[2], 1.2, 1.6, 1.0);
       }
       if (f >= LAND && f < LAND + 30) {
-        const age = clamp01((f - LAND) / 24);
-        out.fx.push({ key: `landdust${q(age, 10)}`, cw: 400, ch: 240, draw: (p) => fxPuff(p, age * 2.4), x: CABBAGE[0] - 0.5, y: 0.35 + age * 0.3, z: CABBAGE[2] - 0.3, w: 1.8 + age * 2.6, h: 0.9 + age * 1.1, mode: "soft", tint: 0.9 });
+        const age = clamp01((f - LAND) / 30);
+        cloud(out, CABBAGE[0] - 0.6, 0.5 + age * 0.5, CABBAGE[2] - 0.2, 1.6 + age * 2.6, 0.05 + age * 0.85, "landdust");
       }
       snowfall(out, t, 8);
       break;
     }
     // ---- s7 the silence: the floor prints other stories; pages fly ----
     case SH.silence: {
-      for (const [si, sd] of STAFF.entries()) {
-        stand(out, cam, t, si % 2 ? C.f2 : C.f1, sd, { still: si >= 2, expr: "neutral", dark: si >= 2 ? 0.15 : 0.05 });
-      }
-      for (const k of [0, 1, 2, 3]) {
-        const ph = (t * (0.35 + k * 0.08) + k * 0.27) % 1;
-        out.fx.push({ key: `pagefly${k}${q(ph, 24)}`, cw: 300, ch: 380, draw: (p) => fxPaper(p, ph * 6 + k), x: -3.4 + k * 2.4 + Math.sin(ph * 6.3) * 0.4, y: 2.1 - ph * 1.2 + k * 0.2, z: 0.6 + k * 0.5, w: 0.75, h: 0.94, mode: "soft", tint: 1, rot: Math.sin(ph * 9 + k) * 0.5 });
-      }
-      if (f >= PAGES0 + 16 && f < PAGES0 + 44) {
-        const u = clamp01((f - (PAGES0 + 16)) / 28);
-        out.fx.push({ key: `heropage${q(u, 24)}`, cw: 340, ch: 430, draw: (p) => fxPaper(p, u * 9), x: -2.6 + u * 6.2, y: 2.5 - u * 0.6, z: 2.2 - u * 1.6, w: 1.0 + u * 1.1, h: 1.25 + u * 1.35, mode: "soft", tint: 1, rot: Math.sin(u * 7) * 0.6 });
+      for (const [si, sd] of STAFF.entries()) stand(out, cam, t, si % 2 ? C.f2 : C.f1, sd, { still: si >= 2, expr: "neutral", dark: si >= 2 ? 0.15 : 0 });
+      for (const k of [0, 1, 2, 3]) { // loose pages tumble down between the lens and the desk
+        const ph = (t * (0.30 + k * 0.06) + k * 0.27) % 1;
+        out.fx.push({ key: `pagefly${k}${q(ph, 24)}`, cw: 300, ch: 380, draw: (p) => fxPage(p), x: at("news", -4.72 + k * 0.05, 0, 0)[0] + Math.sin(ph * 6.3 + k) * 0.04, y: 2.3 - ph * 2.0, z: at("news", 0, 0, 0.4 - ph * 0.9)[2], w: 0.26, h: 0.33, mode: "cut", rot: Math.sin(ph * 7 + k * 1.3) * 0.5 });
       }
       break;
     }
     // ---- s8 the reader: the young engineer in the lamplight ----
     case SH.reader: {
-      const m = exprMorph(f, [[0, "thinking"], [PAGE8 - 2, "aha", 8]]);
+      const m = exprMorph(f, [[0, "neutral"], [PAGE8 - 4, "aha", 8]]);
       stand(out, cam, t, C.de, GD, { mode: "sit", ...m, swaps: m.blinks, prop: "scroll",
         reach: keys(f, [[0, 0.62], [PAGE8, 0.78], [PAGE8 + 14, 0.6]]), look: -0.15 });
       lampGlow(out, 0.9);
@@ -479,20 +577,20 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     }
     // ---- s9 the visitor: the V-2 climbs the night; the gyro glints ----
     case SH.visitor: {
-      if (f >= IGN9 - 2) {
-        const y = v2Y(f);
-        if (y < 0.4) out.fx.push({ key: `v2ign${q(t * 4, 12)}`, cw: 460, ch: 560, draw: (p) => fxFlame(p, t, 1.5), x: V2[0], y: 0.2, z: V2[2], w: 2.2, h: 2.5, mode: "add", tint: 1.7 });
-        else out.fx.push({ key: `v2flame${q(y, 30)}`, cw: 460, ch: 560, draw: (p) => fxFlame(p, t, 1.2), x: V2[0], y: 0.4 + y, z: V2[2], w: 1.4, h: 1.7, mode: "add", tint: 1.4 });
-        // the smoke trail stays in the air at the heights the rocket has passed
-        for (let h = 3; h <= 27; h += 6) {
-          if (y > h + 1) {
-            const age = clamp01((y - h) / 16);
-            out.fx.push({ key: `v2trail${h}${q(age, 10)}`, cw: 300, ch: 300, draw: (p) => fxPuff(p, 1 + age), x: V2[0] + Math.sin(h) * 0.3, y: 0.5 + h + age * 1.2, z: V2[2], w: 1.4 + age * 2.4, h: 1.4 + age * 2.4, mode: "soft", tint: 0.5 });
-          }
+      if (f >= IGN9 - 14) {
+        const y = v2Y(f), v0 = SENTF(8) + 12;
+        if (f < v0 + 6) { // ignition on the table: fire spills sideways off the slab
+          const age = clamp01((f - (IGN9 - 14)) / 20);
+          for (const sx of [-1, 1]) cloud(out, V2[0] + sx * (0.7 + 2.6 * age), 0.6 + age * 1.0, V2[2] + 0.7, 1.3 + 3.6 * age, 0.08 + age * 0.5, `v2i${sx}`, true);
+          glow(out, cam, t, V2[0], 1.1, V2[2] + 0.7, 6 + 7 * age, 1.3 * (1 - age * 0.6));
         }
-        if (f >= GLINT9 - 2 && f < GLINT9 + 20) {
-          const ph = q(((t * 4) % 1), 12);
-          out.fx.push({ key: `gyro${ph}`, cw: 200, ch: 200, draw: (p) => fxSparkle(p, ph * 7, "#dfe8ff"), x: V2[0] + 0.15, y: 2.6 + y + 0.4, z: V2[2] + 0.2, w: 0.3, h: 0.3, mode: "add", tint: 1.5 });
+        plume(out, cam, t, V2[0], 0.4 + y, V2[2], 2.6, 6.4, 0.9);
+        for (let h = 0; h <= 14; h += 5) if (y > h + 8.5) { // the trail hangs under the plume's tail, at the heights it has passed
+          cloud(out, V2[0] + Math.sin(h * 2.1) * 0.5, h + 0.5, V2[2] + 0.5, 1.8 + (y - h) * 0.07, clamp01((y - h) / 30) * 0.8, `v2t${h}`);
+        }
+        if (f >= GLINT9 - 2 && f < GLINT9 + 26) {
+          const ph = q(((t * 30) % 1), 60);
+          out.fx.push({ key: `gyro${ph}`, cw: 200, ch: 200, draw: (p) => fxSparkle(p, ph * 7, "#dfe8ff"), x: V2[0] + 0.3, y: 0.45 + y + 7.2, z: V2[2] + 0.2, w: 1.6, h: 1.6, mode: "add", tint: 1.5 * env(f, GLINT9 - 2, 28) });
         }
       }
       break;
@@ -502,9 +600,9 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       out.fx.push({ key: "patentcard", cw: 380, ch: 500, draw: (p) => fxPatent(p), x: at("lab", -1.5, 0.855, -1.95)[0], y: 0.855, z: at("lab", -1.5, 0.855, -1.95)[2], w: 0.5, h: 0.66, flat: true, rot: 0.09 });
       out.fx.push({ key: "plancard", cw: 380, ch: 500, draw: (p) => fxPlan(p), x: at("lab", -0.82, 0.855, -1.62)[0], y: 0.855, z: at("lab", -0.82, 0.855, -1.62)[2], w: 0.5, h: 0.66, flat: true, rot: -0.11 });
       for (const [gf, gx, gz] of [[G1, -1.45, -1.9], [G2, -0.95, -1.72], [G3, -0.6, -1.62]] as [number, number, number][]) {
-        if (f >= gf - 2 && f < gf + 18) {
-          const ph = q(((t * 4) % 1), 12);
-          out.fx.push({ key: `pglint${gf}${ph}`, cw: 200, ch: 200, draw: (p) => fxSparkle(p, ph * 7, "#ffe9b0"), x: at("lab", gx, 0.86, gz)[0], y: 0.86, z: at("lab", gx, 0.86, gz)[2], w: 0.22, h: 0.22, mode: "add", tint: 1.5 });
+        if (f >= gf - 2 && f < gf + 24) {
+          const ph = q(((t * 30) % 1), 60);
+          out.fx.push({ key: `pglint${gf}${ph}`, cw: 200, ch: 200, draw: (p) => fxSparkle(p, ph * 7, "#ffe9b0"), x: at("lab", gx, 0.86, gz)[0], y: 0.86, z: at("lab", gx, 0.86, gz)[2], w: 0.22, h: 0.22, mode: "add", tint: 1.5 * env(f, gf - 2, 26) });
         }
       }
       break;
@@ -512,8 +610,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     // ---- s11 the ledger: grey day, the hand drops ----
     case SH.ledger: {
       const m = exprMorph(f, [[0, "sad"], [DROP - 2, "dead", 14]]);
-      stand(out, cam, t, C.gdOld, GD, { mode: "sit", ...m, swaps: m.blinks, still: f >= DROP + 6,
-        prop: null, arm: f < DROP - 4 ? "chest" : undefined, armK: f < DROP - 4 ? 0.6 - clamp01((DROP - 4 - f) / 20) * 0.5 : undefined, armRaw: true,
+      stand(out, cam, t, C.gdOld, GD, { mode: "sit", ...m, swaps: m.blinks, prop: null, arm: f < DROP - 4 ? "chest" : undefined, armK: f < DROP - 4 ? 0.6 - clamp01((DROP - 4 - f) / 20) * 0.5 : undefined, armRaw: true,
         reach: 0, look: -0.2, sy: 0.985 });
       break;
     }
@@ -524,47 +621,16 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       dustMotes(out, t, 6);
       break;
     }
-    // ---- s13 apollo: the marsh, the tower, ignition on "yardı" ----
-    case SH.apollo: {
-      if (f >= IGN13 - 10) {
-        const y = satY(f);
-        for (const [ox, oz] of [[-3.2, 0.8], [0, 1.2], [3.2, 0.8], [0, -0.6]] as [number, number][]) {
-          out.fx.push({ key: `satflame${ox}${oz}${q(Math.max(y, 0), 40)}`, cw: 460, ch: 560, draw: (p) => fxFlame(p, t + ox, 1.6), x: SATURN[0] + ox, y: SATURN[1] + Math.max(y, 0) - 0.4, z: SATURN[2] + oz, w: 2.6, h: 3.0, mode: "add", tint: 1.5 });
-        }
-        for (let h = 2; h <= 60; h += 12) {
-          if (y > h + 2) {
-            const age = clamp01((y - h) / 26);
-            out.fx.push({ key: `sattrail${h}${q(age, 10)}`, cw: 400, ch: 400, draw: (p) => fxPuff(p, 1 + age * 1.4), x: SATURN[0] + Math.sin(h * 2) * 1.6, y: SATURN[1] + h + age * 2.2, z: SATURN[2] + 1, w: 5 + age * 8, h: 5 + age * 8, mode: "soft", tint: 0.85 });
-          }
-        }
-        if (y < 3) for (const [ox, w] of [[-6, 7], [5, 9]] as [number, number][]) {
-          const age = clamp01((f - IGN13) / 30);
-          out.fx.push({ key: `satsteam${ox}${q(age, 10)}`, cw: 400, ch: 300, draw: (p) => fxPuff(p, age * 2), x: SATURN[0] + ox, y: 0.7 + age * 1.2, z: SATURN[2] + 2, w: w + age * 6, h: 2.4 + age * 2.4, mode: "soft", tint: 0.9 });
-        }
-      }
-      break;
-    }
-    // ---- s14 stages: the climb steepens, the stages peel away ----
+    // ---- s13 apollo + s14 stages: ignition fills the pad with fire and steam, then the climb, the plume, the separations ----
+    case SH.apollo:
     case SH.stages: {
-      if (f >= IGN13) {
-        const y = satY(f);
-        // the climb needs a REAL engine: outer plume + white-hot core + sparks, growing with altitude
-        out.fx.push({ key: `satflame2o${q(y, 40)}`, cw: 460, ch: 560, draw: (p) => fxFlame(p, t, 1.5), x: SATURN[0], y: SATURN[1] + y - 0.4, z: SATURN[2], w: 2.6, h: 3.4, mode: "add", tint: 1.6 });
-        out.fx.push({ key: `satflame2c${q(y, 40)}`, cw: 460, ch: 560, draw: (p) => fxFlame(p, t * 1.7 + 2, 0.8), x: SATURN[0], y: SATURN[1] + y - 0.2, z: SATURN[2], w: 1.4, h: 1.9, mode: "add", tint: 2.0 });
-        out.fx.push({ key: `satspark${q(t * 3, 12)}`, cw: 200, ch: 200, draw: (p) => fxSparkle(p, q(t * 6, 12), "#ffd9a0"), x: SATURN[0] + (r2(t) - 0.5) * 1.6, y: SATURN[1] + y - 1.4, z: SATURN[2], w: 0.5, h: 0.5, mode: "add", tint: 1.4 });
-        for (let h = 8; h <= 150; h += 14) {
-          if (y > h + 3) {
-            const age = clamp01((y - h) / 30);
-            out.fx.push({ key: `sattrail2${h}${q(age, 10)}`, cw: 400, ch: 400, draw: (p) => fxPuff(p, 1 + age), x: SATURN[0] + Math.sin(h * 1.7) * 1.4, y: SATURN[1] + h + age * 2, z: SATURN[2] + 1, w: 4.5 + age * 7, h: 4.5 + age * 7, mode: "soft", tint: 0.8 });
-          }
-        }
-      }
+      saturnFx(out, cam, t, f);
       break;
     }
     // ---- s15 sorry: the editor holds the little column; his head bows ----
     case SH.sorry: {
-      const m = exprMorph(f, [[0, "awkward"], [BOW - 2, "tired", 12]]);
-      stand(out, cam, t, C.ed, ED, { ...m, swaps: m.blinks, prop: "newspaper", reach: 0.35,
+      const m = exprMorph(f, [[0, "awkward"], [BOW - 2, "sad", 12]]);
+      stand(out, cam, t, C.ed, ED, { ...m, swaps: m.blinks, prop: "newspaper", reach: 0.08,
         headTilt: keys(f, [[0, 0], [BOW - 2, -9]]), look: -0.25, sy: 0.99 });
       break;
     }
@@ -573,8 +639,8 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       const m = exprMorph(f, [[0, "worried"], [AWAY - 2, "unbothered", 8]]);
       stand(out, cam, t, C.ed, ED, { ...m, swaps: m.blinks, look: keys(f, [[0, -0.1], [AWAY, -0.35]]), headTilt: 3 });
       if (f < AWAY + 24) {
-        const u = clamp01((f - (B(15, "Gazete") - 4)) / 8);
-        out.fx.push({ key: `column${q(u, 10)}`, cw: 500, ch: 560, draw: (p) => fxColumn(p, 0.2), x: ED[0] + 0.2, y: 1.16 + u * 0.02, z: ED[2] + 1.5, w: 0.46, h: 0.52, mode: "cut", rot: -0.06 });
+        const u = easeOutQ(clamp01((f - (SENTF(15) - 6)) / 9)); // rises from behind the desk into his hands on the line's first word
+        out.fx.push({ key: `column${q(u, 20)}`, cw: 500, ch: 560, draw: (p) => fxColumn(p, 0.2), x: ED[0] + 0.12, y: 0.45 + u * 0.67, z: ED[2] + 0.5, w: 0.27, h: 0.3, mode: "cut", rot: -0.06 });
       }
       break;
     }

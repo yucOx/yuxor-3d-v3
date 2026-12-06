@@ -206,6 +206,7 @@ deponun kendi katkısı [yukarıdaki tabloda](#bu-depo-ne-ekledi).
 | Linux'ta render (Ubuntu, RTX 4050; ortam değişkeni gerekmeden) | Sayı belirteçlerinin (`{{yazıyla|rakam}}`) gerçek sesle denenmesi |
 | Zorunlu inceleme: sıfır bağlamlı bir ajanla bir kez; ilk filmde taze inceleme ajanlarıyla | macOS ve Windows (upstream denedi, bu depo denemedi) |
 | Türkçe seslendirme, gömülü altyazı ve sayıların yazıyla söylenmesi (iki kısa filmde) | |
+| Belgesel müziği, CC0 efekt kayıtları ve ducking'li miksaj (ilk filmde) | |
 | Forma objeleri çizgi film görünümünde: duman testinde bir kule; ilk filmde roketler ve fırlatma kulesi | |
 | `prop-builder`: ajan tipi kayıtlı olmadan iki obje; ilk film için beş obje | |
 

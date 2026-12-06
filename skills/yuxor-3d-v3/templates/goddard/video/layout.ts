@@ -34,7 +34,7 @@ export const EDDESK = { x0: -1.2, x1: 1.2, z0: -3.1, z1: -1.7, h: 0.82 } as cons
 export const ED = at("news", 0, 0, -3.9); // the editor behind his desk, facing +z
 export const NWIN = { y0: 1.2, y1: 3.1, x0: -3.4, x1: 3.4, z: -5.2 } as const; // the city window behind him
 export const STAFF_DESKS: V3[] = [at("news", -4.6, 0, -0.6), at("news", 4.6, 0, -0.6), at("news", -4.6, 0, 2.0), at("news", 4.6, 0, 2.0)];
-export const STAFF: V3[] = [at("news", -3.2, 0, -1.0), at("news", 2.4, 0, -0.5), at("news", -5.2, 0, 1.3), at("news", 4.0, 0, 1.2)];
+export const STAFF: V3[] = [at("news", -4.2, 0, -1.25), at("news", 4.6, 0, -1.25), at("news", -5.2, 0, 1.3), at("news", 4.0, 0, 1.2)]; // behind their desks
 export const PRESS = { x0: -7, x1: -4.9, z0: -4.4, z1: 4.4 } as const; // the linotype row along the left wall
 
 // ---- the farm (local): Auburn, March 1926; doubles as the night V-2 site ----
@@ -49,7 +49,7 @@ export const V2 = at("farm", -26, 0, -2); // the night visitor, out of the launc
 export const TREES: V3[] = [at("farm", -25, 0, -7), at("farm", 22, 0, -9), at("farm", 17, 0, -16), at("farm", -13, 0, -18)];
 
 // ---- the pad (local): Canaveral, July dawn ----
-export const PAD = { x0: -70, x1: 70, z0: -60, z1: 50 } as const;
+export const PAD = { x0: -150, x1: 150, z0: -130, z1: 190 } as const; // wide enough for the full-stack camera
 export const APRON = { x0: -14, x1: 14, z0: -26, z1: -2, h: 0.5 } as const;
 export const SATURN = at("pad", 0, APRON.h, -14);
 export const GANTRY = at("pad", -11, APRON.h, -14);

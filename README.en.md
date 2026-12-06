@@ -207,6 +207,7 @@ this repository itself adds is [in the table above](#what-this-repository-adds).
 | Rendering on Linux (Ubuntu, RTX 4050; no environment variables) | The number tokens (`{{spoken|shown}}`) with a real voice |
 | The mandatory review: once with a zero-context agent, and with fresh reviewer agents in the first film | macOS and Windows (upstream tried them, this repository did not) |
 | Turkish voice-over, embedded subtitles and numbers spoken in words (in two shorts) | |
+| Documentary score, CC0 sound effects and the ducked mix (in the first film) | |
 | Forma props in the cartoon look: a tower in a smoke test; rockets and a launch tower in the first film | |
 | `prop-builder`: two props launched without a registered agent type; five props for the first film | |
 

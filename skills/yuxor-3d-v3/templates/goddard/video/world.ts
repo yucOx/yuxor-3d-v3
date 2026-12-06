@@ -179,8 +179,8 @@ export class World {
     this.v2 = new THREE.Group();
     this.v2.add(kit.v2.clone(true));
     const v2C = this.v2.children[0];
-    applyMat(v2C, lam("v2Body", () => ({ color: "#58604e" })));
-    for (const [part, col] of [["v2_body", "#58604e"], ["v2_fins", "#303430"], ["v2_nose", "#22242a"]] as [string, string][]) {
+    applyMat(v2C, lam("v2Body", () => ({ color: "#b6bda4" })));
+    for (const [part, col] of [["v2_body", "#b6bda4"], ["v2_fins", "#848c76"], ["v2_nose", "#2c2f3a"]] as [string, string][]) { // light enough to read at night
       const m = v2C.getObjectByName(part);
       if (m) applyMat(m, lam(`v2_${part}`, () => ({ color: col })));
     }
