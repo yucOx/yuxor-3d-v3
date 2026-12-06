@@ -59,7 +59,7 @@ flowchart LR
 2. **Script.** One beat per line. The formula: hook, escalation, an everyday analogy that explains why, the
    lesson and a callback.
 3. **Voice-over.** The narration recording and its word timings (`words.json`). Timings come from a speech
-   recognition model or from ElevenLabs' character alignment. Numbers are written out in words in the spoken
+   recognition model or from the voice service's character alignment. Numbers are written out in words in the spoken
    text and shown as digits in the subtitles.
 4. **Shot plan.** `story.ts` ties every shot to a word: cuts, glides, depth of field, impact shakes.
 5. **World and characters.** Sets are built from three.js geometry and code-painted textures. Characters are
@@ -139,7 +139,7 @@ Skills are read when a session starts; start a new session after installing. The
 no separate install: the skill launches it in every session.
 
 Forma needs no separate install: it arrives on first use through `npx -y -p forma-3d ...`. Narration needs an
-optional ElevenLabs key (see [Settings](#settings)).
+optional TTS key (see [Settings](#settings)).
 
 ## Use
 
@@ -194,7 +194,7 @@ repository.
 | Origin of the skill | [fahniazz/claude-shorts-skills](https://github.com/fahniazz/claude-shorts-skills), itself derived from [mromidev/claude-animated-shorts](https://github.com/mromidev/claude-animated-shorts) | MIT |
 | Prop modelling | [Forma](https://github.com/wrong-nebula/forma), used only through its command line | GPL-3.0; not distributed with this repository |
 | Example props | Five scripts from [nexu-io/opengame](https://github.com/nexu-io/opengame) | Apache-2.0 |
-| Voice-over (optional) | ElevenLabs API | commercial |
+| Voice-over (optional) | external voice service | commercial |
 
 Most of the workflow, the look measurements, the review system and the Minecraft parts come from upstream. What
 this repository itself adds is [in the table above](#what-this-repository-adds).

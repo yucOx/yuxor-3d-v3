@@ -59,7 +59,7 @@ flowchart LR
 2. **Senaryo.** Her cümle bir beat. Formül: kanca, tırmanış, "nedenini" açıklayan günlük bir benzetme, ders ve
    geri dönüş.
 3. **Seslendirme.** Anlatıcı kaydı ve kelime zamanlamaları (`words.json`). Zamanlamalar bir konuşma tanıma
-   modelinden ya da ElevenLabs'in karakter hizalamasından gelir. Sayılar seslendirilecek metinde yazıyla
+   modelinden ya da seslendirme servisinin karakter hizalamasından gelir. Sayılar seslendirilecek metinde yazıyla
    yazılır; altyazıda rakam görünür.
 4. **Çekim planı.** `story.ts` her çekimi bir kelimeye bağlar: kesmeler, kaymalar, odak derinliği, sarsıntılar.
 5. **Dünya ve karakterler.** Setler three.js geometrisi ve kodla boyanmış dokularla kurulur. Karakterler çalışma
@@ -139,7 +139,7 @@ Skill'ler oturum açılırken okunur; kurulumdan sonra yeni oturum başlat. `pro
 kurulmaz: skill onu her oturumda kendi başlatır.
 
 Forma ayrı kurulmaz: ilk kullanımda `npx -y -p forma-3d ...` ile gelir. Seslendirme için isteğe bağlı bir
-ElevenLabs anahtarı gerekir (bkz. [Ayarlar](#ayarlar)).
+TTS anahtarı gerekir (bkz. [Ayarlar](#ayarlar)).
 
 ## Kullanım
 
@@ -193,7 +193,7 @@ Minecraft skill'leri ve motoru upstream'ten değiştirilmeden taşındı; bu dep
 | Skill'in kökeni | [fahniazz/claude-shorts-skills](https://github.com/fahniazz/claude-shorts-skills), onun da kaynağı [mromidev/claude-animated-shorts](https://github.com/mromidev/claude-animated-shorts) | MIT |
 | Obje modelleme | [Forma](https://github.com/wrong-nebula/forma), yalnızca komut satırı üzerinden | GPL-3.0; bu depoya dağıtılmaz |
 | Örnek objeler | [nexu-io/opengame](https://github.com/nexu-io/opengame)'dan beş betik | Apache-2.0 |
-| Seslendirme (isteğe bağlı) | ElevenLabs API | ticari |
+| Seslendirme (isteğe bağlı) | harici seslendirme servisi | ticari |
 
 İş akışının büyük bölümü, görünüm ölçümleri, inceleme sistemi ve Minecraft bölümleri upstream'den gelir. Bu
 deponun kendi katkısı [yukarıdaki tabloda](#bu-depo-ne-ekledi).
