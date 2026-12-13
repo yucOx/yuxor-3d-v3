@@ -31,3 +31,9 @@ beat içinde yapılır; bir parça hiçbir zaman iki senaryo satırına yayılma
 Biçim notu: eski `{w, s, d, sent}` biçimini kullanıyorsan önce `sent -> beat`, `s + d -> e` çevir.
 
 Ayrı yeşil ekran altyazı klibi (skill `yuxor-3d-v3-captions`) yalnızca kullanıcı açıkça isterse üretilir.
+
+## İki yol da teslim edildi
+
+Bu kelime-zamanlı bileşen teslim edilmiş bir filmde kullanıldı ("Kesilmiş İpin Dersi" / Otis). "Ay
+Profesörü"nün ana projesi ise ikinci turda basit orantı dağıtımına geri döndü (satırlar cümle süresine
+orantılı, `chunkLine`, max 44). İki yol da teslim edilmiş filmde var; seçimi film yapar.

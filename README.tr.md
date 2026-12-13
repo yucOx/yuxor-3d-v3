@@ -22,6 +22,14 @@ sipariş edildi: V-2, Nell, Satürn V, teleskop ve fırlatma kulesi Forma ile ü
 <img src="docs/demo/ours/goddard-liftoff.gif" width="180" alt="Satürn V'nin kalkışı">
 [Filmin tamamı, 540p, 4 MB](docs/demo/ours/goddard-tr.mp4)
 
+**"Kesilmiş İpin Dersi" (v3, Türkçe, 72 saniye).** Diorama görünümüyle yapıldı — bu deponun hiç denemediği
+bir tarz. Halat kesilip frenin tuttuğu an ve filmin tamamı:
+
+<img src="docs/demo/ours/otis-tr.jpg" width="100%" alt="Otis kısa filminden, diorama görünümünde dört kare">
+
+<img src="docs/demo/ours/otis-drop.gif" width="180" alt="Halatın kesilmesi ve frenin tutması">
+[Filmin tamamı, 540p, 4 MB](docs/demo/ours/otis-tr.mp4)
+
 **"Boston'un Tatlı Selide Boğulduğu Gün" (v1, Türkçe, 76 saniye).** Bu projenin ilk nesil hattıyla yapıldı;
 o hat bu depoda yok.
 
@@ -203,12 +211,14 @@ deponun kendi katkısı [yukarıdaki tabloda](#bu-depo-ne-ekledi).
 | Doğrulandı | Henüz doğrulanmadı |
 |---|---|
 | Bu sürümle baştan sona tam bir film ("Ay Profesörü", Türkçe ve İngilizce), 2K render dahil | Ana oturumun objeleri kendiliğinden `prop-builder`a sipariş etmesi: ilk filmde kullanıcı isteyince başladı |
-| Linux'ta render (Ubuntu, RTX 4050; ortam değişkeni gerekmeden) | Sayı belirteçlerinin (`{{yazıyla|rakam}}`) gerçek sesle denenmesi |
-| Zorunlu inceleme: sıfır bağlamlı bir ajanla bir kez; ilk filmde taze inceleme ajanlarıyla | macOS ve Windows (upstream denedi, bu depo denemedi) |
-| Türkçe seslendirme, gömülü altyazı ve sayıların yazıyla söylenmesi (iki kısa filmde) | |
-| Belgesel müziği, CC0 efekt kayıtları ve ducking'li miksaj (ilk filmde) | |
-| Forma objeleri çizgi film görünümünde: duman testinde bir kule; ilk filmde roketler ve fırlatma kulesi | |
-| `prop-builder`: ajan tipi kayıtlı olmadan iki obje; ilk film için beş obje | |
+| Linux'ta render (Ubuntu, RTX 4050; ortam değişkeni gerekmeden) | macOS ve Windows (upstream denedi, bu depo denemedi) |
+| Diorama görünümünde ikinci tam film ("Kesilmiş İpin Dersi" / Otis 1854) — bu depoda hiç denmemiş bir tarz; N8AO + HDRI başlıksız 2K render | |
+| Zorunlu inceleme: sıfır bağlamlı bir ajanla bir kez; her iki filmde taze inceleme ajanlarıyla | |
+| Türkçe seslendirme, gömülü altyazı ve sayıların yazıyla söylenmesi (iki filmde) | |
+| `{{yazıyla|rakam}}` sayı belirteçlerinin gerçek sesle uçtan uca doğrulanması (Otis filminde) | |
+| Belgesel müziği, CC0 efekt kayıtları ve ducking'li miksaj (her iki filmde) | |
+| Forma objeleri iki görünümde: çizgi film görünümünde bir kule; ilk filmde roketler ve fırlatma kulesi, Otis filminde diorama görünümünde platform, variller, sandık ve diğerleri | |
+| `prop-builder`: ajan tipi kayıtlı olmadan iki obje; ilk film için beş, ikinci film için altı obje | |
 
 Son deneme filminin kareleri: [Forma ile yapılmış kule, çizgi film görünümünde](docs/demo/ours/eiffel-smoke-test.jpg)
 solda; şablonun karakteri sağda.

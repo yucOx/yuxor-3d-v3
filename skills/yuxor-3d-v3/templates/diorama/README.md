@@ -9,6 +9,10 @@ The set is the court gate courtyard (tower corner, arch with a light shaft, pavi
 
 The full knob table, court vs diorama, is in `references/PBR_LOOK.md` → "Own style: diorama". Read that file first. Every PBR trap applies here too.
 
+Verified end to end in this repository by the second short ("Kesilmiş İpin Dersi" / Otis 1854): N8AO + HDRI
+rendered headless on Linux at 2K, Forma props in-scene, word-timed subtitles. For the N8AO frame-comparator
+trap see `../references/lessons.md` → "Linux/vulkan final-vs-gate pixel comparison".
+
 | File | Owns (differences from court in bold) |
 |---|---|
 | `Court.tsx` | `camAt` shots, **`A_Y`/`BC_Y`/`BL_Y` high cameras**, marks, **`TRAMPLED` spots from the marks**, `rig`, `layersAt` dissolve, walk-in, acting, post chain (**`autoClear={false}`, N8AO before the lens**, `cInf` 15-17, `maxCoC` 30, sat +0.4-0.6, contrast −0.02, bloom 0.8) |

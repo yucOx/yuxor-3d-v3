@@ -22,6 +22,14 @@ from the `prop-builder` agent: the V-2, Nell, Saturn V, telescope and launch tow
 <img src="docs/demo/ours/goddard-liftoff.gif" width="180" alt="The Saturn V lifting off">
 [Complete film, 540p, 4 MB](docs/demo/ours/goddard-tr.mp4)
 
+**"Kesilmiş İpin Dersi" (v3, Turkish, 72 seconds).** Made in the diorama look — a style this repository had
+never tried before. The rope-cut catch and the complete film:
+
+<img src="docs/demo/ours/otis-tr.jpg" width="100%" alt="Four frames from the Otis short, made in the diorama look">
+
+<img src="docs/demo/ours/otis-drop.gif" width="180" alt="The rope cut and the catch">
+[Complete film, 540p, 4 MB](docs/demo/ours/otis-tr.mp4)
+
 **"Boston'un Tatlı Selide Boğulduğu Gün" (v1, Turkish, 76 seconds).** Made with the first-generation line of
 this project, which is not part of this repository.
 
@@ -204,12 +212,14 @@ this repository itself adds is [in the table above](#what-this-repository-adds).
 | Verified | Not verified yet |
 |---|---|
 | A complete short made end to end with this version ("Ay Profesörü", Turkish and English), including the 2K render | The main session ordering props from `prop-builder` by itself: in the first film it started when the user asked |
-| Rendering on Linux (Ubuntu, RTX 4050; no environment variables) | The number tokens (`{{spoken|shown}}`) with a real voice |
-| The mandatory review: once with a zero-context agent, and with fresh reviewer agents in the first film | macOS and Windows (upstream tried them, this repository did not) |
-| Turkish voice-over, embedded subtitles and numbers spoken in words (in two shorts) | |
-| Documentary score, CC0 sound effects and the ducked mix (in the first film) | |
-| Forma props in the cartoon look: a tower in a smoke test; rockets and a launch tower in the first film | |
-| `prop-builder`: two props launched without a registered agent type; five props for the first film | |
+| Rendering on Linux (Ubuntu, RTX 4050; no environment variables) | macOS and Windows (upstream tried them, this repository did not) |
+| A second complete short in the diorama look ("Kesilmiş İpin Dersi" / Otis 1854) — the style had never been tried here; N8AO + HDRI rendered headless at 2K | |
+| The mandatory review: once with a zero-context agent, and with fresh reviewer agents in both films | |
+| Turkish voice-over, embedded subtitles and numbers spoken in words (both shorts) | |
+| The `{{spoken|shown}}` number tokens end to end with a real voice (in the Otis short) | |
+| Documentary score, CC0 sound effects and the ducked mix (in both films) | |
+| Forma props in both looks: the cartoon look (a tower; rockets and a launch tower in the first film) and the diorama look (platform, barrels, crate and more in the Otis short) | |
+| `prop-builder`: two props launched without a registered agent type; five props for the first film, six for the second | |
 
 Frames from the last smoke test: [the Forma-built tower in the cartoon look](docs/demo/ours/eiffel-smoke-test.jpg)
 on the left, a template character on the right.
