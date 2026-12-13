@@ -13,7 +13,7 @@ Hata raporları, belge düzeltmeleri, yeni objeler ve yeni görünümler memnuni
   for f in $(git ls-files '*.mjs' '*.js'); do node --check "$f"; done
   ```
 
-- **Belgeler:** `README.md` (Türkçe) ve `README.en.md` (İngilizce) aynı içeriği taşır; birini değiştirince
+- **Belgeler:** `README.md` (İngilizce) ve `README.tr.md` (Türkçe) aynı içeriği taşır; birini değiştirince
   öbürünü de güncelle. Göreceli bağlantıların bir dosyaya gittiğinden emin ol.
 - **Obje eklerken:** kaynağı `.forma`, önizlemesi ve `templates/forma/library/index.md`'ye bir satır.
   Betik `npx -y -p forma-3d forma-3d eval --scene --strict` ile `ERR` ve `WARN` vermeden derlenmeli.
@@ -30,7 +30,7 @@ Bug reports, documentation fixes, new props and new looks are welcome.
 - **One change, one pull request**, with a short note on what changed and why.
 - **Commit subject:** `Area: what changed` (for example `README: ...`, `yuxor-3d-v3: ...`).
 - **Before you open a pull request**, run the same syntax checks as CI (commands above).
-- **Docs:** `README.md` (Turkish) and `README.en.md` (English) carry the same content; update both together,
+- **Docs:** `README.md` (English) and `README.tr.md` (Turkish) carry the same content; update both together,
   and make sure every relative link resolves.
 - **Adding a prop:** the `.forma` source, its preview, and one row in `templates/forma/library/index.md`. The
   script must build with `npx -y -p forma-3d forma-3d eval --scene --strict` without an `ERR` or `WARN` line.

@@ -60,7 +60,7 @@ jobs:
             --exclude '^https?://(www\.)?(youtube\.com|youtu\.be)/'
             --exclude '^https://github\.com/[^/]+/[^/]+/stargazers'
             './README.md'
-            './README.en.md'
+            './README.tr.md'
             './CONTRIBUTING.md'
             './engines/minecraft/README.md'
             './skills/*/README.md'

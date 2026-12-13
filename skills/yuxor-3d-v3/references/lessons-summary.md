@@ -44,12 +44,12 @@ one-line commands that cost a whole render.
 - For three people in frame, use a wide with all centred, staggered in depth — never three side by side in a medium shot.
 - Staging rule for long takes: consecutive framings must look the same way. A 180° turn between phrases = a whip of 500+ px/f.
 
-## Characters and props
-- A prop held at the face (phone, receipt) is covered by the head/hijab: draw it after the head, at the cheek.
-- A prop held near the chin hides behind the head: give it its own hand position, out beside the chest.
-- A helmet plume drawn as one ellipse reads as an egg or a spoon: use three small feathers.
-  For a big crest (court dome helm), use one swept-back curved brush with a ragged edge; give the card canvas headroom (`TOP`) or the top is clipped.
-- Objects that appear mid-shot must enter (drop, slide), never pop in.
+## Glb local units and view-ray pushes (Goddard flame, 2026-12-06)
+- Moving a glb child node with metre curves: the node is cm-local under the scale-0.01 group - multiply by 100.
+- Measure glb part boxes (GLTFLoader) before anchoring fx to stages; guessed joint heights are wrong.
+- A cut card sliced by a mesh: pull it toward the lens along its own view ray; the screen position cannot drift.
+- Ramp any step function inside a camera-look lambda, or the frame teleports at the step.
+bjects that appear mid-shot must enter (drop, slide), never pop in.
 - Hide what the voice has not named yet with a cover plate toggled per shot. Never pop a prop in mid-shot.
 - An fx card standing inside world geometry is clipped: put insert cards outside every box, or lift them.
 - A huge additive glow card (12 m) strobes when the lens flies past it: fade by lens distance.
@@ -66,6 +66,11 @@ one-line commands that cost a whole render.
 - After every new `words.json`, run `node scripts/cam_speed.mjs src/videos/<name>/story.ts 30` and space keys by word.
 - The Opus sound-off pass finds what sheet review misses: run it on every draft, pre-telling deliberate choices.
 
+## Glb local units and view-ray pushes (Goddard flame, 2026-12-06)
+- Moving a glb child node with metre curves: the node is cm-local under the scale-0.01 group - multiply by 100.
+- Measure glb part boxes (GLTFLoader) before anchoring fx to stages; guessed joint heights are wrong.
+- A cut card sliced by a mesh: pull it toward the lens along its own view ray; the screen position cannot drift.
+- Ramp any step function inside a camera-look lambda, or the frame teleports at the step.
 ## PBR look (court template, `bible/modes/pbr.md`)
 - Run the lens blur BEFORE N8AO. After it, the lens reads alpha-tested cards at background depth and blurs in-focus characters. That is invisible at low DOF and obvious at diorama DOF. Debug a soft subject with `{"post":{"ao":false}}`.
 - Diorama: the miniature scale cue comes from the camera (above, looking down), not from blur alone. At eye level a heavily blurred set still reads as a big world.

@@ -200,3 +200,12 @@ One line per lesson: what broke or worked, and the value that fixed it. Newest s
   Now in templates rail/bridge/palace (faceSide).
 - [character] Hats, hair and accessories never reach below `edge = hc - FACE_TOP*u` (33u above the eye line); brows fixed at BROW_Y = 18u for every hat; brims short and tipped up (front = upper half-ellipse); no bangs; a curl springs up off the crown. User rule (2026-11-10): the full face stays visible from any angle. In toon.ts of all three templates.
 - [acting] User rule (2026-11-10): nobody is ever frozen; squash/stretch, anticipation and overshoot on every move; hands gesture while talking; hat/hair/clothes follow with a delay. Built as a generic layer in cast.ts (hit() anticipation, extras idle, walk squash, ghost-pass drag + stretch, talk gestures, laugh bounce). Check it on a beat strip (every 3-4 f across the action), not single stills: a camera that pans early cuts the actor mid-gesture (plumber f897-905, fixed by holding the two-shot until he sets off).
+
+## Linux/vulkan final-vs-gate pixel comparison (Otis 1854, 2026-12-14)
+- renderMedia (sequential) and renderStill (isolated) differ by sub-pixel geometry shift + N8AO denoiser
+  sampling: every silhouette edge diffs at full value (mean |d| ~32 across the frame) while the frames are
+  visually identical. The strict final-vs-gate check then flags noise FAILs on thin-edge-heavy scenes.
+  Trust instead: "[FX] name active" logs + the gate's same-render A/B percentages (one render pass, both
+  frames). Keep the cross-run diff as a catastrophic-loss detector only (mean > 60 with flat-interior diff).
+- N8AO + EffectComposer on linux/vulkan: still re-run the FX gate at the FINAL scale (1.3333) when the
+  comparator matters — gate stills at scale 0.5 vs a 1440-wide final add a resample noise floor of their own.
