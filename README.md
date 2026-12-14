@@ -66,9 +66,10 @@ flowchart LR
    gets a row with an openable link in `sources.md`.
 2. **Script.** One beat per line. The formula: hook, escalation, an everyday analogy that explains why, the
    lesson and a callback.
-3. **Voice-over.** The narration recording and its word timings (`words.json`). Timings come from a speech
-   recognition model or from the voice service's character alignment. Numbers are written out in words in the spoken
-   text and shown as digits in the subtitles.
+3. **Voice-over.** The narration recording and its word timings (`words.json`). The voice can come from ElevenLabs
+   or from a local TTS server/CLI; timings come from the engine's own timestamps, a local aligner
+   (faster-whisper or whisper.cpp) or the voice service's character alignment. Numbers are written out in words in
+   the spoken text and shown as digits in the subtitles.
 4. **Shot plan.** `story.ts` ties every shot to a word: cuts, glides, depth of field, impact shakes.
 5. **World and characters.** Sets are built from three.js geometry and code-painted textures. Characters are
    drawn at runtime with Canvas 2D and stand in the scene as lit cards.
@@ -146,8 +147,8 @@ claude
 Skills are read when a session starts; start a new session after installing. The `prop-builder` subagent needs
 no separate install: the skill launches it in every session.
 
-Forma needs no separate install: it arrives on first use through `npx -y -p forma-3d ...`. Narration needs an
-optional TTS key (see [Settings](#settings)).
+Forma needs no separate install: it arrives on first use through `npx -y -p forma-3d ...`. Narration works with
+ElevenLabs (optional key) or with a local TTS server or CLI you run yourself (see [Settings](#settings)).
 
 ## Use
 
@@ -202,7 +203,7 @@ repository.
 | Origin of the skill | [fahniazz/claude-shorts-skills](https://github.com/fahniazz/claude-shorts-skills), itself derived from [mromidev/claude-animated-shorts](https://github.com/mromidev/claude-animated-shorts) | MIT |
 | Prop modelling | [Forma](https://github.com/wrong-nebula/forma), used only through its command line | GPL-3.0; not distributed with this repository |
 | Example props | Five scripts from [nexu-io/opengame](https://github.com/nexu-io/opengame) | Apache-2.0 |
-| Voice-over (optional) | external voice service | commercial |
+| Voice-over (optional) | ElevenLabs or a local TTS model you run | Commercial (ElevenLabs) or the model's own licence: XTTS-v2 non-commercial, Piper engine GPL-3.0, Chatterbox MIT, Kokoro Apache-2.0 |
 
 Most of the workflow, the look measurements, the review system and the Minecraft parts come from upstream. What
 this repository itself adds is [in the table above](#what-this-repository-adds).
@@ -231,8 +232,17 @@ on the left, a template character on the right.
 | `REMOTION_GL` | Optional override. When unset: `vulkan` on Linux, `angle` on Windows and macOS. |
 | `CHROME_PATH` | Optional browser path. `none` → Remotion's own headless browser (the default on Linux). |
 | `REMOTION_TMP` | Remotion's temp folder. Put it on a large drive for big asset sets. |
-| `ELEVENLABS_API_KEY` | For `templates/scripts/eleven_voice.py`. Environment variable or the project's `.env` file; never commit it. |
-| `ELEVEN_KEY` | For `templates/tr/gen_voice_el.py`. Same warning. |
+| `ELEVENLABS_API_KEY` | For `templates/scripts/eleven_voice.py` and `gen_voice.py --engine elevenlabs`. Environment variable or the project's `.env` file; never commit it. |
+| `ELEVEN_KEY` | Alias for the same ElevenLabs key, accepted by `gen_voice.py`. |
+| `VOICE_ENGINE` | `elevenlabs`, `openai` or `command`; unset = local config if present, else ElevenLabs. |
+| `LOCAL_TTS_URL` | OpenAI-compatible local TTS base URL, e.g. `http://127.0.0.1:8880/v1`. |
+| `LOCAL_TTS_MODEL` / `LOCAL_TTS_VOICE` | Model and voice names for that server (e.g. `kokoro` / `af_heart`). |
+| `LOCAL_TTS_API_KEY` | Optional Bearer key for the local server. |
+| `LOCAL_TTS_CAPTIONS_URL` | Optional captioned endpoint returning word timestamps (Kokoro: `/dev/captioned_speech`). |
+| `LOCAL_TTS_CMD` | Command template for the `command` engine, e.g. `piper -m voice.onnx -f {out}`. |
+| `VOICE_LANGUAGE` / `VOICE_ALIGN` | Default language code and aligner (`auto`, `backend`, `faster-whisper`, `whisper.cpp`). |
+| `WHISPER_MODEL` / `WHISPER_DEVICE` / `WHISPER_COMPUTE_TYPE` | faster-whisper alignment settings (default `small`, `cpu`, `int8`). |
+| `WHISPER_CPP_BIN` / `WHISPER_CPP_MODEL` | whisper.cpp binary and ggml model for `--align whisper.cpp`. |
 | `PYTHON` | The Python that the Node QA and render scripts call (`python3` on Linux and macOS). |
 
 ## Troubleshooting
@@ -243,6 +253,12 @@ on the left, a template character on the right.
 - **Blank frames.** Keep `three@0.170.0`, `postprocessing@6.36.6` and `@react-three/postprocessing@3.0.4`.
   Newer `@react-three/postprocessing` renders blank frames under headless Remotion. Check with
   `npm ls postprocessing three @react-three/postprocessing` (one copy of each).
+- **The local TTS server is unreachable.** Start the server and check `LOCAL_TTS_URL`; `gen_voice.py --list-voices`
+  lists the voices an OpenAI-compatible server offers. A connection refused message names the URL it tried.
+- **faster-whisper will not install on Python 3.14.** Its wheels lag behind. Run the voice scripts in a Python 3.12
+  venv (`uv venv --python 3.12`), or use `--align whisper.cpp`, which needs no Python packages.
+- **A digit is read wrong in Turkish.** Write it as a `{{spoken|shown}}` token; the voice says the first form and
+  the subtitles show the second. `gen_voice.py --dry-run` warns about digits left in the spoken text.
 - **A skill or agent update does not show up.** Both are read when a session starts; start a new session.
 - **A reviewer agent cannot be spawned.** This repository was validated on an API proxy that does not offer the
   `fable` model. Spawn reviewers with `haiku`, `sonnet` or `opus`.

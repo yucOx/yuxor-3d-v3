@@ -72,9 +72,9 @@ Objeler: Nell (1926 sıvı yakıtlı roket, 5 parça), Satürn V (3 kademe ayrı
 ## Sayılar ve beat numaraları
 
 - Bu film sayıları ayrı bir "söylenen metin" dosyasıyla ve elle yazılmış bir eşlemeyle çözdü (`words.ts`
-  içindeki `SUBWORDS`). Yeni filmlerde bunun yerine `templates/tr/gen_voice_el.py` ve `{{yazıyla|rakam}}`
+  içindeki `SUBWORDS`). Yeni filmlerde bunun yerine `templates/scripts/gen_voice.py` ve `{{yazıyla|rakam}}`
   belirteci var.
-- Beat numaraları bu şablonda **0'dan** başlar (`B(0, …)` ilk satır). `gen_voice_el.py` de varsayılan olarak
+- Beat numaraları bu şablonda **0'dan** başlar (`B(0, …)` ilk satır). `gen_voice.py` de varsayılan olarak
   0'dan başlar; upstream `rail` şablonu 1'den başlar, orada `--beat-from 1` ver.
 
 ## İkinci tur inceleme düzeltmeleri (şablona eşitlendi)
