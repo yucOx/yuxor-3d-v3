@@ -1,11 +1,16 @@
 // Final render behind the FX gate (cartoon-3d-short SKILL.md, "Pre-render QA gate").
-// usage: node scripts/render_final.mjs <Composition> <out.mp4> <gateDir> [--range 0-149] [--check 100] [--concurrency n] (a big world: n=2-3, else D3D 0x8007000e)
+// usage: node scripts/render_final.mjs <Composition> <out.mp4> <gateDir> [--range 0-149] [--check 100] [--concurrency n]
 //   - refuses to start unless <gateDir>/fx_gate.md is ALL GREEN
 //   - renders with the SAME browser + GL as the gate stills (Chrome, ANGLE). The CLI default GL produced a final
 //     with no ink / lens / grade on Tiga Jenderal (2026-11-04) while stills looked right.
 //   - collects "[FX] <name> active" from the render's browser log; a missing effect = FAIL
 //   - pulls the --check frame from the mp4 and compares it with the gate's f<check>_on.png / f<check>_no-<fx>.png:
 //     the final must be closer to ON than to every OFF still, else an effect is missing in the real render
+//   - Linux: the default is concurrency 1. At 1440 a multi-tab pass lost the WebGL context after the first
+//     chunk and encoded a blank canvas with only the subtitle/DOM overlays; one tab rendered cleanly.
+//     Pass --concurrency N to override (a big world on Windows may need 2-3; otherwise D3D 0x8007000e).
+//   - fx_diff.py needs Pillow. PYTHON defaults to .venv/bin/python when it exists, else python3; set PYTHON
+//     to a different interpreter if Pillow lives there.
 import fs from "node:fs";
 import path from "node:path";
 import { execSync } from "node:child_process";
@@ -41,15 +46,19 @@ const browserExecutable = process.env.CHROME_PATH === "none" ? null : (process.e
 // LINUX: vulkan (headless ANGLE/vulkan works, angle/swiftshader fail); WINDOWS/macOS: angle. Env override.
 const OS_DEFAULT_GL = process.platform === "linux" ? "vulkan" : "angle";
 const chromiumOptions = { gl: process.env.REMOTION_GL || OS_DEFAULT_GL };
-const PYTHON = process.env.PYTHON || (process.platform === "win32" ? "python" : "python3");
+const VENV_PY = path.resolve(process.platform === "win32" ? ".venv/Scripts/python.exe" : ".venv/bin/python");
+const PYTHON = process.env.PYTHON || (fs.existsSync(VENV_PY) ? VENV_PY : (process.platform === "win32" ? "python" : "python3"));
 const serveUrl = await bundle({ entryPoint: path.resolve(process.env.BRIDGE_ENTRY || "src/index.ts"), publicDir: path.resolve("public") });
 const composition = await selectComposition({ serveUrl, id: comp, browserExecutable, chromiumOptions });
 const logs = new Set();
 let last = -1;
 const scale = Number(opt("--scale", "1.3333333333333333"));
+const concurrency = opt("--concurrency", null) !== null
+  ? Number(opt("--concurrency", null))
+  : (process.platform === "linux" ? 1 : null);
   await renderMedia({ composition, serveUrl, codec: "h264", crf: 16, scale, outputLocation: out,
   browserExecutable, chromiumOptions, timeoutInMilliseconds: 300000, ...(range ? { frameRange: range } : {}),
-  ...(opt("--concurrency", null) ? { concurrency: Number(opt("--concurrency", null)) } : {}),
+  ...(concurrency ? { concurrency } : {}),
   onBrowserLog: (l) => { if (l.text.includes("[FX]")) logs.add(l.text.trim().replace(/ \(.*\)$/, "")); },
   onProgress: ({ progress }) => { const p = Math.floor(progress * 20); if (p !== last) { last = p; console.log(`render ${Math.round(progress * 100)} %`); } } });
 
@@ -59,7 +68,14 @@ for (const n of FX) { const y = logs.has(`[FX] ${n} active`); if (!y) ok = false
 const idx = check - (range ? range[0] : 0);
 const vf = path.join(gateDir, `final_f${check}.png`);
 execSync(`ffmpeg -v error -y -i "${out}" -vf "select=eq(n\\,${idx}),scale=540:960:flags=area" -frames:v 1 "${vf}"`);
-const diff = (a, b) => JSON.parse(execSync(`"${PYTHON}" -I "${path.resolve("scripts/fx_diff.py")}" "${a}" "${b}"`, { encoding: "utf8" }));
+const diff = (a, b) => {
+  try {
+    return JSON.parse(execSync(`"${PYTHON}" -I "${path.resolve("scripts/fx_diff.py")}" "${a}" "${b}"`, { encoding: "utf8" }));
+  } catch (e) {
+    console.error(`fx_diff.py failed. Set PYTHON to a Python with Pillow installed (pip install pillow).\n${e.stderr || e.message}`);
+    throw e;
+  }
+};
 const dOn = diff(vf, path.join(gateDir, `f${check}_on.png`)).mean;
 for (const n of FX) {
   const offPng = path.join(gateDir, `f${check}_no-${n}.png`);
