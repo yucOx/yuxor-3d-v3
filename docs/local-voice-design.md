@@ -261,5 +261,11 @@ and audio lived under `/tmp/yuxor-voice-test`, outside the repository.
   a missing command all give the intended messages.
 - **Environment note**: faster-whisper 1.2.1 with `av` 19 fails on `metadata_errors`; `av<16` works.
   `templates/scripts/requirements-voice.txt` records the pin.
+- **Turkish local models** through the same `command` engine on one 34-word, three-sentence
+  narration: Ahenk 34/34 words and 0% ASR WER; Ahenk Cep 34/34 and 0%; Trendyol-TTS 33/34 and
+  2.9%; Qwen3 0.6B Turkish 33/34 and 2.9%; Qwen3 Tiny 33/34 and 5.9% after a sentence split
+  (20/34 and 47% without); Pocket TTS Turkish 32/34 and 8.8%; FreyaTTS-small 25/34 and 61.8%
+  (its duration head was unstable on the longer sentence). Licences, loaders and the wrapper
+  contract: `skills/yuxor-3d-v3/references/TTS_MODELS.md`.
 
 Not tested: a live ElevenLabs account, macOS/Windows, XTTS and Chatterbox.
