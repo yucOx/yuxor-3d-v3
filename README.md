@@ -205,7 +205,7 @@ repository.
 | Origin of the skill | [fahniazz/claude-shorts-skills](https://github.com/fahniazz/claude-shorts-skills), itself derived from [mromidev/claude-animated-shorts](https://github.com/mromidev/claude-animated-shorts) | MIT |
 | Prop modelling | [Forma](https://github.com/wrong-nebula/forma), used only through its command line | GPL-3.0; not distributed with this repository |
 | Example props | Five scripts from [nexu-io/opengame](https://github.com/nexu-io/opengame) | Apache-2.0 |
-| Voice-over (optional) | ElevenLabs or a local TTS model you run | Commercial (ElevenLabs) or the model's own licence: XTTS-v2 non-commercial, Piper engine GPL-3.0, Chatterbox MIT, Kokoro Apache-2.0 |
+| Voice-over (optional) | ElevenLabs or a local TTS model you run | Commercial (ElevenLabs) or the model's own licence: Ahenk/Ahenk Cep/Pocket TTS Turkish CC-BY-4.0, Trendyol-TTS MIT metadata, Qwen3 Turkish/FreyaTTS-small Apache-2.0, XTTS-v2 non-commercial, Piper engine GPL-3.0, Chatterbox MIT, Kokoro Apache-2.0 |
 
 Most of the workflow, the look measurements, the review system and the Minecraft parts come from upstream. What
 this repository itself adds is [in the table above](#what-this-repository-adds).
@@ -223,7 +223,7 @@ this repository itself adds is [in the table above](#what-this-repository-adds).
 | Documentary score, CC0 sound effects and the ducked mix (in both films) | |
 | Forma props in both looks: the cartoon look (a tower; rockets and a launch tower in the first film) and the diorama look (platform, barrels, crate and more in the Otis short) | |
 | `prop-builder`: two props launched without a registered agent type; five props for the first film, six for the second | |
-| Local voice (Linux, RTX 5060): Piper Turkish through the `command` engine with faster-whisper `small` and whisper.cpp `small`; Kokoro-FastAPI (Docker, CPU) through the OpenAI-compatible engine, its `/dev/captioned_speech` timestamps and `--timestamps-json`; table and line scripts with `{{spoken|shown}}` tokens | The `gen_voice.py --engine elevenlabs` path was checked against a local mock response, not a live account (no key); macOS/Windows local paths and XTTS/Chatterbox models are untested |
+| Local voice (Linux, RTX 5060): Piper Turkish through the `command` engine with faster-whisper `small` and whisper.cpp `small`; Kokoro-FastAPI (Docker, CPU) through the OpenAI-compatible engine, its `/dev/captioned_speech` timestamps and `--timestamps-json`; table and line scripts with `{{spoken|shown}}` tokens; Turkish models through the same pipeline (Ahenk and Ahenk Cep 34/34 words, Trendyol-TTS and Qwen3 Turkish 33/34, Qwen3 Tiny 33/34 with a sentence split, Pocket TTS Turkish 32/34, FreyaTTS-small 25/34) — see [the model page](skills/yuxor-3d-v3/references/TTS_MODELS.md) | The `gen_voice.py --engine elevenlabs` path was checked against a local mock response, not a live account (no key); macOS/Windows local paths and XTTS/Chatterbox models are untested |
 
 Frames from the last smoke test: [the Forma-built tower in the cartoon look](docs/demo/ours/eiffel-smoke-test.jpg)
 on the left, a template character on the right.

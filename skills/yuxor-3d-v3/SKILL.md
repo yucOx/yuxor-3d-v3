@@ -48,7 +48,7 @@ the summary does not cover a problem.
 | Framing, camera grammar, story.ts data structure, readability traps | `bible/camera.md` |
 | Sets, lighting, world, paint, build, measured targets, assets | `bible/environment.md` |
 | Composer order, effects, QA gate, render scripts, disk, delivery | `references/RENDERING.md` |
-| Voice (ElevenLabs or local TTS), SFX, music, mix, sound-off test | `references/AUDIO.md` |
+| Voice (ElevenLabs or local TTS), SFX, music, mix, sound-off test | `references/AUDIO.md`; local engine choices and tested models: `references/TTS_MODELS.md` |
 | Review rounds, script gates, final audit, look-match loop | `references/QUALITY_ASSURANCE.md` |
 | Director plan: script -> validated animation plan, preview.md, gap report | `references/DIRECTOR.md` |
 | PBR look (no world ink, HDRI/IBL, bevelled masonry, lit cards), its traps, the look-match round loop, the diorama style knobs | `bible/modes/pbr.md` |
@@ -85,7 +85,9 @@ the summary does not cover a problem.
      whisper.cpp (`--align auto|backend|faster-whisper|whisper.cpp`). `--dry-run` prints the
      spoken text and warns about digits without spending quota. `beat` is the line number from 0,
      as the goddard template numbers it (`--beat-from 1` for rail). Examples:
-     `templates/tr/README.md`.
+     `templates/tr/README.md`. Turkish models tested through the real pipeline (Ahenk, Ahenk Cep,
+     Trendyol-TTS, Qwen3 Turkish, Pocket TTS Turkish, FreyaTTS-small), their licences and the
+     wrapper contract: `references/TTS_MODELS.md`.
    - `templates/scripts/words_from_voice.py` — word timings for an existing `voice.wav`
      (faster-whisper by default, or whisper.cpp), aligned to the script; accepts the table, the
      `%%%` line script and the number tokens.

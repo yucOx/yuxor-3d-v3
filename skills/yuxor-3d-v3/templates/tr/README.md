@@ -46,6 +46,13 @@ Belirteç ve komut çözümü `gen_voice.py --selftest` ile de denenebilir.
    Varsayılan faster-whisper; whisper.cpp için `--aligner whisper.cpp --whisper-cpp-bin ... --whisper-cpp-model ...`.
    Tablo, `%%%` satır biçimi ve `{{yazıyla|görünen}}` belirteçlerini destekler.
 
+**Hangi yerel model?** Ahenk, Ahenk Cep, Trendyol-TTS, Qwen3 Türkçe, Pocket TTS Turkish ve
+FreyaTTS-small `--engine command` ile gerçek hattan geçirildi. Hizalama/kelime doğruluğu, lisanslar,
+donanım ve sarmalayıcı (stdin → `{out}` WAV) sözleşmesi: `references/TTS_MODELS.md`. Kısa özet:
+CPU'da en hızlı ve en doğru **Ahenk Cep**; en yüksek kelime doğruluğu ve tek seferde temiz uzun
+metin **Ahenk**; referans sesle klonlama **Qwen3 0.6B Türkçe**; hazır sesler/duygu etiketleri
+**Pocket TTS Turkish**. Küçük modellerde (Qwen Tiny) uzun paragrafı sarmalayıcıda cümlelere bölün.
+
 ### Örnekler
 
 ```bash

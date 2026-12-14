@@ -204,7 +204,7 @@ Minecraft skill'leri ve motoru upstream'ten değiştirilmeden taşındı; bu dep
 | Skill'in kökeni | [fahniazz/claude-shorts-skills](https://github.com/fahniazz/claude-shorts-skills), onun da kaynağı [mromidev/claude-animated-shorts](https://github.com/mromidev/claude-animated-shorts) | MIT |
 | Obje modelleme | [Forma](https://github.com/wrong-nebula/forma), yalnızca komut satırı üzerinden | GPL-3.0; bu depoya dağıtılmaz |
 | Örnek objeler | [nexu-io/opengame](https://github.com/nexu-io/opengame)'dan beş betik | Apache-2.0 |
-| Seslendirme (isteğe bağlı) | ElevenLabs ya da kendi çalıştırdığınız yerel TTS modeli | ElevenLabs ticari; yerel modelin kendi lisansı: XTTS-v2 ticari değil, Piper motoru GPL-3.0, Chatterbox MIT, Kokoro Apache-2.0 |
+| Seslendirme (isteğe bağlı) | ElevenLabs ya da kendi çalıştırdığınız yerel TTS modeli | ElevenLabs ticari; yerel modelin kendi lisansı: Ahenk/Ahenk Cep/Pocket TTS Turkish CC-BY-4.0, Trendyol-TTS MIT metadata, Qwen3 Türkçe/FreyaTTS-small Apache-2.0, XTTS-v2 ticari değil, Piper motoru GPL-3.0, Chatterbox MIT, Kokoro Apache-2.0 |
 
 İş akışının büyük bölümü, görünüm ölçümleri, inceleme sistemi ve Minecraft bölümleri upstream'den gelir. Bu
 deponun kendi katkısı [yukarıdaki tabloda](#bu-depo-ne-ekledi).
@@ -222,7 +222,7 @@ deponun kendi katkısı [yukarıdaki tabloda](#bu-depo-ne-ekledi).
 | Belgesel müziği, CC0 efekt kayıtları ve ducking'li miksaj (her iki filmde) | |
 | Forma objeleri iki görünümde: çizgi film görünümünde bir kule; ilk filmde roketler ve fırlatma kulesi, Otis filminde diorama görünümünde platform, variller, sandık ve diğerleri | |
 | `prop-builder`: ajan tipi kayıtlı olmadan iki obje; ilk film için beş, ikinci film için altı obje | |
-| Yerel ses (Linux, RTX 5060): Piper Türkçe, `command` motoruyla faster-whisper `small` ve whisper.cpp `small`; Kokoro-FastAPI (Docker, CPU), OpenAI-uyumlu motorla `/dev/captioned_speech` timestamp'leri ve `--timestamps-json`; `{{yazıyla|görünen}}` belirteçli tablo ve satır senaryoları | `gen_voice.py --engine elevenlabs` yolu yerel bir sahte yanıtla denendi, canlı hesapla değil (anahtar yok); macOS/Windows yerel yolları ve XTTS/Chatterbox modelleri denenmedi |
+| Yerel ses (Linux, RTX 5060): Piper Türkçe, `command` motoruyla faster-whisper `small` ve whisper.cpp `small`; Kokoro-FastAPI (Docker, CPU), OpenAI-uyumlu motorla `/dev/captioned_speech` timestamp'leri ve `--timestamps-json`; `{{yazıyla|görünen}}` belirteçli tablo ve satır senaryoları; aynı hatla Türkçe modeller (Ahenk ve Ahenk Cep 34/34 kelime, Trendyol-TTS ve Qwen3 Türkçe 33/34, Qwen3 Tiny cümlelere bölününce 33/34, Pocket TTS Turkish 32/34, FreyaTTS-small 25/34) — [model sayfası](skills/yuxor-3d-v3/references/TTS_MODELS.md) | `gen_voice.py --engine elevenlabs` yolu yerel bir sahte yanıtla denendi, canlı hesapla değil (anahtar yok); macOS/Windows yerel yolları ve XTTS/Chatterbox modelleri denenmedi |
 
 Son deneme filminin kareleri: [Forma ile yapılmış kule, çizgi film görünümünde](docs/demo/ours/eiffel-smoke-test.jpg)
 solda; şablonun karakteri sağda.
