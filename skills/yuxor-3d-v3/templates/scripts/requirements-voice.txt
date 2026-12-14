@@ -8,6 +8,12 @@
 #
 # ffmpeg is needed by gen_voice.py (audio decode) and is not a Python package.
 # whisper.cpp needs no Python package: point WHISPER_CPP_BIN / WHISPER_CPP_MODEL at it.
+#
+# The local wrappers bring their own environments (not installed by this file):
+#   chatterbox_tts.py: chatterbox-tts (GitHub main for V3), torch, torchaudio, soundfile, scipy
+#   ahenk_cep_tts.py:  torch, huggingface_hub, soundfile, numpy
+#   assemble_take.py:  ffmpeg + ffprobe only
+#   asr_wer.py:        faster-whisper (above); ffmpeg for input decoding
 numpy
 requests
 faster-whisper>=1.2
