@@ -34,7 +34,6 @@ import tempfile
 from pathlib import Path
 
 TOKEN = re.compile(r"\{\{(.+?)\|(.+?)\}\}")
-TABLE_ROW = re.compile(r"^\|\s*(\d+)\s*\|[^|]*\|([^|]*)\|")
 SPACE = re.compile(r"\S+")
 LANG_LINE = re.compile(r"^\s*(?:\*\*)?([A-Za-z]+)(?:\*\*)?\s*:\s*(.+?)\s*$")
 
@@ -75,6 +74,30 @@ def read_language(text):
     return None
 
 
+def split_table_row(line):
+    """Split a markdown table row on `|`, ignoring pipes inside `{{spoken|shown}}`."""
+    cells, current, depth, i = [], [], 0, 0
+    while i < len(line):
+        if line.startswith("{{", i):
+            depth += 1
+            current.append("{{")
+            i += 2
+            continue
+        if line.startswith("}}", i) and depth:
+            depth -= 1
+            current.append("}}")
+            i += 2
+            continue
+        if line[i] == "|" and depth == 0:
+            cells.append("".join(current))
+            current = []
+        else:
+            current.append(line[i])
+        i += 1
+    cells.append("".join(current))
+    return cells
+
+
 def read_script(path, beat_from=0):
     """-> ([{beat, text}, ...], {"format", "language"}).
 
@@ -87,9 +110,12 @@ def read_script(path, beat_from=0):
     raw = [ln.strip() for ln in text.splitlines()]
     table = []
     for ln in raw:
-        m = TABLE_ROW.match(ln)
-        if m:
-            table.append({"beat": int(m.group(1)), "text": m.group(2).strip()})
+        if not ln.startswith("|"):
+            continue
+        cells = split_table_row(ln)
+        # | # | Beat | Narration | Picture |
+        if len(cells) >= 4 and cells[1].strip().isdigit():
+            table.append({"beat": int(cells[1].strip()), "text": cells[3].strip()})
     if table:
         return table, {"format": "table", "language": read_language(text)}
 
@@ -467,9 +493,12 @@ def selftest():
     with tempfile.TemporaryDirectory() as td:
         p = Path(td) / "SCRIPT.md"
         p.write_text("| # | Beat | Narration | Picture |\n|---|---|---|---|\n"
-                     "| 1 | a | Bir cümle. | x |\n| 2 | b | Başka cümle. | y |\n", encoding="utf-8")
+                     "| 1 | a | Bir cümle. | x |\n"
+                     "| 2 | b | {{bin dokuz yirmide|1920'de}} başka cümle. | y |\n",
+                     encoding="utf-8")
         table, tmeta = read_script(p)
     assert [ln["beat"] for ln in table] == [1, 2] and tmeta["format"] == "table", (table, tmeta)
+    assert table[1]["text"] == "{{bin dokuz yirmide|1920'de}} başka cümle.", table[1]
 
     # word timestamps: tokens keep the shown form and the time span of the spoken words
     rec = [{"w": "bin", "s": 0.0, "e": 0.2}, {"w": "dokuz", "s": 0.2, "e": 0.5},
