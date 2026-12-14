@@ -22,8 +22,9 @@ one-line commands that cost a whole render.
 - **Never use plain `npx remotion render` for the final.** It produced a 2K file with no ink, no lens blur
   and no grade while the stills looked fine and nothing errored. Render only through `render_final.mjs`.
 - `--scale=1.3333333333333333` for 1440x2560. `1.3333` gives a 2559.94 px height and stitching fails.
-- The first frame each render tab draws comes out off (frames 0..concurrency-1). Re-render frames 0-15
-  with `--concurrency=1`, use frame 1 as frame 0, splice with ffmpeg.
+- Older builds: the first frame each render tab draws came out off (frames 0..concurrency-1). Re-render
+  frames 0-15 with `--concurrency=1`, use frame 1 as frame 0, splice with ffmpeg. A full 2K c4-vs-c1 check on
+  2026-12-14 measured min PSNR 48 dB, so verify a multi-tab pass before reusing the workaround.
 - Ground layers that overlap need a 2 cm height step and `cam.near` ≥ 0.15, or they z-fight.
   Keep contact blobs above the highest ground layer.
 
@@ -55,7 +56,7 @@ bjects that appear mid-shot must enter (drop, slide), never pop in.
 - A huge additive glow card (12 m) strobes when the lens flies past it: fade by lens distance.
   Ease post effects out over 15-20 f, never 4 f.
 
-- Big worlds: render_draft/render_final `--concurrency 3/2` (else D3D 0x8007000e); frame_check output is on stderr.
+- Big worlds: use `--concurrency 3` for 540x960 drafts; render_final tries 4 tabs on Linux and falls back to 1 (lessons.md, 2026-12-14). frame_check output is on stderr.
 - "Slower than" = both in one frame on the word; crowds walk in on the word that names them, never stand in the way.
 
 ## Process

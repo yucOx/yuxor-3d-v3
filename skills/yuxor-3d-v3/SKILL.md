@@ -219,6 +219,11 @@ check `npx -y -p forma-3d forma-3d render --scene --out props.png props.forma` (
 10. Final render — **Pre-render QA gate first**, then `render_final.mjs` only. Never plain `npx remotion render`.
     The gate is satisfied ONLY if a fresh reviewer agent has scored the current draft (8.5+ per category, zero
     critical issues incl. covered faces). No agent review yet -> go back to step 9, do not render.
+    On Linux `render_final.mjs` tries 4 tabs first, then automatically retries with one tab if the render
+    throws or the FX/blank-canvas check fails — a multi-tab pass can lose the WebGL context and encode a blank
+    canvas, so the retry protects the master. Pass `--concurrency N` to change the first attempt. Without a GPU,
+    `REMOTION_GL=swangle` renders on the CPU (much slower; previews only). `fx_diff.py` needs Pillow; the scripts
+    default `PYTHON` to `.venv/bin/python` when it exists, otherwise set `PYTHON`.
 11. Deliver — `ffprobe` check (1440x2560, 30/1, planned duration), then the final mp4 is named with the upload title (`<Video Title>.mp4`, Windows-safe), then `dump_shots.mjs` + `export_extras.py` (captions.srt, shots.edl, stems/).
     Green-screen captions clip (skill `yuxor-3d-v3-captions`) is OPT-IN: produce only when the user explicitly asks for a
     separate captions clip (10 s test first, full length after OK). Default delivery is the embedded-subtitle mp4 only.

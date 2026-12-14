@@ -85,7 +85,7 @@ lisanslar](#temeller-ve-lisanslar)). Bu deponun katkısı:
 
 | Alan | Değişiklik |
 |---|---|
-| Linux render | Render scriptleri platforma göre varsayılan seçiyor: Linux'ta `vulkan` ve Remotion'un kendi headless tarayıcısı, Windows ve macOS'ta `angle` ve sistem Chrome. Ortam değişkeni gerekmez. |
+| Linux render | Render scriptleri platforma göre varsayılan seçiyor: Linux'ta `vulkan` ve Remotion'un kendi headless tarayıcısı, Windows ve macOS'ta `angle` ve sistem Chrome. Ortam değişkeni gerekmez. Final render önce dört sekme dener, render ya da FX kontrolü düşerse tek sekmeye döner. |
 | İnceleme | Filmi yapan oturum kendi render'ına kendi karar veremez. Taze bir inceleme ajanı puanlamadan final render yapılamaz. |
 | Altyazı | Gömülü tek satır altyazı varsayılan. Yeşil ekran altyazı klibi ayrı bir skill olarak isteğe bağlı. |
 | Türkçe | Türkçe için kullanılmış seslendirme yolu ve senaryo kuralları. |
@@ -227,7 +227,7 @@ solda; şablonun karakteri sağda.
 
 | Değişken | Ne için |
 |---|---|
-| `REMOTION_GL` | İsteğe bağlı üzerine yazma. Verilmezse platforma göre `vulkan` (Linux) ya da `angle` (Windows, macOS). |
+| `REMOTION_GL` | İsteğe bağlı üzerine yazma. Verilmezse platforma göre `vulkan` (Linux) ya da `angle` (Windows, macOS). `swangle` WebGL'i CPU'da çizer (yavaş; yalnız önizleme). |
 | `CHROME_PATH` | İsteğe bağlı tarayıcı yolu. `none` → Remotion'un kendi headless tarayıcısı (Linux'ta varsayılan). |
 | `REMOTION_TMP` | Remotion'un geçici klasörü. Büyük asset setlerinde geniş diske alın. |
 | `ELEVENLABS_API_KEY` | `templates/scripts/eleven_voice.py` için. Ortam değişkeni ya da proje `.env` dosyası; asla commit etmeyin. |

@@ -6,6 +6,8 @@
 //   3. logs: the ON render must print "[FX] <fx> active" for every effect, the OFF render must NOT print it
 //   4. report: table printed and written to <outDir>/fx_gate.md; exit code 1 if anything is not green
 // "No error" is not proof. An effect counts only when its pixels visibly change the frame.
+// fx_diff.py needs Pillow. PYTHON defaults to .venv/bin/python when it exists, else python3; set PYTHON
+// to a different interpreter if Pillow lives there.
 import fs from "node:fs";
 import path from "node:path";
 import { execSync } from "node:child_process";
@@ -56,7 +58,8 @@ const browserExecutable = process.env.CHROME_PATH === "none" ? null : (process.e
 // LINUX: vulkan (headless ANGLE/vulkan works, angle/swiftshader fail); WINDOWS/macOS: angle. Env override.
 const OS_DEFAULT_GL = process.platform === "linux" ? "vulkan" : "angle";
 const chromiumOptions = { gl: process.env.REMOTION_GL || OS_DEFAULT_GL };
-const PYTHON = process.env.PYTHON || (process.platform === "win32" ? "python" : "python3");
+const VENV_PY = path.resolve(process.platform === "win32" ? ".venv/Scripts/python.exe" : ".venv/bin/python");
+const PYTHON = process.env.PYTHON || (fs.existsSync(VENV_PY) ? VENV_PY : (process.platform === "win32" ? "python" : "python3"));
 const serveUrl = await bundle({ entryPoint: path.resolve(process.env.BRIDGE_ENTRY || "src/index.ts"), publicDir: path.resolve("public") });
 const still = async (frame, post, file) => {
   const inputProps = { post };
@@ -67,7 +70,14 @@ const still = async (frame, post, file) => {
     onBrowserLog: (l) => { if (l.text.includes("[FX]")) logs.push(l.text.trim()); } });
   return logs;
 };
-const diff = (a, b) => JSON.parse(execSync(`"${PYTHON}" -I "${path.resolve("scripts/fx_diff.py")}" "${a}" "${b}"`, { encoding: "utf8" }));
+const diff = (a, b) => {
+  try {
+    return JSON.parse(execSync(`"${PYTHON}" -I "${path.resolve("scripts/fx_diff.py")}" "${a}" "${b}"`, { encoding: "utf8" }));
+  } catch (e) {
+    console.error(`fx_diff.py failed. Set PYTHON to a Python with Pillow installed (pip install pillow).\n${e.stderr || e.message}`);
+    throw e;
+  }
+};
 
 const best = Object.fromEntries(FX.map((n) => [n, { pct: 0, mean: 0, frame: null, logOn: false, logOffClean: true }]));
 for (const f of frames) {

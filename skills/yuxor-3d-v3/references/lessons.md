@@ -13,7 +13,7 @@ One line per lesson: what broke or worked, and the value that fixed it. Newest s
 
 ### Final render
 - Use `--scale=1.3333333333333333` for 1440x2560: `1.3333` gives a 2559.94 px height and stitching fails.
-- The first frame each render tab draws comes out off (frames 0..concurrency-1). Re-render frames 0-15 with `--concurrency=1`, use frame 1 as frame 0, and splice with ffmpeg.
+- Older builds: the first frame each render tab draws came out off (frames 0..concurrency-1). Re-render frames 0-15 with `--concurrency=1`, use frame 1 as frame 0, and splice with ffmpeg. A full 2K c4-vs-c1 comparison on 2026-12-14 measured min PSNR 48 dB (1,560/2,363 frames identical), so verify a multi-tab pass before reusing this workaround.
 - Ground layers that overlap need at least a 2 cm height step and `cam.near` of 0.15 or more, or they z-fight (the plaza cobbles flickered to grass). Keep contact blobs above the highest ground layer.
 
 ### Framing (9:16)
@@ -160,7 +160,8 @@ One line per lesson: what broke or worked, and the value that fixed it. Newest s
 
 ## Cut the Rope (Otis 1854 safety elevator, 2026-11-10; English, user's voice 66.8 s, 15 shots, 2 review rounds)
 - GPU memory: a big world (15 sets in one scene) crashed the draft with D3D 0x8007000e at f1572 on default concurrency.
-  render_draft.mjs and render_final.mjs now take `--concurrency n`; use 3 for 540x960 drafts, 2 for the 2K final.
+  render_draft.mjs and render_final.mjs take `--concurrency n`; use 3 for 540x960 drafts. render_final now
+  tries 4 tabs on Linux and falls back to 1 automatically (see the 2026-12-14 Vasa entry below).
   Never run frame_check or stills in parallel with a render (wasm "unreachable" crash).
 - frame_check.mjs prints FRAMECHK / ZFIGHT on stderr: redirect `2> fc.txt`. A ytop below -1 NDC is an off-screen
   figure (false CUT). addSolid() collision slabs report "plate-top" z-fights but are never drawn: ignore those.
@@ -209,3 +210,13 @@ One line per lesson: what broke or worked, and the value that fixed it. Newest s
   frames). Keep the cross-run diff as a catastrophic-loss detector only (mean > 60 with flat-interior diff).
 - N8AO + EffectComposer on linux/vulkan: still re-run the FX gate at the FINAL scale (1.3333) when the
   comparator matters — gate stills at scale 0.5 vs a 1440-wide final add a resample noise floor of their own.
+
+## Fast Linux final: four tabs, one-tab fallback (Vasa, 2026-12-14)
+- One tab left the GPU ~8 % busy: 2,363 2K frames took ~142 s. Four tabs did the same master in 43 s (~3.3x)
+  at 6.75/8.15 GB VRAM; eight tabs ran out of memory. `render_final.mjs` now tries 4 first and retries with 1
+  when the render throws or the frame-count/FX/blank-canvas check fails.
+- The absolute final-vs-gate check is a catastrophic-loss detector, not a pixel gate: normal cross-run noise
+  reaches ~32 on thin-edge-heavy scenes (see the Otis entry above), so the blank-canvas threshold is 60.
+  A black canvas measured mean |d| ~125.
+- CPU-only: `REMOTION_GL=swangle` works and stays on one tab, but a 2,363-frame 2K master takes ~76 min
+  (~2 s/frame); 540p takes ~47 min. Use it for previews/proxies, not 2K masters.
