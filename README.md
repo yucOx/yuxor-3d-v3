@@ -245,6 +245,7 @@ on the left, a template character on the right.
 | `LOCAL_TTS_CMD` | Command template for the `command` engine, e.g. `piper -m voice.onnx -f {out}`. |
 | `VOICE_LANGUAGE` / `VOICE_ALIGN` | Default language code and aligner (`auto`, `backend`, `faster-whisper`, `whisper.cpp`). |
 | `WHISPER_MODEL` / `WHISPER_DEVICE` / `WHISPER_COMPUTE_TYPE` | faster-whisper alignment settings (default `small`, `cpu`, `int8`). |
+| `WHISPER_ALIGNER` | `words_from_voice.py` aligner: `faster-whisper` (default) or `whisper.cpp`. |
 | `WHISPER_CPP_BIN` / `WHISPER_CPP_MODEL` | whisper.cpp binary and ggml model for `--align whisper.cpp`. |
 | `PYTHON` | The Python that the Node QA and render scripts call (`python3` on Linux and macOS). |
 

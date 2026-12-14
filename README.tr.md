@@ -244,6 +244,7 @@ solda; şablonun karakteri sağda.
 | `LOCAL_TTS_CMD` | `command` motoru için komut şablonu, örn. `piper -m voice.onnx -f {out}`. |
 | `VOICE_LANGUAGE` / `VOICE_ALIGN` | Varsayılan dil kodu ve hizalayıcı (`auto`, `backend`, `faster-whisper`, `whisper.cpp`). |
 | `WHISPER_MODEL` / `WHISPER_DEVICE` / `WHISPER_COMPUTE_TYPE` | faster-whisper hizalama ayarları (varsayılan `small`, `cpu`, `int8`). |
+| `WHISPER_ALIGNER` | `words_from_voice.py` hizalayıcısı: `faster-whisper` (varsayılan) ya da `whisper.cpp`. |
 | `WHISPER_CPP_BIN` / `WHISPER_CPP_MODEL` | `--align whisper.cpp` için binary ve ggml model. |
 | `PYTHON` | Node QA ve render script'lerinin çağırdığı Python (Linux ve macOS'ta `python3`). |
 

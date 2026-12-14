@@ -52,7 +52,8 @@ def main():
     ap.add_argument("--beat-from", type=int, choices=(0, 1), default=0,
                     help="first line's beat for a line or plain script (0 goddard, 1 rail); tables carry their own")
     ap.add_argument("--aligner", choices=("faster-whisper", "whisper.cpp"),
-                    default=os.environ.get("WHISPER_ALIGNER", "faster-whisper"))
+                    default=os.environ.get("WHISPER_ALIGNER", "faster-whisper"),
+                    help="aligner (env WHISPER_ALIGNER; default: %(default)s)")
     ap.add_argument("--model", default=os.environ.get("WHISPER_MODEL", "small"),
                     help="faster-whisper model size or path (default: %(default)s)")
     ap.add_argument("--device", default=os.environ.get("WHISPER_DEVICE", "cpu"),
