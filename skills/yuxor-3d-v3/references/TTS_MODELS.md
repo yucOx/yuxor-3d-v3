@@ -31,6 +31,11 @@ both faster-whisper and whisper.cpp; see the root README's *What is verified* ta
 Turkish voice. Fish Audio S2-Pro was evaluated separately in the lab but its
 [licence](https://huggingface.co/fishaudio/s2-pro) is non-commercial, so it is not a default here.
 
+The Ahenk model card also benchmarks two other small Turkish models on the same judge: EMA Lightning
+(8.6M, TR-Zor WER 2.43, UTMOS 3.36 / 2.95) and Antalia-2 Mini (7.6M, WER 3.30, UTMOS 3.23 / 2.94).
+Both trail Ahenk Cep (WER 2.32, UTMOS 3.44 / 3.18) there, so they are alternatives rather than
+upgrades.
+
 ## Which one
 
 - **Best word accuracy and clean long-form output in one call, GPU or patient CPU:** Ahenk.
