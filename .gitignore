@@ -8,6 +8,13 @@ __pycache__/
 .DS_Store
 Thumbs.db
 
+# local Python environments for the optional voice aligners
+.venv/
+.venv-*/
+# raw aligner dumps (keep words.json and voice_meta.json)
+align_raw.json
+align_backend_raw.json
+
 # Claude Code personal files
 CLAUDE.local.md
 .claude/settings.local.json
