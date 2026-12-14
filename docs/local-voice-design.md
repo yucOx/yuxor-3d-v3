@@ -254,10 +254,12 @@ and audio lived under `/tmp/yuxor-voice-test`, outside the repository.
 - **Script shapes**: the table and `%%%` forms both parse. A table row containing a
   `{{spoken|shown}}` token exposed a pipe-in-cell parsing bug; it is fixed with a brace-aware row
   splitter and covered by the selftest.
+- **ElevenLabs engine**: a local mock server returned a WAV and a character alignment; the
+  request body, the `xi-api-key` header, the response parsing, the word mapping and the WAV
+  writer all passed. No live account or credits were used.
 - **Error paths**: missing ElevenLabs key, missing faster-whisper, an unreachable local server and
   a missing command all give the intended messages.
 - **Environment note**: faster-whisper 1.2.1 with `av` 19 fails on `metadata_errors`; `av<16` works.
   `templates/scripts/requirements-voice.txt` records the pin.
 
-Not tested: `gen_voice.py --engine elevenlabs` end to end (no key), macOS/Windows, XTTS and
-Chatterbox.
+Not tested: a live ElevenLabs account, macOS/Windows, XTTS and Chatterbox.

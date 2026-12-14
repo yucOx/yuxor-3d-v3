@@ -353,11 +353,19 @@ def recognized_faster_whisper(wav, language=None, model="small", device="cpu", c
             "faster-whisper is not installed. Install it (`pip install faster-whisper`) "
             "or use --align whisper.cpp.") from e
     lang = None if language in (None, "", "auto") else language
-    m = WhisperModel(model, device=device, compute_type=compute_type)
-    segs, info = m.transcribe(wav, language=lang, word_timestamps=True, vad_filter=True,
-                              condition_on_previous_text=False)
-    words = [{"w": x.word.strip(), "s": round(x.start, 3), "e": round(x.end, 3)}
-             for s in segs for x in s.words if x.word.strip()]
+    try:
+        m = WhisperModel(model, device=device, compute_type=compute_type)
+        segs, info = m.transcribe(wav, language=lang, word_timestamps=True, vad_filter=True,
+                                  condition_on_previous_text=False)
+        words = [{"w": x.word.strip(), "s": round(x.start, 3), "e": round(x.end, 3)}
+                 for s in segs for x in s.words if x.word.strip()]
+    except AlignmentError:
+        raise
+    except Exception as e:
+        hint = ""
+        if "metadata_errors" in str(e):
+            hint = " The installed av is too new; pin av<16 or use --align whisper.cpp."
+        raise AlignmentError(f"faster-whisper failed: {e}{hint}") from e
     if not words:
         raise AlignmentError("faster-whisper recognised no words; check the audio or the language")
     return words, {"aligner": "faster-whisper", "model": model, "device": device,

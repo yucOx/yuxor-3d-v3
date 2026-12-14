@@ -222,7 +222,7 @@ deponun kendi katkısı [yukarıdaki tabloda](#bu-depo-ne-ekledi).
 | Belgesel müziği, CC0 efekt kayıtları ve ducking'li miksaj (her iki filmde) | |
 | Forma objeleri iki görünümde: çizgi film görünümünde bir kule; ilk filmde roketler ve fırlatma kulesi, Otis filminde diorama görünümünde platform, variller, sandık ve diğerleri | |
 | `prop-builder`: ajan tipi kayıtlı olmadan iki obje; ilk film için beş, ikinci film için altı obje | |
-| Yerel ses (Linux, RTX 5060): Piper Türkçe, `command` motoruyla faster-whisper `small` ve whisper.cpp `small`; Kokoro-FastAPI (Docker, CPU), OpenAI-uyumlu motorla `/dev/captioned_speech` timestamp'leri ve `--timestamps-json`; `{{yazıyla|görünen}}` belirteçli tablo ve satır senaryoları | `gen_voice.py --engine elevenlabs` yolu burada yeniden çalıştırılmadı (anahtar yok); macOS/Windows yerel yolları ve XTTS/Chatterbox modelleri denenmedi |
+| Yerel ses (Linux, RTX 5060): Piper Türkçe, `command` motoruyla faster-whisper `small` ve whisper.cpp `small`; Kokoro-FastAPI (Docker, CPU), OpenAI-uyumlu motorla `/dev/captioned_speech` timestamp'leri ve `--timestamps-json`; `{{yazıyla|görünen}}` belirteçli tablo ve satır senaryoları | `gen_voice.py --engine elevenlabs` yolu yerel bir sahte yanıtla denendi, canlı hesapla değil (anahtar yok); macOS/Windows yerel yolları ve XTTS/Chatterbox modelleri denenmedi |
 
 Son deneme filminin kareleri: [Forma ile yapılmış kule, çizgi film görünümünde](docs/demo/ours/eiffel-smoke-test.jpg)
 solda; şablonun karakteri sağda.

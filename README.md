@@ -223,7 +223,7 @@ this repository itself adds is [in the table above](#what-this-repository-adds).
 | Documentary score, CC0 sound effects and the ducked mix (in both films) | |
 | Forma props in both looks: the cartoon look (a tower; rockets and a launch tower in the first film) and the diorama look (platform, barrels, crate and more in the Otis short) | |
 | `prop-builder`: two props launched without a registered agent type; five props for the first film, six for the second | |
-| Local voice (Linux, RTX 5060): Piper Turkish through the `command` engine with faster-whisper `small` and whisper.cpp `small`; Kokoro-FastAPI (Docker, CPU) through the OpenAI-compatible engine, its `/dev/captioned_speech` timestamps and `--timestamps-json`; table and line scripts with `{{spoken|shown}}` tokens | The `gen_voice.py --engine elevenlabs` path was not re-run here (no key); macOS/Windows local paths and XTTS/Chatterbox models are untested |
+| Local voice (Linux, RTX 5060): Piper Turkish through the `command` engine with faster-whisper `small` and whisper.cpp `small`; Kokoro-FastAPI (Docker, CPU) through the OpenAI-compatible engine, its `/dev/captioned_speech` timestamps and `--timestamps-json`; table and line scripts with `{{spoken|shown}}` tokens | The `gen_voice.py --engine elevenlabs` path was checked against a local mock response, not a live account (no key); macOS/Windows local paths and XTTS/Chatterbox models are untested |
 
 Frames from the last smoke test: [the Forma-built tower in the cartoon look](docs/demo/ours/eiffel-smoke-test.jpg)
 on the left, a template character on the right.
