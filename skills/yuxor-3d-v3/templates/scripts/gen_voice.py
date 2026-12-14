@@ -198,15 +198,18 @@ def openai_endpoint(base):
 
 
 def command_argv(template, out, text_file, text, language="", voice="", speed=1.0):
-    """Split the template first, then substitute, so text with spaces stays one argument."""
+    """Split the template first, then substitute, so text with spaces stays one argument.
+
+    `{text}` is substituted last: placeholders inside the narration must stay literal.
+    """
     parts = shlex.split(template, posix=(os.name != "nt"))
-    repl = {"{out}": str(out), "{text_file}": str(text_file), "{text}": text,
-            "{language}": language or "", "{voice}": voice or "", "{speed}": str(speed)}
+    first = {"{out}": str(out), "{text_file}": str(text_file), "{language}": language or "",
+             "{voice}": voice or "", "{speed}": str(speed)}
     argv = []
     for part in parts:
-        for key, value in repl.items():
+        for key, value in first.items():
             part = part.replace(key, value)
-        argv.append(part)
+        argv.append(part.replace("{text}", text))
     return argv
 
 
@@ -262,7 +265,7 @@ def synth_elevenlabs(text, args):
             "voice_settings": {"stability": args.stability, "similarity_boost": args.similarity,
                                "speed": args.speed}}
     url = f"{ELEVEN_API}/v1/text-to-speech/{voice}/with-timestamps?output_format=mp3_44100_128"
-    data, _content_type = post(url, body, {"xi-api-key": key})
+    data, _content_type = post(url, body, {"xi-api-key": key}, timeout=getattr(args, "timeout", 180))
     obj = json.loads(data)
     al = obj.get("alignment") or {}
     chars = al.get("characters") or []
@@ -290,16 +293,18 @@ def synth_openai(text, args):
     if not voice:
         fail("No local voice: set LOCAL_TTS_VOICE or --voice (e.g. af_heart).")
     headers = {"Authorization": f"Bearer {key}"} if key else {}
-    body = {"model": model, "input": text, "voice": voice, "response_format": "wav",
-            "speed": args.speed}
+    body = {"model": model, "input": text, "voice": voice, "response_format": "wav"}
+    if args.speed != 1.0:
+        body["speed"] = args.speed
     body.update(parse_extra(args))
+    timeout = getattr(args, "timeout", 180)
     captions = args.captions_url or env("LOCAL_TTS_CAPTIONS_URL")
     backend, backend_raw, f32 = None, None, None
     if captions:
         cbody = dict(body)
         cbody["stream"] = False
         try:
-            data, _ctype = post(captions, cbody, headers)
+            data, _ctype = post(captions, cbody, headers, timeout=timeout)
             obj = json.loads(data)
             audio = obj.get("audio") or obj.get("audio_base64")
             ts = obj.get("timestamps") or obj.get("words")
@@ -313,7 +318,7 @@ def synth_openai(text, args):
         except (SystemExit, ValueError) as e:
             print(f"warning: captioned endpoint failed ({e}); using the standard endpoint", file=sys.stderr)
     if f32 is None:
-        data, ctype = post(openai_endpoint(base), body, headers)
+        data, ctype = post(openai_endpoint(base), body, headers, timeout=timeout)
         f32 = decode_audio(extract_audio(data, ctype))
     if args.timestamps_json:
         obj = json.loads(Path(args.timestamps_json).read_text(encoding="utf-8"))
@@ -468,6 +473,9 @@ def selftest():
     argv = command_argv('tts --text "{text}" --lang {language} --out {out}',
                         "/tmp/o.wav", "/tmp/t.txt", "merhaba dünya", "tr")
     assert argv == ["tts", "--text", "merhaba dünya", "--lang", "tr", "--out", "/tmp/o.wav"], argv
+    argv = command_argv("tts --text {text} --voice {voice}", "/tmp/o.wav", "/tmp/t.txt",
+                        "say {voice} now", voice="bob")
+    assert argv == ["tts", "--text", "say {voice} now", "--voice", "bob"], argv
     assert parse_extra_values(["speed=1.2", "lang=tr", "flag=true"]) == \
         {"speed": 1.2, "lang": "tr", "flag": True}
     print("gen_voice selftest ok")
@@ -502,6 +510,7 @@ def main():
                     help="extra JSON field for the local server request (repeatable)")
     ap.add_argument("--captions-url", help="captioned endpoint returning audio+timestamps, e.g. Kokoro's "
                                            "/dev/captioned_speech (env LOCAL_TTS_CAPTIONS_URL)")
+    ap.add_argument("--timeout", type=int, default=180, help="HTTP timeout in seconds (default: %(default)s)")
     ap.add_argument("--command", help="command template for the command engine, e.g. 'piper -m voice.onnx -f {out}' "
                                       "(env LOCAL_TTS_CMD)")
     ap.add_argument("--command-stdin", choices=("text", "none"), default="text",
