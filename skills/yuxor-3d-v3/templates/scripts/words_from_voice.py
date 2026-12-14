@@ -26,7 +26,10 @@ import os
 import sys
 from pathlib import Path
 
-import voice_align as va
+try:
+    import voice_align as va
+except ImportError:
+    sys.exit("voice_align.py must sit next to words_from_voice.py (copy all of templates/scripts/).")
 
 
 def raw_path(out):

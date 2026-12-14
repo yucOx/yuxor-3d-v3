@@ -50,6 +50,8 @@ One place for script parsing and word alignment.
   - line form: everything after a line that is exactly `%%%`, one narration line per beat
     (`--beat-from 0` for goddard, `1` for rail);
   - plain `narration.txt`, one line per beat.
+  A `%%%` separator wins over a table in the preamble; with no separator, a table wins before
+  plain lines. In plain narration a leading `Language:` line is metadata, not a beat.
 - Reads the language preamble (`Language:`, `Bahasa:`, `Dil:`) and maps full names to codes.
 - Resolves `{{spoken|shown}}` tokens: the spoken form is synthesised and aligned; the shown form
   goes into `words.json`, the subtitles and the anchors.

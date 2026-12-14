@@ -98,16 +98,36 @@ def split_table_row(line):
     return cells
 
 
+def _line_beats(body, beat_from, plain):
+    lines = []
+    for ln in body:
+        if not ln or ln.startswith("#") or re.fullmatch(r"-{3,}", ln):
+            continue
+        if plain and LANG_LINE.match(ln.strip().lstrip("-").strip()):
+            continue
+        lines.append({"beat": len(lines) + beat_from, "text": ln})
+    return lines
+
+
 def read_script(path, beat_from=0):
     """-> ([{beat, text}, ...], {"format", "language"}).
 
-    A table wins when the file has one. Otherwise the lines after a line that is exactly
-    `%%%` are the narration; with no separator, every non-empty, non-comment line is one
-    beat. `beat_from` is the first line's beat in the two line shapes (0 for goddard,
+    A line that is exactly `%%%` wins: everything after it is the narration, so a source
+    table in the preamble cannot be mistaken for the script. With no separator, a
+    `| # | Beat | Narration |` table wins; otherwise every non-empty, non-comment line is
+    one beat. `beat_from` is the first line's beat in the line shapes (0 for goddard,
     1 for rail); a table carries its own numbers.
     """
     text = Path(path).read_text(encoding="utf-8")
     raw = [ln.strip() for ln in text.splitlines()]
+    language = read_language(text)
+
+    if "%%%" in raw:
+        lines = _line_beats(raw[raw.index("%%%") + 1:], beat_from, plain=False)
+        if not lines:
+            raise AlignmentError(f"no narration lines after the separator in {path}")
+        return lines, {"format": "lines", "language": language}
+
     table = []
     for ln in raw:
         if not ln.startswith("|"):
@@ -117,20 +137,12 @@ def read_script(path, beat_from=0):
         if len(cells) >= 4 and cells[1].strip().isdigit():
             table.append({"beat": int(cells[1].strip()), "text": cells[3].strip()})
     if table:
-        return table, {"format": "table", "language": read_language(text)}
+        return table, {"format": "table", "language": language}
 
-    if "%%%" in raw:
-        body = raw[raw.index("%%%") + 1:]
-    else:
-        body = raw
-    lines = []
-    for ln in body:
-        if not ln or ln.startswith("#") or re.fullmatch(r"-{3,}", ln):
-            continue
-        lines.append({"beat": len(lines) + beat_from, "text": ln})
+    lines = _line_beats(raw, beat_from, plain=True)
     if not lines:
         raise AlignmentError(f"no narration lines in {path}")
-    return lines, {"format": "lines" if "%%%" in raw else "plain", "language": read_language(text)}
+    return lines, {"format": "plain", "language": language}
 
 
 def split_tokens(line):
@@ -499,6 +511,24 @@ def selftest():
         table, tmeta = read_script(p)
     assert [ln["beat"] for ln in table] == [1, 2] and tmeta["format"] == "table", (table, tmeta)
     assert table[1]["text"] == "{{bin dokuz yirmide|1920'de}} başka cümle.", table[1]
+
+    # a %%% separator wins over a source table in the preamble
+    with tempfile.TemporaryDirectory() as td:
+        p = Path(td) / "SCRIPT.md"
+        p.write_text("Language: English\n\n| # | Beat | Narration | Picture |\n|---|---|---|---|\n"
+                     "| 9 | wrong | Not this line. | x |\n\n%%%\nFirst narration.\nSecond narration.\n",
+                     encoding="utf-8")
+        sep_lines, smeta = read_script(p)
+    assert [x["text"] for x in sep_lines] == ["First narration.", "Second narration."], sep_lines
+    assert smeta["format"] == "lines" and smeta["language"] == "en", smeta
+
+    # plain narration: a Language line is metadata, not a beat
+    with tempfile.TemporaryDirectory() as td:
+        p = Path(td) / "narration.txt"
+        p.write_text("Language: English\n\nOne line.\nTwo lines.\n", encoding="utf-8")
+        plain, pmeta = read_script(p)
+    assert [x["text"] for x in plain] == ["One line.", "Two lines."], plain
+    assert [x["beat"] for x in plain] == [0, 1] and pmeta["format"] == "plain", (plain, pmeta)
 
     # word timestamps: tokens keep the shown form and the time span of the spoken words
     rec = [{"w": "bin", "s": 0.0, "e": 0.2}, {"w": "dokuz", "s": 0.2, "e": 0.5},
