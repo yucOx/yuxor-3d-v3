@@ -53,6 +53,12 @@ node scripts/render_final.mjs <Comp> out/<name>/final/test_5s.mp4 out/<name>/gat
 node scripts/render_final.mjs <Comp> out/<name>/final/video.mp4 out/<name>/gate --check <gate frame>
 ```
 - h264, CRF 16, scale 4/3 (1440x2560), Chrome + ANGLE
+- **Linux: one tab.** `render_final.mjs` defaults `--concurrency` to 1 on Linux. At 1440 a multi-tab pass lost
+  the WebGL context after the first chunk and encoded a blank canvas with only the subtitles; one tab rendered
+  cleanly. Raise it only if a 5 s range test stays clean. On Windows a big world may need 2-3 (else D3D 0x8007000e).
+- **Pillow for the diff.** `fx_gate.mjs`/`render_final.mjs` default `PYTHON` to `.venv/bin/python` when it exists,
+  else `python3`. If `fx_diff.py` cannot import Pillow, install it in that interpreter or set `PYTHON`; the
+  scripts now say so instead of failing with a bare traceback.
 
 **Final file name = the upload title (user rule, 2026-11-11).** The user uploads straight to YouTube Shorts without
 renaming, so the muxed final is named with the video's English title, not `<Comp>_2K.mp4`:

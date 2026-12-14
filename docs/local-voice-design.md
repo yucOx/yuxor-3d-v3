@@ -1,6 +1,8 @@
 # Local voice engines: design note
 
-Status: proposed, not implemented. Branch: `feature/local-voice-engines`.
+Status: implemented and tested on Linux; branch `feature/local-voice-engines`. The full-length Vasa
+short was produced with ElevenLabs, Ahenk Cep and Chatterbox V3; XTTS-v2 and S2-Pro were run full
+length for comparison. See `skills/yuxor-3d-v3/references/TTS_MODELS.md`.
 
 ## 1. Why
 
@@ -268,4 +270,12 @@ and audio lived under `/tmp/yuxor-voice-test`, outside the repository.
   (its duration head was unstable on the longer sentence). Licences, loaders and the wrapper
   contract: `skills/yuxor-3d-v3/references/TTS_MODELS.md`.
 
-Not tested: a live ElevenLabs account, macOS/Windows, XTTS and Chatterbox.
+- **Full-length takes (237 Turkish words, 20 lines)**: Chatterbox Multilingual V3, XTTS-v2 and
+  Fish Audio S2-Pro, each with the same shared reference voice; per-line assembly and ASR checks
+  are handled by `assemble_take.py` and `asr_wer.py`. Chatterbox V3 needs the GitHub package
+  (PyPI 0.1.7 is V2); XTTS-v2 needs `transformers==4.57`; S2-Pro fits the 8 GB card as 4-bit NF4.
+  Chatterbox's built-in voice is English-accented on Turkish; use a native reference.
+- **Take swaps**: `make_words_ts.py` writes `words.ts`; `with_take.sh` installs an alternate take,
+  regenerates the module and restores the canonical files byte-for-byte.
+
+Not tested: a live ElevenLabs account, macOS/Windows, and the new wrappers outside Linux.

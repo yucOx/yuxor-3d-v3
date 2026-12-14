@@ -86,8 +86,19 @@ the summary does not cover a problem.
      spoken text and warns about digits without spending quota. `beat` is the line number from 0,
      as the goddard template numbers it (`--beat-from 1` for rail). Examples:
      `templates/tr/README.md`. Turkish models tested through the real pipeline (Ahenk, Ahenk Cep,
-     Trendyol-TTS, Qwen3 Turkish, Pocket TTS Turkish, FreyaTTS-small), their licences and the
-     wrapper contract: `references/TTS_MODELS.md`.
+     Trendyol-TTS, Qwen3 Turkish, Pocket TTS Turkish, FreyaTTS-small; full-length takes with
+     Chatterbox Multilingual V3, XTTS-v2 and S2-Pro), their licences and the wrapper contract:
+     `references/TTS_MODELS.md`.
+   - `templates/scripts/chatterbox_tts.py` and `templates/scripts/ahenk_cep_tts.py` are ready
+     `--engine command` wrappers (stdin -> 48 kHz WAV). Chatterbox splits long text at sentences;
+     pass a native Turkish `--ref` because its built-in voice is English-accented. Ahenk Cep
+     downloads its HF snapshot and needs no local path.
+   - `templates/scripts/assemble_take.py` joins per-line WAVs with pauses, can atempo to a target
+     duration, peak-normalises and writes a report; `templates/scripts/asr_wer.py` transcribes a take
+     and prints a WER against the script (numbers inflate it; read the transcript).
+   - `templates/scripts/make_words_ts.py` writes the template's `words.ts` from a take's
+     `words.json`; `templates/scripts/with_take.sh` swaps a take into `<voice>/`, regenerates
+     `words.ts`, runs a command and restores the canonical files byte-for-byte (`--keep` leaves it).
    - `templates/scripts/words_from_voice.py` — word timings for an existing `voice.wav`
      (faster-whisper by default, or whisper.cpp), aligned to the script; accepts the table, the
      `%%%` line script and the number tokens.
@@ -231,6 +242,9 @@ check `npx -y -p forma-3d forma-3d render --scene --out props.png props.forma` (
 10. Final render — **Pre-render QA gate first**, then `render_final.mjs` only. Never plain `npx remotion render`.
     The gate is satisfied ONLY if a fresh reviewer agent has scored the current draft (8.5+ per category, zero
     critical issues incl. covered faces). No agent review yet -> go back to step 9, do not render.
+    On Linux `render_final.mjs` now defaults to one tab: at 1440 a multi-tab pass lost the WebGL context and
+    encoded a blank canvas with only the subtitles. `fx_diff.py` needs Pillow; the scripts default `PYTHON` to
+    `.venv/bin/python` when it exists, otherwise set `PYTHON`.
 11. Deliver — `ffprobe` check (1440x2560, 30/1, planned duration), then the final mp4 is named with the upload title (`<Video Title>.mp4`, Windows-safe), then `dump_shots.mjs` + `export_extras.py` (captions.srt, shots.edl, stems/).
     Green-screen captions clip (skill `yuxor-3d-v3-captions`) is OPT-IN: produce only when the user explicitly asks for a
     separate captions clip (10 s test first, full length after OK). Default delivery is the embedded-subtitle mp4 only.

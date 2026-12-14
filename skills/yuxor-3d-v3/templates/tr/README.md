@@ -47,11 +47,15 @@ Belirteç ve komut çözümü `gen_voice.py --selftest` ile de denenebilir.
    Tablo, `%%%` satır biçimi ve `{{yazıyla|görünen}}` belirteçlerini destekler.
 
 **Hangi yerel model?** Ahenk, Ahenk Cep, Trendyol-TTS, Qwen3 Türkçe, Pocket TTS Turkish ve
-FreyaTTS-small `--engine command` ile gerçek hattan geçirildi. Hizalama/kelime doğruluğu, lisanslar,
-donanım ve sarmalayıcı (stdin → `{out}` WAV) sözleşmesi: `references/TTS_MODELS.md`. Kısa özet:
+FreyaTTS-small `--engine command` ile gerçek hattan geçirildi. Ayrıca tam uzunlukta (237 kelime,
+20 satır) **Chatterbox Multilingual V3**, **XTTS-v2** ve **Fish Audio S2-Pro** denendi; XTTS ve
+S2-Pro aynı referans sesi klonladı. Hizalama/kelime doğruluğu, lisanslar, donanım ve sarmalayıcı
+(stdin → `{out}` WAV) sözleşmesi: `references/TTS_MODELS.md`. Kısa özet:
 CPU'da en hızlı ve en doğru **Ahenk Cep**; en yüksek kelime doğruluğu ve tek seferde temiz uzun
-metin **Ahenk**; referans sesle klonlama **Qwen3 0.6B Türkçe**; hazır sesler/duygu etiketleri
-**Pocket TTS Turkish**. Küçük modellerde (Qwen Tiny) uzun paragrafı sarmalayıcıda cümlelere bölün.
+metin **Ahenk**; referans sesle klonlama **Qwen3 0.6B Türkçe** veya **Chatterbox V3** (MIT; yerleşik
+sesi Türkçede aksanlı, doğal referans verin); hazır sesler/duygu etiketleri **Pocket TTS Turkish**.
+Küçük modellerde (Qwen Tiny) uzun paragrafı sarmalayıcıda cümlelere bölün. XTTS-v2 ve S2-Pro
+ticari kullanıma kapalıdır.
 
 ### Örnekler
 
@@ -72,7 +76,43 @@ python3 scripts/gen_voice.py stories/<slug>/SCRIPT.md --engine command \
 python3 scripts/gen_voice.py stories/<slug>/SCRIPT.md --engine command \
   --command 'piper -m tr_TR-fettah-medium -f {out}' --language tr \
   --align whisper.cpp --whisper-cpp-bin whisper-cli --whisper-cpp-model ggml-small.bin
+
+# Chatterbox Multilingual V3 (MIT). Yerleşik ses Türkçede İngilizce aksanlıdır
+# ("bronz" → "bronze"); 5-10 s doğal Türkçe referans verin.
+# Kurulum: pip install "chatterbox-tts @ git+https://github.com/resemble-ai/chatterbox.git"
+python3 scripts/gen_voice.py stories/<slug>/SCRIPT.md --engine command \
+  --command 'python3 scripts/chatterbox_tts.py --ref native.wav --out {out}' \
+  --language tr --align faster-whisper
+
+# Ahenk Cep (CC BY 4.0, CPU). HF anlık görüntüsünü kendisi indirir.
+python3 scripts/gen_voice.py stories/<slug>/SCRIPT.md --engine command \
+  --command 'python3 scripts/ahenk_cep_tts.py --out {out}' --language tr \
+  --align faster-whisper
 ```
+
+Cümle cümle üreten modellerde (Chatterbox, Qwen3 TTS Tiny, Pocket TTS) önce satırları ayrı WAV'lara
+yazın, sonra birleştirin ve hizalayın:
+
+```bash
+python3 scripts/assemble_take.py out/lines stories/<slug>/voice/voice.wav \
+  --target-duration 76.369 --meta out/take.json
+python3 scripts/words_from_voice.py stories/<slug>/voice/voice.wav stories/<slug>/SCRIPT.md \
+  stories/<slug>/voice/words.json --language tr
+# Kontrol: transkript + WER (sayılar WER'i şişirir; transkripti okuyun)
+python3 scripts/asr_wer.py stories/<slug>/voice/voice.wav stories/<slug>/SCRIPT.md --language tr
+```
+
+Alternatif bir okumayı kanonik kaydı bozmadan denemek için:
+
+```bash
+python3 scripts/make_words_ts.py stories/<slug>/voice/words.json src/videos/<name>/words.ts
+sh scripts/with_take.sh stories/<slug>/voice_alt stories/<slug>/voice \
+  src/videos/<name>/words.ts -- npm run render
+```
+
+`with_take.sh` kanonik `voice.wav`, `words.json` ve `words.ts` dosyalarını `<voice>/.canonical/`
+altına yedekler ve komut bitince birebir geri koyar; `--keep` verirseniz okuma kurulu kalır.
+`.canonical/` dizinini `.gitignore`'a ekleyin.
 
 Aynı ayarlar ortam değişkenleriyle de verilir: `VOICE_ENGINE`, `LOCAL_TTS_URL`, `LOCAL_TTS_MODEL`,
 `LOCAL_TTS_VOICE`, `LOCAL_TTS_CAPTIONS_URL`, `LOCAL_TTS_CMD`, `VOICE_LANGUAGE`, `VOICE_ALIGN`,

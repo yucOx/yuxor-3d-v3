@@ -28,8 +28,67 @@ official test sets.
 
 Piper Turkish (`tr_TR-fettah-medium`) was verified earlier through the same `command` engine with
 both faster-whisper and whisper.cpp; see the root README's *What is verified* table. Kokoro has no
-Turkish voice. Fish Audio S2-Pro was evaluated separately in the lab but its
-[licence](https://huggingface.co/fishaudio/s2-pro) is non-commercial, so it is not a default here.
+Turkish voice.
+
+## Full-length narration (film take)
+
+The table above is a 34-word integration test. The Vasa short then ran the same 237-word, 20-line
+Turkish script through three more models, full length, at 48 kHz and with the score kept in sync.
+To compare model behaviour rather than voice identity, XTTS-v2 and S2-Pro cloned **the same
+reference clip** (Chatterbox's built-in voice, synthesised from the first two lines).
+
+| Model | Parameters | Device | Full take | Licence | Notes |
+|---|---:|---|---:|---|---|
+| **Chatterbox Multilingual V3** | 0.5B | RTX 5060, CUDA | 97.9 s natural → 76.37 s at 1.2749× | MIT | Built-in voice; the reference for the other two. Perth watermark. 24 kHz model output. |
+| **XTTS-v2** | ~0.5B | RTX 5060, CUDA | 113.6 s | Coqui Public Model Licence — non-commercial | Cloned the shared reference; 17 languages incl. Turkish; 24 kHz. |
+| **Fish Audio S2-Pro** | 4B Dual-AR | RTX 5060, 4-bit NF4, 4.69 GB | 94.5 s | Fish Audio Research Licence — non-commercial | Cloned the shared reference; needs the `fish-speech` repo and the slow-AR NF4 recipe. |
+
+What the full takes showed:
+
+- **The built-in Chatterbox voice is not a native Turkish speaker.** It read `bronz` as the
+  English "bronze"; XTTS-v2 and S2-Pro inherited the accent because they cloned that clip. A
+  native 5–10 s reference (`--ref`) removed the problem in principle; test it before a film.
+- **Whisper WER is inflated by numbers.** ASR transcripts scored 21.0% (Chatterbox), 19.3%
+  (XTTS) and 17.2% (S2-Pro) on the full script, but much of that is `1920'de` vs `bin dokuz yüz
+  yirmide`. Read the transcript; use the number as a relative signal. `asr_wer.py` prints both.
+- **Chatterbox needs the GitHub package for V3.** PyPI 0.1.7 only ships the V2 multilingual
+  checkpoint and its `from_pretrained()` has no `t3_model` argument. The V3 checkpoint improves
+  speaker similarity and hallucination; the wrapper detects the argument.
+- **XTTS-v2 needs `transformers==4.57`.** With transformers 5.x, generation raised
+  `past_key_values` is `None`; the pin fixes it. `coqui-tts[codec]` supplies torchcodec.
+- **S2-Pro fits an 8 GB card only quantised.** The slow-AR linear layers are converted to 4-bit
+  NF4; the model then uses 4.69 GB and decodes at ~20–27 tokens/s. The weights are ~11 GB and the
+  licence forbids commercial use, so it stays a lab/model-selection tool.
+
+Tools added with that run (all under `templates/scripts/`):
+
+| Script | Use |
+|---|---|
+| `chatterbox_tts.py` | Chatterbox stdin → 48 kHz WAV; sentence split, `--ref`, V3/V2 detection. Use as `--engine command`. |
+| `ahenk_cep_tts.py` | Ahenk Cep stdin → 48 kHz WAV; downloads the HF snapshot, no local path. |
+| `assemble_take.py` | Join per-line WAVs with pauses, atempo to a target duration, peak-normalise, write a JSON report. |
+| `asr_wer.py` | faster-whisper transcript + WER against SCRIPT.md; catches skipped/repeated words. |
+| `make_words_ts.py` | Generate the film's `words.ts` from a take's `words.json`. |
+| `with_take.sh` | Swap a take into `<voice>/`, regenerate `words.ts`, run a command, restore byte-for-byte. |
+
+```bash
+# Chatterbox V3 through gen_voice.py (GitHub package, not PyPI)
+pip install "chatterbox-tts @ git+https://github.com/resemble-ai/chatterbox.git"
+python scripts/gen_voice.py stories/<slug>/SCRIPT.md --engine command \
+  --command 'python scripts/chatterbox_tts.py --ref native.wav --out {out}' \
+  --language tr --align faster-whisper
+
+# Per-line model: synthesise lines, assemble, then align
+python scripts/assemble_take.py out/lines stories/<slug>/voice/voice.wav \
+  --target-duration 76.369 --meta out/take.json
+python scripts/words_from_voice.py stories/<slug>/voice/voice.wav stories/<slug>/SCRIPT.md \
+  stories/<slug>/voice/words.json --language tr
+
+# A/B a take without touching the canonical recording
+python scripts/make_words_ts.py stories/<slug>/voice/words.json src/videos/<name>/words.ts
+sh scripts/with_take.sh stories/<slug>/voice_alt stories/<slug>/voice \
+  src/videos/<name>/words.ts -- npm run render
+```
 
 The Ahenk model card also benchmarks two other small Turkish models on the same judge: EMA Lightning
 (8.6M, TR-Zor WER 2.43, UTMOS 3.36 / 2.95) and Antalia-2 Mini (7.6M, WER 3.30, UTMOS 3.23 / 2.94).
@@ -41,10 +100,12 @@ upgrades.
 - **Best word accuracy and clean long-form output in one call, GPU or patient CPU:** Ahenk.
 - **Fast, small, CPU-only, no GPU:** Ahenk Cep. It is the safest default for a laptop pipeline.
 - **Need a reference voice / cloning:** Qwen3 0.6B Turkish (or Tiny for less VRAM), with a clean
-  5–10 s Turkish reference.
+  5–10 s Turkish reference. **Chatterbox Multilingual V3** (MIT, 0.5B) is the tested full-length
+  alternative; use a native Turkish reference, not its built-in voice.
 - **Many built-in voices and emotion tags on CPU:** Pocket TTS Turkish; check the hard words in your
   script first.
 - **One-call VoxCPM2 without a reference voice:** Trendyol-TTS.
+- **Avoid for commercial work:** XTTS-v2 (CPML) and S2-Pro (research licence).
 
 Ahenk, Ahenk Cep, Pocket TTS Turkish and FreyaTTS-small are synthetic voices: say so when you
 publish the audio, and keep the attribution their CC-BY-4.0 licences ask for. CC-BY-4.0 is not
