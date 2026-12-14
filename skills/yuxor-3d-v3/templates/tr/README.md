@@ -71,6 +71,10 @@ Aynı ayarlar ortam değişkenleriyle de verilir: `VOICE_ENGINE`, `LOCAL_TTS_URL
 `LOCAL_TTS_VOICE`, `LOCAL_TTS_CAPTIONS_URL`, `LOCAL_TTS_CMD`, `VOICE_LANGUAGE`, `VOICE_ALIGN`,
 `WHISPER_MODEL`, `WHISPER_CPP_BIN`, `WHISPER_CPP_MODEL`. Ayrıntılı tablo: kök `README.md`.
 
+Python tarafı: `ffmpeg` ve `numpy` gerekir. Yerel hizalama için isteğe bağlı paketler
+`templates/scripts/requirements-voice.txt` içinde (`pip install -r templates/scripts/requirements-voice.txt`);
+faster-whisper isteğe bağlıdır, whisper.cpp Python paketi istemez.
+
 **Eski yol:** `templates/tr/gen_voice_el.py` kaldırıldı; aynı işi `gen_voice.py --engine elevenlabs`
 yapar. Eski komut yerine `python3 scripts/gen_voice.py stories/<slug>/SCRIPT.md` kullan.
 

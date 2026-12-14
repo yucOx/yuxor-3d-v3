@@ -148,7 +148,9 @@ Skills are read when a session starts; start a new session after installing. The
 no separate install: the skill launches it in every session.
 
 Forma needs no separate install: it arrives on first use through `npx -y -p forma-3d ...`. Narration works with
-ElevenLabs (optional key) or with a local TTS server or CLI you run yourself (see [Settings](#settings)).
+ElevenLabs (optional key) or with a local TTS server or CLI you run yourself (see [Settings](#settings)). The voice
+scripts need numpy and ffmpeg; `templates/scripts/requirements-voice.txt` lists the optional Python packages for
+local word alignment.
 
 ## Use
 
@@ -221,6 +223,7 @@ this repository itself adds is [in the table above](#what-this-repository-adds).
 | Documentary score, CC0 sound effects and the ducked mix (in both films) | |
 | Forma props in both looks: the cartoon look (a tower; rockets and a launch tower in the first film) and the diorama look (platform, barrels, crate and more in the Otis short) | |
 | `prop-builder`: two props launched without a registered agent type; five props for the first film, six for the second | |
+| Local voice (Linux, RTX 5060): Piper Turkish through the `command` engine with faster-whisper `small` and whisper.cpp `small`; Kokoro-FastAPI (Docker, CPU) through the OpenAI-compatible engine, its `/dev/captioned_speech` timestamps and `--timestamps-json`; table and line scripts with `{{spoken|shown}}` tokens | The `gen_voice.py --engine elevenlabs` path was not re-run here (no key); macOS/Windows local paths and XTTS/Chatterbox models are untested |
 
 Frames from the last smoke test: [the Forma-built tower in the cartoon look](docs/demo/ours/eiffel-smoke-test.jpg)
 on the left, a template character on the right.
@@ -255,8 +258,9 @@ on the left, a template character on the right.
   `npm ls postprocessing three @react-three/postprocessing` (one copy of each).
 - **The local TTS server is unreachable.** Start the server and check `LOCAL_TTS_URL`; `gen_voice.py --list-voices`
   lists the voices an OpenAI-compatible server offers. A connection refused message names the URL it tried.
-- **faster-whisper will not install on Python 3.14.** Its wheels lag behind. Run the voice scripts in a Python 3.12
-  venv (`uv venv --python 3.12`), or use `--align whisper.cpp`, which needs no Python packages.
+- **faster-whisper will not install or fails with `metadata_errors`.** Its wheels lag behind Python 3.14; run the
+  voice scripts in a Python 3.12 venv (`uv venv --python 3.12`). On current versions pin `av<16`
+  (`templates/scripts/requirements-voice.txt`), or use `--align whisper.cpp`, which needs no Python packages.
 - **A digit is read wrong in Turkish.** Write it as a `{{spoken|shown}}` token; the voice says the first form and
   the subtitles show the second. `gen_voice.py --dry-run` warns about digits left in the spoken text.
 - **A skill or agent update does not show up.** Both are read when a session starts; start a new session.

@@ -148,7 +148,9 @@ Skill'ler oturum açılırken okunur; kurulumdan sonra yeni oturum başlat. `pro
 kurulmaz: skill onu her oturumda kendi başlatır.
 
 Forma ayrı kurulmaz: ilk kullanımda `npx -y -p forma-3d ...` ile gelir. Seslendirme ElevenLabs (isteğe bağlı
-anahtar) ile ya da kendi çalıştırdığınız yerel bir TTS sunucusu/CLI ile yapılır (bkz. [Ayarlar](#ayarlar)).
+anahtar) ile ya da kendi çalıştırdığınız yerel bir TTS sunucusu/CLI ile yapılır (bkz. [Ayarlar](#ayarlar)). Ses
+script'leri numpy ve ffmpeg ister; yerel kelime hizalaması için isteğe bağlı Python paketleri
+`templates/scripts/requirements-voice.txt` dosyasında listelenir.
 
 ## Kullanım
 
@@ -220,6 +222,7 @@ deponun kendi katkısı [yukarıdaki tabloda](#bu-depo-ne-ekledi).
 | Belgesel müziği, CC0 efekt kayıtları ve ducking'li miksaj (her iki filmde) | |
 | Forma objeleri iki görünümde: çizgi film görünümünde bir kule; ilk filmde roketler ve fırlatma kulesi, Otis filminde diorama görünümünde platform, variller, sandık ve diğerleri | |
 | `prop-builder`: ajan tipi kayıtlı olmadan iki obje; ilk film için beş, ikinci film için altı obje | |
+| Yerel ses (Linux, RTX 5060): Piper Türkçe, `command` motoruyla faster-whisper `small` ve whisper.cpp `small`; Kokoro-FastAPI (Docker, CPU), OpenAI-uyumlu motorla `/dev/captioned_speech` timestamp'leri ve `--timestamps-json`; `{{yazıyla|görünen}}` belirteçli tablo ve satır senaryoları | `gen_voice.py --engine elevenlabs` yolu burada yeniden çalıştırılmadı (anahtar yok); macOS/Windows yerel yolları ve XTTS/Chatterbox modelleri denenmedi |
 
 Son deneme filminin kareleri: [Forma ile yapılmış kule, çizgi film görünümünde](docs/demo/ours/eiffel-smoke-test.jpg)
 solda; şablonun karakteri sağda.
@@ -256,8 +259,9 @@ solda; şablonun karakteri sağda.
 - **Yerel TTS sunucusuna erişilemiyor.** Sunucuyu başlatın ve `LOCAL_TTS_URL`'yi kontrol edin;
   `gen_voice.py --list-voices` OpenAI-uyumlu sunucunun seslerini listeler. Bağlantı reddi mesajı denediği URL'yi
   yazar.
-- **faster-whisper Python 3.14'e kurulmuyor.** Tekerlekleri geriden geliyor. Ses script'lerini Python 3.12
-  venv'inde çalıştırın (`uv venv --python 3.12`) ya da Python paketi gerektirmeyen `--align whisper.cpp` kullanın.
+- **faster-whisper Python 3.14'e kurulmuyor ya da `metadata_errors` veriyor.** Tekerlekleri geriden geliyor. Ses
+  script'lerini Python 3.12 venv'inde çalıştırın (`uv venv --python 3.12`). Güncel sürümlerde `av<16` sabitleyin
+  (`templates/scripts/requirements-voice.txt`) ya da Python paketi gerektirmeyen `--align whisper.cpp` kullanın.
 - **Türkçede bir rakam yanlış okunuyor.** `{{yazıyla|görünen}}` belirteci yazın; ses ilk biçimi söyler, altyazı
   ikincisini gösterir. `gen_voice.py --dry-run` metinde kalan rakamları uyarır.
 - **Skill ya da ajan güncellemesi görünmüyor.** İkisi de oturum açılırken okunur; yeni oturum başlatın.

@@ -93,6 +93,8 @@ the summary does not cover a problem.
      names). Write each one as a token, spoken form first and shown form second: `{{bin dokuz yirmide|1920'de}}`.
      The voice says the first form; `words.json`, the subtitles and the `B()` anchors carry the second. Keep a
      suffix inside the token on both sides. Rules and examples: `templates/tr/README.md`.
+   Python packages for local alignment are optional (`templates/scripts/requirements-voice.txt`); the scripts
+   need numpy and ffmpeg, and faster-whisper can be replaced by whisper.cpp.
    Details and script rules: `templates/tr/README.md`. Embedded single-line subtitles:
    `templates/tr-subtitle/Subtitle.tsx` (default on; `{ subs: false }` hides them).
 

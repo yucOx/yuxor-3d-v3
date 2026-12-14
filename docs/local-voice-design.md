@@ -231,3 +231,31 @@ repository. Test outputs stay out of git (`voice/*.wav` is already ignored).
 - Keep `eleven_voice.py` ElevenLabs-only; the local path is the one-take script.
 - Model-independent: no model is the default; the user configures the HTTP server or CLI.
 - Full local test on this machine (Piper + Kokoro + faster-whisper + whisper.cpp).
+
+## 10. Test results (2026-12-14, Linux, RTX 5060 8 GB)
+
+Environment: Python 3.12 venv via `uv` (the system Python is 3.14), Docker, ffmpeg. Test scripts
+and audio lived under `/tmp/yuxor-voice-test`, outside the repository.
+
+- **Piper** `tr_TR-dfki-medium` (the only Turkish voice in the public `rhasspy/piper-voices`
+  repository) through the `command` engine: 8.7 s, 2 lines, number tokens resolved. faster-whisper
+  `small` aligned 12 of 20 spoken words; whisper.cpp `small` also 12. The rest were interpolated:
+  the small model misheard "Ay'a" and read the token's spoken form "bin dokuz yirmide" as
+  "1920'de", which is expected for a synthetic voice. The shown forms (`1920'de`, `12,5`) and the
+  beat numbers were correct.
+- **whisper.cpp**: built from source; `-ojf` BPE tokens reassembled correctly; word times were
+  within ~0.1-0.3 s of faster-whisper on the same take.
+- **Kokoro-FastAPI** (Docker CPU image) through the `openai` engine: the standard
+  `/v1/audio/speech` endpoint with faster-whisper; `/dev/captioned_speech` backend timestamps
+  (26 of 26 words aligned, 0 interpolated with the tokenized English script); and
+  `--timestamps-json` with the captioned output.
+- **Script shapes**: the table and `%%%` forms both parse. A table row containing a
+  `{{spoken|shown}}` token exposed a pipe-in-cell parsing bug; it is fixed with a brace-aware row
+  splitter and covered by the selftest.
+- **Error paths**: missing ElevenLabs key, missing faster-whisper, an unreachable local server and
+  a missing command all give the intended messages.
+- **Environment note**: faster-whisper 1.2.1 with `av` 19 fails on `metadata_errors`; `av<16` works.
+  `templates/scripts/requirements-voice.txt` records the pin.
+
+Not tested: `gen_voice.py --engine elevenlabs` end to end (no key), macOS/Windows, XTTS and
+Chatterbox.
