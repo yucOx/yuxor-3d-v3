@@ -52,7 +52,19 @@ node scripts/render_final.mjs <Comp> out/<name>/final/test_5s.mp4 out/<name>/gat
 # Full render
 node scripts/render_final.mjs <Comp> out/<name>/final/video.mp4 out/<name>/gate --check <gate frame>
 ```
-- h264, CRF 16, scale 4/3 (1440x2560), Chrome + ANGLE
+- h264, CRF 16, scale 4/3 (1440x2560), the gate's browser + GL (Linux: Remotion headless + `vulkan`; Windows/macOS: Chrome + `angle`)
+- **Fast first, safe fallback.** On Linux `render_final.mjs` tries 4 tabs first (measured 2,363 2K frames in
+  43 s vs 142 s with one; 8 tabs runs out of VRAM on an 8 GB card). If the render throws, the frame count is
+  short, or the FX/blank-canvas check fails, it retries with one tab — the setting that has always rendered
+  cleanly. A multi-tab pass can lose the WebGL context and encode a blank canvas, so the retry is what keeps
+  the master safe. Pass `--concurrency N` to change the first attempt; one tab stays the last resort. On
+  Windows a big world may need 2-3 (else D3D 0x8007000e).
+- **No GPU.** `REMOTION_GL=swangle` renders WebGL on the CPU (software). It works, and the script stays on one
+  tab, but it is far slower: a 2,363-frame 2K master took ~76 min on a 32-core machine (vs 43 s on the GPU);
+  540p took ~47 min. Use it for previews/proxies, not 2K masters.
+- **Pillow for the diff.** `fx_gate.mjs`/`render_final.mjs` default `PYTHON` to `.venv/bin/python` when it exists,
+  else `python3`. If `fx_diff.py` cannot import Pillow, install it in that interpreter or set `PYTHON`; the
+  scripts now say so instead of failing with a bare traceback.
 
 **Final file name = the upload title (user rule, 2026-11-11).** The user uploads straight to YouTube Shorts without
 renaming, so the muxed final is named with the video's English title, not `<Comp>_2K.mp4`:

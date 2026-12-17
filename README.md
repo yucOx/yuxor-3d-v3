@@ -80,7 +80,7 @@ Yuxor 3D is a fork. Its foundation and most of its workflow come from upstream (
 
 | Area | Change |
 |---|---|
-| Linux rendering | The render scripts pick their defaults by platform: `vulkan` and Remotion's own headless browser on Linux, `angle` and system Chrome on Windows and macOS. No environment variables needed. |
+| Linux rendering | The render scripts pick their defaults by platform: `vulkan` and Remotion's own headless browser on Linux, `angle` and system Chrome on Windows and macOS. No environment variables needed. The final render tries four tabs first and retries with one tab if the render or the FX check fails. |
 | Review | The session that built the film cannot grade its own render. No final render before a fresh reviewer agent has scored it. |
 | Subtitles | Embedded single-line subtitles are the default. A green-screen captions clip is a separate, optional skill. |
 | Turkish | The voice path used for Turkish and the script rules for it. |
@@ -223,7 +223,7 @@ on the left, a template character on the right.
 
 | Variable | Used for |
 |---|---|
-| `REMOTION_GL` | Optional override. When unset: `vulkan` on Linux, `angle` on Windows and macOS. |
+| `REMOTION_GL` | Optional override. When unset: `vulkan` on Linux, `angle` on Windows and macOS. `swangle` renders WebGL on the CPU (slow; previews only). |
 | `CHROME_PATH` | Optional browser path. `none` → Remotion's own headless browser (the default on Linux). |
 | `REMOTION_TMP` | Remotion's temp folder. Put it on a large drive for big asset sets. |
 | `ELEVENLABS_API_KEY` | For `templates/scripts/eleven_voice.py`. Environment variable or the project's `.env` file; never commit it. |
