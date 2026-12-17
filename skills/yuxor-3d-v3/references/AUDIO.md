@@ -48,11 +48,34 @@ Music +3 dB, SFX −6 dB, voice unchanged (one standard, set in SKILL.md; no per
 
 ## Voice Pipeline
 1. Record or generate `voice.wav` (e.g., `<project>/voice/`)
-   - ElevenLabs: `python scripts/eleven_voice.py voices` → `request <story> --voice NAME` (prices it, spends nothing) →
-     show the user → `approve` ONLY after the user says yes → `generate` → `use`. Gives words.json directly (no whisper).
-2. Make word timings `words.json` (any STT with word times)
+   - **ElevenLabs, paid and gated:** `python scripts/eleven_voice.py voices` → `request <story> --voice NAME`
+     (prices it, spends nothing) → show the user → `approve` ONLY after the user says yes → `generate` → `use`.
+     Gives words.json directly (no whisper).
+   - **One take, any engine:** `python scripts/gen_voice.py SCRIPT.md` with `--engine elevenlabs`,
+     `--engine openai` (an OpenAI-compatible local server: Kokoro-FastAPI, Speaches, LocalAI,
+     Chatterbox-TTS-Server) or `--engine command` (Piper and other CLIs). It writes `voice.wav`,
+     `words.json` and `voice_meta.json`. Local timings come from the engine's own timestamps when it has
+     them (ElevenLabs alignment, `--captions-url`, `--timestamps-json`), else faster-whisper or
+     whisper.cpp. Examples and env vars: `templates/tr/README.md`, root README *Settings*.
+   - **Ready `--engine command` wrappers:** `scripts/chatterbox_tts.py` (Chatterbox Multilingual;
+     sentence-splits long text; `--ref` for a native voice) and `scripts/ahenk_cep_tts.py` (Ahenk Cep;
+     downloads its HF snapshot). Both write 48 kHz mono.
+   - **Per-line models:** synthesise each sentence to its own WAV, then
+     `python scripts/assemble_take.py out/lines <project>/voice/voice.wav --target-duration 76.369 --meta out/take.json`
+     joins them with pauses, tempo-fits and peak-normalises. Follow with `words_from_voice.py`.
+   - **Check the take:** `python scripts/asr_wer.py voice.wav SCRIPT.md --language tr` prints the transcript
+     and a WER. Numbers inflate the WER (`1920'de` vs `bin dokuz yüz yirmide`); read the transcript.
+   - **Your own recording:** put it at `<project>/voice/voice.wav`.
+2. Word timings `words.json`: `gen_voice.py` writes them as part of step 1. For an existing recording or a
+   take without timestamps, `python scripts/words_from_voice.py voice.wav SCRIPT.md words.json --language tr`
+   (faster-whisper by default; `--aligner whisper.cpp` with `WHISPER_CPP_BIN`/`WHISPER_CPP_MODEL`). It
+   aligns every script word to the recognised words, so the script's spelling wins; missed words are
+   interpolated. It accepts the table, the `%%%` line script and the `{{spoken|shown}}` number tokens.
+   **Alternate take:** `make_words_ts.py` writes the template's `words.ts` from a take's `words.json`;
+   `with_take.sh <take_dir> <voice_dir> <words.ts> -- <command>` installs it, regenerates `words.ts`, runs
+   the command and restores the canonical files byte-for-byte (`--keep` leaves the take in place). Add
+   `<voice_dir>/.canonical/` to `.gitignore`.
 3. **Hand-fix word timings** — everything is timed to words.json
-4. `words_from_voice.py` makes words.json from voice.wav + SCRIPT.md (faster-whisper, aligned to script)
 
 ---
 

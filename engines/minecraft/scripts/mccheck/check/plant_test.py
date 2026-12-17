@@ -2,6 +2,7 @@
 right rule (and that the tags let a deliberate shot through).
 
   python scripts/mccheck/check/plant_test.py         (writes public/mc-preview/_checktest/, exit 1 on a miss)
+  python scripts/mccheck/check/plant_test.py         (exit 0 with SKIP when demo/build_demo.py has not staged the set)
 
 The scratch short uses a copy of mc-cobblegen's sky island set cg-a-i0 (grass top at y 0 over x -5..4, z -3..2 plus a
 strip x 2..4 to z -6; dirt face at z -3 down to y -3; an oak log column in cell x 3 z 1, y 0..4; leaves above).
@@ -20,6 +21,15 @@ SRC = ROOT / "public/mc-preview/demo/cg-a-i0"  # staged by demo/build_demo.py
 OUT = ROOT / "public/mc-preview/_checktest"
 ENV = "cg-a-i0"
 N = 30
+
+if not (SRC / "world.json").exists():
+    print(
+        f"SKIP: {SRC} is not staged.\n"
+        "Run `python demo/build_demo.py` first (it needs your extracted Minecraft client .jar); "
+        "see this file's docstring.",
+        file=sys.stderr,
+    )
+    raise SystemExit(0)
 
 WIDE = [{"f": 0, "pos": [-0.5, 1.4, -4.5], "look": [-0.5, 1.0, 0.5], "fov": 60}, {"f": N, "pos": [-0.5, 1.4, -4.3], "look": [-0.5, 1.0, 0.5], "fov": 60}]
 STAND = [{"f": 0, "at": [-0.5, 0, 0.5], "facing": 180}, {"f": N, "at": [-0.5, 0, 0.5], "facing": 180}]

@@ -1,0 +1,14 @@
+{
+  "_doc": "P1 pipeline ownership (archived). Paths are relative to projects/<slug>/. Glob: * = one segment, ** = many segments. Each agent also owns REQUESTS/<agent>__*.md.",
+  "agents": {
+    "storyboard-director": { "own": ["SHOTLIST.md", "STORYBOARD.md", "LAYOUT.json", "shots/*/base.json"] },
+    "set-builder":         { "own": ["sets/**", "shots/*/world.json"] },
+    "visual-director":     { "own": ["LOOK.md", "shots/*/visual.json"] },
+    "camera-director":     { "own": ["shots/*/camera.json"] }
+  },
+  "wave": ["set-builder", "visual-director", "camera-director"],
+  "readonly_after_gate5": ["SCRIPT.md", "LAYOUT.json", "shots/*/base.json"],
+  "bash_forbidden": {
+    "set-builder": ["rcon\\.mjs", "shot\\.mjs.*--run"]
+  }
+}

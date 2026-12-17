@@ -1,0 +1,20 @@
+# Optional Python packages for the voice scripts.
+#
+# numpy:          the WAV writer in gen_voice.py (any engine).
+# requests:       eleven_voice.py (the ElevenLabs request/approve path).
+# faster-whisper: local word alignment in gen_voice.py and words_from_voice.py.
+# av<16:          faster-whisper 1.2.x still calls av.open(..., metadata_errors=...);
+#                 av 16 removed that keyword. Re-check after a faster-whisper update.
+#
+# ffmpeg is needed by gen_voice.py (audio decode) and is not a Python package.
+# whisper.cpp needs no Python package: point WHISPER_CPP_BIN / WHISPER_CPP_MODEL at it.
+#
+# The local wrappers bring their own environments (not installed by this file):
+#   chatterbox_tts.py: chatterbox-tts (GitHub main for V3), torch, torchaudio, soundfile, scipy
+#   ahenk_cep_tts.py:  torch, huggingface_hub, soundfile, numpy
+#   assemble_take.py:  ffmpeg + ffprobe only
+#   asr_wer.py:        faster-whisper (above); ffmpeg for input decoding
+numpy
+requests
+faster-whisper>=1.2
+av<16

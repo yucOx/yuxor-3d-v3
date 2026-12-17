@@ -61,9 +61,10 @@ flowchart LR
    `sources.md` dosyasında açılabilir bir kaynak satırı bulur.
 2. **Senaryo.** Her cümle bir beat. Formül: kanca, tırmanış, "nedenini" açıklayan günlük bir benzetme, ders ve
    geri dönüş.
-3. **Seslendirme.** Anlatıcı kaydı ve kelime zamanlamaları (`words.json`). Zamanlamalar bir konuşma tanıma
-   modelinden ya da seslendirme servisinin karakter hizalamasından gelir. Sayılar seslendirilecek metinde yazıyla
-   yazılır; altyazıda rakam görünür.
+3. **Seslendirme.** Anlatıcı kaydı ve kelime zamanlamaları (`words.json`). Ses ElevenLabs'ten ya da kendi
+   çalıştırdığınız yerel bir TTS sunucusundan/CLI'dan gelebilir; zamanlamalar motorun kendi timestamp'inden, yerel
+   bir hizalayıcıdan (faster-whisper ya da whisper.cpp) veya seslendirme servisinin karakter hizalamasından gelir.
+   Sayılar seslendirilecek metinde yazıyla yazılır; altyazıda rakam görünür.
 4. **Çekim planı.** `story.ts` her çekimi bir kelimeye bağlar: kesmeler, kaymalar, odak derinliği, sarsıntılar.
 5. **Dünya ve karakterler.** Setler three.js geometrisi ve kodla boyanmış dokularla kurulur. Karakterler çalışma
    anında Canvas 2D ile çizilir ve sahnede ışık alan kartlar olarak durur.
@@ -141,8 +142,10 @@ claude
 Skill'ler oturum açılırken okunur; kurulumdan sonra yeni oturum başlat. `prop-builder` alt ajanı ayrıca
 kurulmaz: skill onu her oturumda kendi başlatır.
 
-Forma ayrı kurulmaz: ilk kullanımda `npx -y -p forma-3d ...` ile gelir. Seslendirme için isteğe bağlı bir
-TTS anahtarı gerekir (bkz. [Ayarlar](#ayarlar)).
+Forma ayrı kurulmaz: ilk kullanımda `npx -y -p forma-3d ...` ile gelir. Seslendirme ElevenLabs (isteğe bağlı
+anahtar) ile ya da kendi çalıştırdığınız yerel bir TTS sunucusu/CLI ile yapılır (bkz. [Ayarlar](#ayarlar)). Ses
+script'leri numpy ve ffmpeg ister; yerel kelime hizalaması için isteğe bağlı Python paketleri
+`templates/scripts/requirements-voice.txt` dosyasında listelenir.
 
 ## Kullanım
 
@@ -196,7 +199,7 @@ Minecraft skill'leri ve motoru upstream'ten değiştirilmeden taşındı; bu dep
 | Skill'in kökeni | [fahniazz/claude-shorts-skills](https://github.com/fahniazz/claude-shorts-skills), onun da kaynağı [mromidev/claude-animated-shorts](https://github.com/mromidev/claude-animated-shorts) | MIT |
 | Obje modelleme | [Forma](https://github.com/wrong-nebula/forma), yalnızca komut satırı üzerinden | GPL-3.0; bu depoya dağıtılmaz |
 | Örnek objeler | [nexu-io/opengame](https://github.com/nexu-io/opengame)'dan beş betik | Apache-2.0 |
-| Seslendirme (isteğe bağlı) | harici seslendirme servisi | ticari |
+| Seslendirme (isteğe bağlı) | ElevenLabs ya da kendi çalıştırdığınız yerel TTS modeli | ElevenLabs ticari; yerel modelin kendi lisansı: Ahenk/Ahenk Cep/Pocket TTS Turkish CC-BY-4.0, Trendyol-TTS MIT metadata, Qwen3 Türkçe/FreyaTTS-small Apache-2.0, XTTS-v2 ticari değil, Piper motoru GPL-3.0, Chatterbox MIT, Kokoro Apache-2.0 |
 
 İş akışının büyük bölümü, görünüm ölçümleri, inceleme sistemi ve Minecraft bölümleri upstream'den gelir. Bu
 deponun kendi katkısı [yukarıdaki tabloda](#bu-depo-ne-ekledi).
@@ -214,6 +217,7 @@ deponun kendi katkısı [yukarıdaki tabloda](#bu-depo-ne-ekledi).
 | Belgesel müziği, CC0 efekt kayıtları ve ducking'li miksaj (her iki filmde) | |
 | Forma objeleri iki görünümde: çizgi film görünümünde bir kule; ilk filmde roketler ve fırlatma kulesi, Otis filminde diorama görünümünde platform, variller, sandık ve diğerleri | |
 | `prop-builder`: ajan tipi kayıtlı olmadan iki obje; ilk film için beş, ikinci film için altı obje | |
+| Yerel ses (Linux, RTX 5060): Piper Türkçe, `command` motoruyla faster-whisper `small` ve whisper.cpp `small`; Kokoro-FastAPI (Docker, CPU), OpenAI-uyumlu motorla `/dev/captioned_speech` timestamp'leri ve `--timestamps-json`; `{{yazıyla|görünen}}` belirteçli tablo ve satır senaryoları; aynı hatla Türkçe modeller (Ahenk ve Ahenk Cep 34/34 kelime, Trendyol-TTS ve Qwen3 Türkçe 33/34, Qwen3 Tiny cümlelere bölününce 33/34, Pocket TTS Turkish 32/34, FreyaTTS-small 25/34); tam uzunlukta 237 kelimelik okumalar: **Chatterbox Multilingual V3**, **XTTS-v2** ve **Fish Audio S2-Pro** (ortak referans ses; 20 satırlık birleştirme; ASR kontrolü) — [model sayfası](skills/yuxor-3d-v3/references/TTS_MODELS.md) | `gen_voice.py --engine elevenlabs` yolu yerel bir sahte yanıtla denendi, canlı hesapla değil (anahtar yok); macOS/Windows yerel yolları denenmedi |
 
 Son deneme filminin kareleri: [Forma ile yapılmış kule, çizgi film görünümünde](docs/demo/ours/eiffel-smoke-test.jpg)
 solda; şablonun karakteri sağda.
@@ -225,8 +229,18 @@ solda; şablonun karakteri sağda.
 | `REMOTION_GL` | İsteğe bağlı üzerine yazma. Verilmezse platforma göre `vulkan` (Linux) ya da `angle` (Windows, macOS). `swangle` WebGL'i CPU'da çizer (yavaş; yalnız önizleme). |
 | `CHROME_PATH` | İsteğe bağlı tarayıcı yolu. `none` → Remotion'un kendi headless tarayıcısı (Linux'ta varsayılan). |
 | `REMOTION_TMP` | Remotion'un geçici klasörü. Büyük asset setlerinde geniş diske alın. |
-| `ELEVENLABS_API_KEY` | `templates/scripts/eleven_voice.py` için. Ortam değişkeni ya da proje `.env` dosyası; asla commit etmeyin. |
-| `ELEVEN_KEY` | `templates/tr/gen_voice_el.py` için. Aynı uyarı. |
+| `ELEVENLABS_API_KEY` | `templates/scripts/eleven_voice.py` ve `gen_voice.py --engine elevenlabs` için. Ortam değişkeni ya da proje `.env` dosyası; asla commit etmeyin. |
+| `ELEVEN_KEY` | Aynı ElevenLabs anahtarının `gen_voice.py` tarafından kabul edilen diğer adı. |
+| `VOICE_ENGINE` | `elevenlabs`, `openai` ya da `command`; verilmezse yerel yapılandırma varsa yerel, yoksa ElevenLabs. |
+| `LOCAL_TTS_URL` | OpenAI-uyumlu yerel TTS taban URL'si, örn. `http://127.0.0.1:8880/v1`. |
+| `LOCAL_TTS_MODEL` / `LOCAL_TTS_VOICE` | O sunucunun model ve ses adları (örn. `kokoro` / `af_heart`). |
+| `LOCAL_TTS_API_KEY` | Yerel sunucu için isteğe bağlı Bearer anahtarı. |
+| `LOCAL_TTS_CAPTIONS_URL` | Kelime timestamp'i döndüren isteğe bağlı captioned endpoint (Kokoro: `/dev/captioned_speech`). |
+| `LOCAL_TTS_CMD` | `command` motoru için komut şablonu, örn. `piper -m voice.onnx -f {out}`. |
+| `VOICE_LANGUAGE` / `VOICE_ALIGN` | Varsayılan dil kodu ve hizalayıcı (`auto`, `backend`, `faster-whisper`, `whisper.cpp`). |
+| `WHISPER_MODEL` / `WHISPER_DEVICE` / `WHISPER_COMPUTE_TYPE` | faster-whisper hizalama ayarları (varsayılan `small`, `cpu`, `int8`). |
+| `WHISPER_ALIGNER` | `words_from_voice.py` hizalayıcısı: `faster-whisper` (varsayılan) ya da `whisper.cpp`. |
+| `WHISPER_CPP_BIN` / `WHISPER_CPP_MODEL` | `--align whisper.cpp` için binary ve ggml model. |
 | `PYTHON` | Node QA ve render script'lerinin çağırdığı Python (Linux ve macOS'ta `python3`). |
 
 ## Sorun giderme
@@ -238,6 +252,14 @@ solda; şablonun karakteri sağda.
 - **Boş kareler.** `three@0.170.0`, `postprocessing@6.36.6` ve `@react-three/postprocessing@3.0.4` sabit
   kalsın. Daha yeni `@react-three/postprocessing` başlıksız Remotion'da boş kare üretiyor. Kontrol:
   `npm ls postprocessing three @react-three/postprocessing` (her biri tek kopya).
+- **Yerel TTS sunucusuna erişilemiyor.** Sunucuyu başlatın ve `LOCAL_TTS_URL`'yi kontrol edin;
+  `gen_voice.py --list-voices` OpenAI-uyumlu sunucunun seslerini listeler. Bağlantı reddi mesajı denediği URL'yi
+  yazar.
+- **faster-whisper Python 3.14'e kurulmuyor ya da `metadata_errors` veriyor.** Tekerlekleri geriden geliyor. Ses
+  script'lerini Python 3.12 venv'inde çalıştırın (`uv venv --python 3.12`). Güncel sürümlerde `av<16` sabitleyin
+  (`templates/scripts/requirements-voice.txt`) ya da Python paketi gerektirmeyen `--align whisper.cpp` kullanın.
+- **Türkçede bir rakam yanlış okunuyor.** `{{yazıyla|görünen}}` belirteci yazın; ses ilk biçimi söyler, altyazı
+  ikincisini gösterir. `gen_voice.py --dry-run` metinde kalan rakamları uyarır.
 - **Skill ya da ajan güncellemesi görünmüyor.** İkisi de oturum açılırken okunur; yeni oturum başlatın.
 - **İnceleme ajanı başlatılamıyor.** Bu depo `fable` modelinin bulunmadığı bir API proxy'sinde doğrulandı.
   İnceleme ajanları `haiku`, `sonnet` ya da `opus` ile başlatılır.

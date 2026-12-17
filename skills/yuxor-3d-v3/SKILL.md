@@ -48,7 +48,7 @@ the summary does not cover a problem.
 | Framing, camera grammar, story.ts data structure, readability traps | `bible/camera.md` |
 | Sets, lighting, world, paint, build, measured targets, assets | `bible/environment.md` |
 | Composer order, effects, QA gate, render scripts, disk, delivery | `references/RENDERING.md` |
-| Voice, SFX, music, mix, sound-off test | `references/AUDIO.md` |
+| Voice (ElevenLabs or local TTS), SFX, music, mix, sound-off test | `references/AUDIO.md`; local engine choices and tested models: `references/TTS_MODELS.md` |
 | Review rounds, script gates, final audit, look-match loop | `references/QUALITY_ASSURANCE.md` |
 | Director plan: script -> validated animation plan, preview.md, gap report | `references/DIRECTOR.md` |
 | PBR look (no world ink, HDRI/IBL, bevelled masonry, lit cards), its traps, the look-match round loop, the diorama style knobs | `bible/modes/pbr.md` |
@@ -71,20 +71,43 @@ the summary does not cover a problem.
    `@react-three/postprocessing@3.0.4`. Unpinned newer @react-three/postprocessing renders BLANK frames
    under headless Remotion. Verify: `npm ls postprocessing three @react-three/postprocessing` — one copy each.
 4. **Validated:** stills of the rail look render clean on this combo (1080x1920, ~1.5 s/frame).
-5. **Turkish voice + embedded subtitles.** Two ElevenLabs paths; both take word times from the character
-   alignment (no whisper pass), but they write different word shapes:
-   - `templates/scripts/eleven_voice.py` (upstream's, the rail pipeline's own path) — request -> approve ->
-     generate gate, one request per beat with the neighbouring lines as context, writes the story's
-     `words.json` as `{w, s, e, beat}`. Key: `ELEVENLABS_API_KEY`. NOT yet run here on Turkish.
-   - `templates/tr/gen_voice_el.py` (the voice used on Turkish) — ONE take for the whole script
-     (`eleven_multilingual_v2`, key `ELEVEN_KEY` or `ELEVENLABS_API_KEY`, script = `%%%` separator + one
-     sentence per line). It writes the story's `words.json` in the rail shape `{w, s, e, beat}` into
-     `<script folder>/voice/`. `beat` is the line number from 0, as the goddard template numbers it
-     (`--beat-from 1` for rail). `--dry-run` prints the spoken text and warns about digits without spending quota.
+5. **Turkish voice + embedded subtitles.** Three voice paths; every path writes the story's
+   `words.json` in the rail shape `{w, s, e, beat}` into `<script folder>/voice/`:
+   - `templates/scripts/eleven_voice.py` (upstream's, the rail pipeline's own path) — ElevenLabs
+     request -> approve -> generate gate, one request per beat with the neighbouring lines as
+     context. Key: `ELEVENLABS_API_KEY`. NOT yet run here on Turkish.
+   - `templates/scripts/gen_voice.py` — ONE take for the whole script, engine-independent:
+     `--engine elevenlabs` (character alignment), `--engine openai` (an OpenAI-compatible local
+     server such as Kokoro-FastAPI, Speaches, LocalAI or Chatterbox-TTS-Server) or
+     `--engine command` (Piper and other CLIs). It resolves `{{spoken|shown}}` numbers and writes
+     `voice.wav`, `words.json` and `voice_meta.json`. Local word times come from the server's
+     timestamps when it has them (`--captions-url`, `--timestamps-json`), else faster-whisper or
+     whisper.cpp (`--align auto|backend|faster-whisper|whisper.cpp`). `--dry-run` prints the
+     spoken text and warns about digits without spending quota. `beat` is the line number from 0,
+     as the goddard template numbers it (`--beat-from 1` for rail). Examples:
+     `templates/tr/README.md`. Turkish models tested through the real pipeline (Ahenk, Ahenk Cep,
+     Trendyol-TTS, Qwen3 Turkish, Pocket TTS Turkish, FreyaTTS-small; full-length takes with
+     Chatterbox Multilingual V3, XTTS-v2 and S2-Pro), their licences and the wrapper contract:
+     `references/TTS_MODELS.md`.
+   - `templates/scripts/chatterbox_tts.py` and `templates/scripts/ahenk_cep_tts.py` are ready
+     `--engine command` wrappers (stdin -> 48 kHz WAV). Chatterbox splits long text at sentences;
+     pass a native Turkish `--ref` because its built-in voice is English-accented. Ahenk Cep
+     downloads its HF snapshot and needs no local path.
+   - `templates/scripts/assemble_take.py` joins per-line WAVs with pauses, can atempo to a target
+     duration, peak-normalises and writes a report; `templates/scripts/asr_wer.py` transcribes a take
+     and prints a WER against the script (numbers inflate it; read the transcript).
+   - `templates/scripts/make_words_ts.py` writes the template's `words.ts` from a take's
+     `words.json`; `templates/scripts/with_take.sh` swaps a take into `<voice>/`, regenerates
+     `words.ts`, runs a command and restores the canonical files byte-for-byte (`--keep` leaves it).
+   - `templates/scripts/words_from_voice.py` — word timings for an existing `voice.wav`
+     (faster-whisper by default, or whisper.cpp), aligned to the script; accepts the table, the
+     `%%%` line script and the number tokens.
    - **Numbers are spoken in words.** Text-to-speech misreads digits in Turkish (years, decimals, model
      names). Write each one as a token, spoken form first and shown form second: `{{bin dokuz yirmide|1920'de}}`.
      The voice says the first form; `words.json`, the subtitles and the `B()` anchors carry the second. Keep a
      suffix inside the token on both sides. Rules and examples: `templates/tr/README.md`.
+   Python packages for local alignment are optional (`templates/scripts/requirements-voice.txt`); the scripts
+   need numpy and ffmpeg, and faster-whisper can be replaced by whisper.cpp.
    Details and script rules: `templates/tr/README.md`. Embedded single-line subtitles:
    `templates/tr-subtitle/Subtitle.tsx` (default on; `{ subs: false }` hides them).
 

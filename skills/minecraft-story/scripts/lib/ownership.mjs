@@ -41,7 +41,10 @@ export function splitProject(p) {
   return { project: m[1], rel: m[2] };
 }
 
-/** which agents own `rel` (among `agents`, default all) */
+/** which agents own `rel` (among `agents`, default all; unknown names are skipped) */
 export function ownersOf(rel, agents = Object.keys(OWNERSHIP.agents)) {
-  return agents.filter((a) => matchAny(rel, ownGlobs(a)));
+  return agents.filter((a) => {
+    const globs = ownGlobs(a);
+    return globs && matchAny(rel, globs);
+  });
 }
