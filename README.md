@@ -30,11 +30,6 @@ never tried before. The rope-cut catch and the complete film:
 <img src="docs/demo/ours/otis-drop.gif" width="180" alt="The rope cut and the catch">
 [Complete film, 540p, 4 MB](docs/demo/ours/otis-tr.mp4)
 
-**"Boston'un Tatlı Selide Boğulduğu Gün" (v1, Turkish, 76 seconds).** Made with the first-generation line of
-this project, which is not part of this repository.
-
-<img src="docs/demo/ours/molasses-short-tr.jpg" width="100%" alt="Four frames from the first short, made with the v1 line">
-
 ## Why render with code
 
 - **Word-locked timing.** Every camera move is tied to a word the narrator says. Change the voice-over and the

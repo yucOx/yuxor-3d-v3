@@ -30,11 +30,6 @@ bir tarz. Halat kesilip frenin tuttuğu an ve filmin tamamı:
 <img src="docs/demo/ours/otis-drop.gif" width="180" alt="Halatın kesilmesi ve frenin tutması">
 [Filmin tamamı, 540p, 4 MB](docs/demo/ours/otis-tr.mp4)
 
-**"Boston'un Tatlı Selide Boğulduğu Gün" (v1, Türkçe, 76 saniye).** Bu projenin ilk nesil hattıyla yapıldı;
-o hat bu depoda yok.
-
-<img src="docs/demo/ours/molasses-short-tr.jpg" width="100%" alt="v1 hattıyla yapılan ilk filmden dört kare">
-
 ## Neden kod ile render
 
 - **Kelimeye kilitli zamanlama.** Her kamera hareketi anlatıcının söylediği bir kelimeye bağlıdır. Seslendirme
