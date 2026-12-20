@@ -1,0 +1,10 @@
+# @title: Podium saw
+# @desc: Saw with a cut-through wooden grip and brass pins
+# @param depth = 8 | 7..9 | Grip thickness in cm
+units("cm")
+depth=8
+saw = extrude2d([(-52,6),(-48,0),(-44,6),(-40,0),(-36,6),(-32,0),(-28,6),(-24,0),(-20,6),(-16,0),(-12,6),(-8,0),(-4,6),(0,0),(4,6),(8,0),(12,6),(16,0),(20,6),(24,0),(28,6),(28,32),(-52,18)],-1.3,1.3) | rot(90,0,0) | mat("primary",color=(0.74,0.86,0.96))
+saw_handle = extrude2d([(21,5),(46,1),(52,5),(48,32),(44,37),(20,37),(18,33),(21,30)],-depth/2,depth/2)
+ | cut(extrude2d([(31,12),(40,11),(43,14),(41,27),(39,29),(31,29)],-8,8))
+ | bevel(all,0.85) | rot(90,0,0) | mat("secondary",color=(0.83,0.15,0.065))
+saw_studs = cyl(2.2,9,segs=24,axis=y)|move(25,0,12)|array(2,(0,0,15))|mat("trim",color=(1,0.72,0.14))

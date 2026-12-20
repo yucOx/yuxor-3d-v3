@@ -1,0 +1,21 @@
+# @title: Airlift cat crate
+# @desc: Library crate adapted to open-front slats and red webbing.
+# @movable: crate_lid
+# @param crate_w = 120 | 110..135 | crate width
+# @param crate_d = 85 | 80..95 | crate depth
+# @param crate_h = 80 | 80..95 | crate height
+units("cm")
+crate_w = 120
+crate_d = 85
+crate_h = 80
+_post_v = box(8,8,66,z0=6) | bevel(vertical,0.8)
+_board = box(crate_w-10,crate_d-8,10) | bevel(all,0.6) | cut(box(crate_w-20,crate_d-18,15))
+crate = box(crate_w,crate_d-4,6,z0=0) | bevel(all,0.9)
+  | add(_post_v | move(-56,-36,0) | array(2,(112,0,0)) | array(2,(0,72,0)))
+  | add(_board | move(0,0,12) | array(2,(0,0,12)))
+  | add(box(107,5,43,at=(0,35,50)))
+  | add(box(5,67,8,at=(-52,0,35)) | array(3,(0,0,15)) | array(2,(104,0,0)))
+  | mat("primary",color=(0.74,0.37,0.15))
+crate_lid = box(crate_w,crate_d-4,7,z0=crate_h-9) | bevel(all,1.1) | mat("secondary",color=(0.92,0.61,0.26))
+crate_straps = box(9,crate_d,crate_h,z0=0) | bevel(all,0.7) | cut(box(14,79,73,z0=3)) | move(-44,0,0) | array(2,(88,0,0)) | mat("accent",color=(0.9,0.075,0.025))
+crate_trim = box(78,6,4,at=(0,-37,28)) | bevel(all,0.8) | add(box(12,4,10,at=(-44,-43,17)) | bevel(all,0.6) | array(2,(88,0,0))) | mat("trim",color=(1,0.72,0.31))

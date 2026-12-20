@@ -1,0 +1,23 @@
+# @title: Cloud Courier
+# @desc: Twin prop cargo transport with separate propellers
+# @movable: plane_prop_l, plane_prop_r
+# @param span = 1800 | 1750..1900 | wingspan cm
+# @param length = 1400 | 1400..1450 | fuselage cm
+# @param height = 500 | 470..540 | fin top cm
+units("cm")
+span=1800
+length=1400
+height=500
+_fuselage = revolve([(0,-700),(43,-692),(92,-658),(130,-590),(146,-480),(151,-330),(151,40),(141,160),(80,402),(33,666),(23,690),(0,length/2)],segs=36) | rot(-90,0,0) | move(0,0,151)
+_wing = extrude2d([(-810,-160),(-690,-192),(0,-295),(690,-192),(810,-160),(810,-16),(697,10),(0,72),(-697,10),(-810,-16)],170,232) | bevel(all,15)
+_motor = cyl(84,330,axis=y,segs=32) | bevel(all,5) | move(-345,-204,165) | array(2,(690,0,0))
+plane = _fuselage | add(_wing) | add(_motor) | mat("primary",color=(0.79,0.83,0.86))
+_tip = extrude2d([(782,-169),(865,-145),(span/2,-115),(span/2,-45),(857,-23),(782,-8)],168,234) | bevel(all,11)
+_tail = extrude2d([(302,177),(467,height-37),(504,height),(602,height),(665,181),(645,124)],-25,25) | rot(90,0,0) | rot(0,0,90) | bevel(all,10)
+_fin = extrude2d([(-325,540),(0,451),(325,540),(325,618),(0,641),(-325,618)],177,218) | bevel(all,9)
+plane_red = _tip | add(_tip | mirror(x)) | add(_tail) | add(_fin) | add(cyl(87,58,axis=y) | move(-345,-364,165) | array(2,(690,0,0))) | mat("accent",color=(0.9,0.065,0.025))
+_glass = box(114,120,84) | bevel(all,12) | rot(-21,0,26) | move(62,-579,226)
+plane_glass = _glass | add(_glass | mirror(x)) | add(cyl(24,309,axis=x) | move(0,-290,190) | array(5,(0,91,0))) | mat("secondary",color=(0.045,0.52,0.65))
+_prop = box(42,22,319) | bevel(all,7) | add(sphere(36)) | rot(0,0,0)
+plane_prop_l = _prop | move(-345,-420,165) | mat("trim",color=(0.1,0.14,0.19))
+plane_prop_r = _prop | move(345,-420,165) | mat("trim",color=(0.1,0.14,0.19))

@@ -1,0 +1,15 @@
+# @title: Spring mousetrap
+# @desc: Loaded trap with wound steel springs, wire bar and wedge of cheese
+# @movable: trap_bar
+# @param w = 24 | 24..27 | base width
+# @param d = 12 | 12..14 | base depth
+# @param h = 5 | 4..6 | height with bait
+units("cm")
+w=24
+d=12
+h=5
+trap = box(w,d,1.35,z0=0) | bevel(all,0.36) | mat("primary",color=(0.79,0.44,0.21))
+trap_bar = tube([(0,-4.7,2.1),(-9.8,-4.7,2.1),(-9.8,4.7,2.1),(0,4.7,2.1)],r=0.43) | add(cyl(0.47,11,axis=y,at=(0,0,2.1))) | mat("secondary",color=(0.59,0.69,0.77))
+trap_spring = torus(0.94,0.35) | rot(90,0,0) | move(0,-3.6,2.55) | array(9,(0,0.9,0)) | add(cyl(0.29,13,axis=x) | rot(0,2,0) | move(-3.3,0,2.46)) | mat("trim",color=(0.16,0.21,0.26))
+trap_plate = box(7,7,0.6,z0=1.35) | bevel(all,0.15) | move(5.8,0,0) | mat("accent",color=(0.84,0.07,0.06))
+trap_cheese = extrude2d([(3,0),(8.2,-2.8),(8.8,-1),(8.8,1),(8.2,2.8)],1.9,h) | bevel(vertical,0.22) | cut(cyl(0.69,5,at=(7.23,-0.73,4))) | cut(cyl(0.45,5,at=(5.4,0.38,4))) | cut(sphere(0.83,at=(8.1,-2.7,3.8))) | mat("secondary",color=(1,0.72,0.02))

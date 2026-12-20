@@ -135,7 +135,8 @@ _arm = tube([(0,11.0,26.0), (0,10.8,28.5), (0,10.0,30.6), (0,8.6,32.0)], r=1.9)
 *Left: the props the `prop-builder` built in its first run (microscope, stool, oil lamp). Right: a Forma prop in
 Remotion, loaded with the colour roles from its script.*
 
-Props in the library: petri dish, jar, tray, microscope, stool, oil lamp, shipping crate and street lantern
+Props in the library: petri dish, jar, tray, microscope, stool, oil lamp, shipping crate, street lantern, cat
+crate, cargo plane, mousetrap, stilt hut, beacon, crown and hand saw
 ([`templates/forma/library`](skills/yuxor-3d-v3/templates/forma/library)). Five multi-part example scripts are
 included under Apache-2.0.
 

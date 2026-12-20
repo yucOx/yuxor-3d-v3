@@ -51,7 +51,8 @@ Remotion'da yükleme: `useFormaProps("<film>/props.glb", make)` — `FormaProps.
 ## Kütüphane
 
 `library/` altında hazır objeler var (petri kabı, kavanoz, tepsi, mikroskop, tabure, gazyağı lambası, ahşap
-sandık, sokak lambası): kaynak `.forma` + önizleme + `index.md`.
+sandık, sokak lambası, kedi sandığı, kargo uçağı, fare kapanı, kazık ev, ikaz feneri, taç, el testeresi): kaynak
+`.forma` + önizleme + `index.md`.
 
 ## Renk ipuçları
 
