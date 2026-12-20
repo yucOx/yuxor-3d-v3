@@ -1,0 +1,6 @@
+{"rounds": 2, "look": 8.8, "acting": 9.0, "story": 8.9, "audit": "SHIP",
+ "camera": 8.6, "support_acting": 8.6, "word_match": 8.8, "framing": 9.0, "hook": 8.7,
+ "silent_watch": {"camera": 8.6, "support_acting": 8.6, "acting": 8.6, "word_match": 8.8, "framing": 9.1, "look": 9.0, "story": 8.8},
+ "round1": {"look": 8.3, "acting": 8.9, "story": 7.8, "audit": "FIX", "camera": 8.8, "support_acting": 8.6, "word_match": 8.6, "framing": 8.7, "hook": 9.2,
+            "silent_watch": {"acting": 8.8, "framing": 9.0, "look": 9.0, "story": 8.2}},
+ "agents": ["Codex reviewer agents (GPT), two per round"]}
