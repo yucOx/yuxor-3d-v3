@@ -30,15 +30,15 @@ never tried before. The rope-cut catch and the complete film:
 <img src="docs/demo/ours/otis-drop.gif" width="180" alt="The rope cut and the catch">
 [Complete film, 540p, 4 MB](docs/demo/ours/otis-tr.mp4)
 
-**"Kirpik" (skill + Codex, Turkish, 67 seconds).** Operation Mincemeat retold for Shorts, made with Codex
-following this skill's script, review and voice rules — the renderer is Codex's own flat night-noir look
-(Cairo-drawn frames with a Three.js suitcase prop on the CPU) and the voice is the Ahenk Cep local model.
-The single eyelash that gave the film its title, and the complete film:
+**"Ay'ın Kralı" (skill + Codex, Turkish, 62 seconds).** The Apollo 15 hammer-and-feather drop retold as a
+race on the Moon, made with Codex through the full v3 pipeline: Goddard's composition and the rail rig, three
+prop-builder props (crown, beacon, saw), the FX gate, one independent review round, and the Ahenk Cep local
+voice. The tie at the finish and the complete film:
 
-<img src="docs/demo/ours/kirpik.jpg" width="100%" alt="Four frames from Kirpik, the flat noir illustration look">
+<img src="docs/demo/ours/ayin-krali.jpg" width="100%" alt="Four frames from Ay'ın Kralı, the Moon race">
 
-<img src="docs/demo/ours/kirpik-eyelash.gif" width="180" alt="The magnifier finds the eyelash on the letter">
-[Complete film, 540p, 4 MB](docs/demo/ours/kirpik-tr.mp4)
+<img src="docs/demo/ours/ayin-krali-drop.gif" width="180" alt="The hammer and the feather land in the same instant">
+[Complete film, 540p, 4 MB](docs/demo/ours/ayin-krali-tr.mp4)
 
 ## Why render with code
 
@@ -225,8 +225,8 @@ this repository itself adds is [in the table above](#what-this-repository-adds).
 | The mandatory review: once with a zero-context agent, and with fresh reviewer agents in both films | |
 | Turkish voice-over, embedded subtitles and numbers spoken in words (both shorts) | |
 | The `{{spoken|shown}}` number tokens end to end with a real voice (in the Otis short) | |
-| The skill outside Claude Code: "Kirpik" made with Codex following the script, review and voice rules | |
-| A local Turkish voice in a delivered short: Ahenk Cep (8.6M, CC-BY-4.0), the tokens resolved for the local engine too | |
+| The skill outside Claude Code: "Ay'ın Kralı" made with Codex through the full v3 pipeline (Goddard composition, rail rig, Forma props, FX gate) | |
+| A local Turkish voice in a delivered short: Ahenk Cep + Ahenk (CC-BY-4.0), the tokens resolved for the local engine too | |
 | Documentary score, CC0 sound effects and the ducked mix (in both films) | |
 | Forma props in both looks: the cartoon look (a tower; rockets and a launch tower in the first film) and the diorama look (platform, barrels, crate and more in the Otis short) | |
 | `prop-builder`: two props launched without a registered agent type; five props for the first film, six for the second | |
