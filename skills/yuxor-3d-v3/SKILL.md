@@ -195,6 +195,12 @@ check `npx -y -p forma-3d forma-3d render --scene --out props.png props.forma` (
   characters drawn at runtime (cat, rat, farmer), or a plan-driven story. `story/shots.json` holds the cuts in
   ticks (60 per second, two per frame at 30 fps); `story.ts` reads it and runs one camera function for every
   shot. Its five machinery files are copied from goddard, not kept here. Start from its README.
+- **Vasa** (`templates/vasa/`) — "Vasa · Yarım Kalan Deney", made with Codex on the catdrop bridge. Take it
+  when the hero prop is too large or too jointed for a Forma script: `props/ship.js` is a three.js function
+  (`buildShip()`: a 48 m hull, four sails as separate groups) ordered from `prop-builder` as code, with a
+  six-angle sheet from `props/sheet.py`. One world is staged from the narration beat (`times.json`), the
+  crowd is drawn with `toon.ts`, and `flood.ts` builds an interior set. Its five machinery files are
+  copied from goddard. Start from its README.
 - **Rail** (`templates/rail/`) — upstream's base. The goddard template was built from it and carries the same
   machinery; rail keeps upstream's own film and numbers beats from 1 (0 in goddard). Port upstream's upgrades
   from here into bridge and palace after each short.

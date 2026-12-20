@@ -184,6 +184,7 @@ Hazır şablonlar (`skills/yuxor-3d-v3/templates/`):
 |---|---|
 | `goddard` | Varsayılan ve yeni filmler için başlangıç noktası. Bu deponun ilk tam filmi: Forma objeleri sahneye bağlı, rakam altyazı, iki dilli düzen. |
 | `catdrop` | "Gökten Kedi Yağdı": Goddard makinesi üzerinde yapılan ikinci film (Codex ile). Kodla kurulan açık dünya, çalışma anında çizilen karakterler, JSON dosyasında çekim planı. |
+| `vasa` | "Vasa · Yarım Kalan Deney", catdrop köprüsü üzerinde yapılan film (Codex ile): kodla kurulan kahraman obje (48 m'lik kalyon, three.js işlevi olarak), anlatım bölümüyle kurulan tek dünya, çalışma anında çizilen kalabalık. |
 | `rail`, `bridge`, `palace` | Upstream'in şablonları. Aynı boyalı görünüm ve aynı makine, farklı filmler ve setler (ray hattı; nehir köprüsü; saray ve gece sahneleri). |
 | `court`, `diorama` | PBR görünüm: dünya konturu yok, HDRI ışık; diorama kâğıt kesimi karakterlerle maket dünya. |
 
@@ -202,6 +203,7 @@ yuxor-3d-v3/
 │  │  └─ templates/
 │  │     ├─ goddard/                 # ilk tam film; yeni filmler için başlangıç noktası
 │  │     ├─ catdrop/                  # Goddard makinesi üzerinde yapılan ikinci film
+│  │     ├─ vasa/                    # kodla kurulan kahraman obje; anlatım bölümüyle kurulan tek dünya
 │  │     ├─ rail/ bridge/ palace/ court/ diorama/   # upstream'in film şablonları
 │  │     ├─ forma/                 # obje üretimi: komutlar, örnekler, kütüphane, yükleme bileşeni
 │  │     ├─ tr/ tr-subtitle/       # Türkçe ses notları ve gömülü altyazı bileşeni
@@ -240,6 +242,7 @@ deponun kendi katkısı [yukarıdaki tabloda](#bu-depo-ne-ekledi).
 | `{{yazıyla|rakam}}` sayı belirteçlerinin gerçek sesle uçtan uca doğrulanması (Otis filminde) | |
 | Skill'in Claude Code dışında çalışması: "Ay'ın Kralı" Codex ile, v3 hattının tamamında (Goddard kompozisyonu, rail rig, Forma objeleri, FX kapısı) | |
 | `catdrop` şablonu ("Gökten Kedi Yağdı", Codex ile yapıldı): README'sindeki adımlarla boş bir klasörde kuruldu; dört kare filmin kendi projesiyle bayt bayt aynı | |
+| `vasa` şablonu ("Vasa", Codex ile yapıldı): README'sindeki adımlarla boş bir klasörde kuruldu; 21 kare filmin kendi projesiyle bayt bayt aynı, obje önizlemesi ve miksajı filmininkini aynen üretiyor | |
 | Teslim edilmiş bir filmde yerel Türkçe ses: Ahenk Cep + Ahenk (CC-BY-4.0), belirteçler yerel motora da çözüldü | |
 | Belgesel müziği, CC0 efekt kayıtları ve ducking'li miksaj (her iki filmde) | |
 | Forma objeleri iki görünümde: çizgi film görünümünde bir kule; ilk filmde roketler ve fırlatma kulesi, Otis filminde diorama görünümünde platform, variller, sandık ve diğerleri | |
