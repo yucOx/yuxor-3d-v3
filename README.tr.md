@@ -51,6 +51,29 @@ Ahenk Cep sesi. Sandığın inişi ve filmin tamamı:
 <img src="docs/demo/ours/catdrop-landing.gif" width="180" alt="Sandık paraşütle yere iniyor">
 [Filmin tamamı, 540p, 5 MB](docs/demo/ours/catdrop-tr.mp4)
 
+**"Vasa · Yarım Kalan Deney" (skill + Codex, Türkçe, 60 saniye).** İsveç savaş gemisi Vasa'nın 1628'de batışı:
+rıhtımda yarıda kesilen deneme, on yelkenden dördüyle çıkan sefer, açık kalan top kapakları ve kimsenin ceza
+almadığı bir soruşturma. Codex ile, Goddard makinesi üzerinde yapıldı: kodla kurulan kahraman obje (48 m'lik
+kalyon, three.js işlevi olarak), anlatım bölümüyle kurulan tek dünya ve çalışma anında çizilen kalabalık. İngilizce
+sürümü de yapıldı. Geminin batışı ve filmin tamamı:
+
+<img src="docs/demo/ours/vasa.jpg" width="100%" alt="Vasa'dan dört kare: güvertede koşanlar, kaptan ve amiral, top güvertesine giren su, soruşturma">
+
+<img src="docs/demo/ours/vasa-sinking.gif" width="180" alt="Vasa yana yatıyor ve batıyor">
+[Filmin tamamı, 540p, 4 MB](docs/demo/ours/vasa-tr.mp4)
+
+**"Avustralya Kuşlara Nasıl Yenildi" (skill + Codex, Türkçe, 63 saniye).** 1932'deki Emu Savaşı: ordu 20 bin emuya
+karşı iki makineli tüfekle gönderildi; askerler nişan aldığında bölünen sürü, tutukluk yapan tüfek, engebeli
+arazide kamyonla kovalamaca ve geri çekilme. Codex ile, rail şablonu üzerinde yapıldı: askerler ve çiftçi
+`toon.ts` ile çizilip rail rig'iyle hareket ediyor; emu ile tavşan filmin kendi çizimi, Lewis tüfeği Forma ile
+modellendi; kamyon, değirmen ve çit three.js ile kuruldu. İngilizce sürümü de yapıldı. Kamyonla kovalamaca ve
+filmin tamamı:
+
+<img src="docs/demo/ours/emu.jpg" width="100%" alt="Emu Savaşı filminden dört kare: emu ile asker, çiftlikteki sürü, makineli tüfekler, final">
+
+<img src="docs/demo/ours/emu-truck.gif" width="180" alt="Üzerine tüfek takılı kamyon buğdayın arasında emuyu kovalıyor">
+[Filmin tamamı, 540p, 5 MB](docs/demo/ours/emu-tr.mp4)
+
 ## Neden kod ile render
 
 - **Kelimeye kilitli zamanlama.** Her kamera hareketi anlatıcının söylediği bir kelimeye bağlıdır. Seslendirme
