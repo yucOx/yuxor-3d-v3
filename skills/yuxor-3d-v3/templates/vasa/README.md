@@ -1,6 +1,7 @@
 # vasa — "Vasa · Yarım Kalan Deney"
 
-Codex ile yapılmış tam film: 60 saniye, Türkçe, 1440x2560, 30 fps, 25 anlatım bölümü. Goddard şablonunun makinesi
+Codex ile yapılmış tam film: 60 saniye, Türkçe, 1440x2560, 30 fps, 25 anlatım bölümü; İngilizce sürümü de var.
+Goddard şablonunun makinesi
 (çizgi, lens, renk, `toon.ts` karakter çizimi) üzerine, catdrop şablonunun `Bridge.tsx`'i üzerine kuruldu. Kaydı
 `gold/videos/vasa/` altında: beat sheet, inceleme puanları, parametreler, bölüm planı.
 
@@ -40,7 +41,7 @@ cp -r $S/templates/vasa/story stories/<isim>
 cp $S/templates/vasa/props/* props/
 cp -r $S/templates/vasa/audio audio
 cp -r $S/templates/scripts/. scripts/
-npm install
+npm install   # İngilizce sürüm için ayrıca: cp -r $S/templates/vasa/video_en src/videos/<isim>_en
 ```
 
 Ardından üç yolu değiştir:
@@ -51,11 +52,30 @@ Ardından üç yolu değiştir:
   başka adla gelirse `buildShip` importunu ona çevir.
 
 İlk kontrol: `COMP=Vasa node scripts/bridge-stills.mjs out/t_ 190,1100,1460 0.5` (üç kare: güvertede kaptan ve
-amiral, yelkenleri açık gemi, su girişi). `npx tsc --noEmit` çıkışında `scripts/mc-direct.mts` ile ilgili hatalar upstream'in
+amiral, yelkenleri açık gemi, su girişi). İngilizce sürümün aynısı: `BRIDGE_ENTRY=src/videos/<isim>_en/index.ts`
+ile aynı komut. `npx tsc --noEmit` çıkışında `scripts/mc-direct.mts` ile ilgili hatalar upstream'in
 Minecraft yardımcısından gelir; bu şablonla ilgisi yok.
 
 **Ortak makine bu klasörde durmaz.** `toon.ts`, `ink.ts`, `lensblur.ts`, `grade.ts` ve `lights.ts` goddard
 şablonundan kopyalanır. Böylece makine tek yerde gelişir; buradaki dosyalar yalnızca filme ait.
+
+## İngilizce sürüm
+
+`video_en/` İngilizce sürümün köprüsünü, girişini ve sözcük zamanlarını tutar. 25 satır Türkçe kesimin aynı
+aralıklarına sığdırıldı: `times.json` değişmedi, görüntü kare kare aynı. Değişen yalnızca ses ve altyazı.
+
+- Ses Kokoro-82M (`af_heart`); her satır kendi aralığına hızlandırılarak sığdırıldı.
+- Sözcük zamanları hizalanmış: faster-whisper (`small`) karışımın sözcük zamanlarını verdi, betik onları senaryodaki
+  satırlara eşledi. Yani `video_en/words.json` gerçek zamanlar taşır; Türkçe sürümün `words.json`'unda bu yok
+  (bkz. Ses ve zamanlama).
+- `video_en/Bridge.tsx`: Türkçe köprüyle aynı. Dünya, zamanlama ve ortak makine `../vasa/` adresinden gelir;
+  sözcükler kendi `words.json`'undan.
+- `video_en/index.ts`: aynı kompozisyon kimliğini (`Vasa`) İngilizce köprüyle kaydeder. `BRIDGE_ENTRY` ile seçilir.
+- `story/SCRIPT.en.md`: İngilizce senaryo.
+- Müzik ve efekt kayıtları Türkçe miksajınkiler (`audio/out/` gövde kayıtları).
+
+Yeni bir film için `video_en/` klasörünü `src/videos/<isim>_en/` altına kopyala ve `Bridge.tsx` içindeki `../vasa/`
+yollarını `../<isim>/` yap.
 
 ## Ne korunur, ne değişir
 
@@ -71,7 +91,8 @@ Minecraft yardımcısından gelir; bu şablonla ilgisi yok.
 |---|---|
 | `video/` | Filmin kaynak kodu → `src/videos/<isim>/` (ortak makine hariç). `times.json`: her satırın başlangıç saniyesi |
 | `props/` | Gemi modeli (`ship.js`) ve türleri (`ship.d.ts`), sipariş (`BRIEF.md`), önizleme (`sheet.png` ve `sheet.py`) → projenin `props/` klasörü |
-| `story/` | Senaryo, Vasa Müzesi kaynak tablosu ve `words.json` |
+| `story/` | Senaryo (Türkçe ve İngilizce), Vasa Müzesi kaynak tablosu ve `words.json` |
+| `video_en/` | İngilizce sürüm: `Bridge.tsx`, `index.ts`, `words.json` → `src/videos/<isim>_en/` |
 | `audio/` | Müzik, efekt yerleşimi ve miksaj (`score.py`); efekt kayıtlarının kaynakları |
 | `project/` | `src/index.ts` (kompozisyon `Vasa`, 1800 kare) ve `tsconfig.json` |
 
@@ -143,7 +164,8 @@ Filmin projesinde `tsconfig.json` yoktu; kod tür denetiminden geçmemişti. Şa
 ## Doğrulama
 
 Şablon, bu dosyadaki adımlarla boş bir klasörde kuruldu. `tsc --noEmit` yalnız `scripts/mc-direct.mts`
-hatalarını verir. 21 kare filmin kendi projesinden alınan karelerle bayt bayt aynı. `props/sheet.py` filmin
+hatalarını verir. 21 kare filmin kendi projesinden alınan karelerle bayt bayt aynı; İngilizce sürümün 16 karesi de
+filmin kendi İngilizce girişinden alınanlarla bayt bayt aynı. `props/sheet.py` filmin
 `sheet.png`'siyle bayt bayt aynı görüntüyü, `audio/score.py` filmin miksajıyla örnek örnek aynı sesi üretiyor.
 
 ## Bu şablonda olmayanlar

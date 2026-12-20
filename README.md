@@ -184,7 +184,7 @@ Ready templates (`skills/yuxor-3d-v3/templates/`):
 |---|---|
 | `goddard` | The default and the starting point for new films. This repository's first complete short: Forma props wired into the scene, digits in the subtitles, a bilingual setup. |
 | `catdrop` | "Gökten Kedi Yağdı", the second film made on the Goddard machinery (with Codex): an outdoor world built in code, characters drawn at runtime, and a shot plan in a JSON file. |
-| `vasa` | "Vasa · Yarım Kalan Deney", made with Codex on the catdrop bridge: a hero prop built in code (a 48 m warship as a three.js function), one world staged from the narration beat, a crowd drawn at runtime. |
+| `vasa` | "Vasa · Yarım Kalan Deney", made with Codex on the catdrop bridge (Turkish and English): a hero prop built in code (a 48 m warship as a three.js function), one world staged from the narration beat, a crowd drawn at runtime. |
 | `rail`, `bridge`, `palace` | Upstream's templates. The same painted look and the same machinery, with their own films and sets (a railway; a river bridge; a palace and night scenes). |
 | `court`, `diorama` | The PBR look: no world outlines, HDRI light; the diorama adds paper-cutout characters in a toy world. |
 

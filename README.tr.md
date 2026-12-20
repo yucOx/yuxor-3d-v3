@@ -184,7 +184,7 @@ Hazır şablonlar (`skills/yuxor-3d-v3/templates/`):
 |---|---|
 | `goddard` | Varsayılan ve yeni filmler için başlangıç noktası. Bu deponun ilk tam filmi: Forma objeleri sahneye bağlı, rakam altyazı, iki dilli düzen. |
 | `catdrop` | "Gökten Kedi Yağdı": Goddard makinesi üzerinde yapılan ikinci film (Codex ile). Kodla kurulan açık dünya, çalışma anında çizilen karakterler, JSON dosyasında çekim planı. |
-| `vasa` | "Vasa · Yarım Kalan Deney", catdrop köprüsü üzerinde yapılan film (Codex ile): kodla kurulan kahraman obje (48 m'lik kalyon, three.js işlevi olarak), anlatım bölümüyle kurulan tek dünya, çalışma anında çizilen kalabalık. |
+| `vasa` | "Vasa · Yarım Kalan Deney", catdrop köprüsü üzerinde yapılan film (Codex ile, Türkçe ve İngilizce): kodla kurulan kahraman obje (48 m'lik kalyon, three.js işlevi olarak), anlatım bölümüyle kurulan tek dünya, çalışma anında çizilen kalabalık. |
 | `rail`, `bridge`, `palace` | Upstream'in şablonları. Aynı boyalı görünüm ve aynı makine, farklı filmler ve setler (ray hattı; nehir köprüsü; saray ve gece sahneleri). |
 | `court`, `diorama` | PBR görünüm: dünya konturu yok, HDRI ışık; diorama kâğıt kesimi karakterlerle maket dünya. |
 
