@@ -1,0 +1,5 @@
+{"rounds": 1, "look": 8.8, "acting": 8.6, "story": null, "audit": "SHIP", "average": 8.5,
+ "camera": 8.7, "crowd": 8.6, "word_match": 8.2, "framing": 8.0, "hook": 8.6,
+ "below_8_5": ["word_match", "framing"],
+ "note": "the only scored round was the first draft. Three fixes followed (frames 1338-1421, 1422-1500 and 1501-1635), were checked by eye, and went into the master without a second scoring.",
+ "agents": ["Codex reviewer agent (GPT), one independent visual review"]}
