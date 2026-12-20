@@ -30,6 +30,16 @@ bir tarz. Halat kesilip frenin tuttuğu an ve filmin tamamı:
 <img src="docs/demo/ours/otis-drop.gif" width="180" alt="Halatın kesilmesi ve frenin tutması">
 [Filmin tamamı, 540p, 4 MB](docs/demo/ours/otis-tr.mp4)
 
+**"Kirpik" (skill + Codex, Türkçe, 67 saniye).** Operation Mincemeat'in Shorts uyarlaması; Codex ile, bu
+skill'in senaryo, inceleme ve ses kuralları izlenerek yapıldı. Çizim Codex'in kendi düz gece-noir görünümü
+(Cairo ile çizilmiş kareler, CPU'da işlenen Three.js bavul modeli), ses yerel Ahenk Cep modeli. Filme adını
+veren tek kirpik ve filmin tamamı:
+
+<img src="docs/demo/ours/kirpik.jpg" width="100%" alt="Kirpik'ten, düz noir illüstrasyon görünümünde dört kare">
+
+<img src="docs/demo/ours/kirpik-eyelash.gif" width="180" alt="Büyüteç mektuptaki kirpiği buluyor">
+[Filmin tamamı, 540p, 4 MB](docs/demo/ours/kirpik-tr.mp4)
+
 ## Neden kod ile render
 
 - **Kelimeye kilitli zamanlama.** Her kamera hareketi anlatıcının söylediği bir kelimeye bağlıdır. Seslendirme
@@ -214,6 +224,8 @@ deponun kendi katkısı [yukarıdaki tabloda](#bu-depo-ne-ekledi).
 | Zorunlu inceleme: sıfır bağlamlı bir ajanla bir kez; her iki filmde taze inceleme ajanlarıyla | |
 | Türkçe seslendirme, gömülü altyazı ve sayıların yazıyla söylenmesi (iki filmde) | |
 | `{{yazıyla|rakam}}` sayı belirteçlerinin gerçek sesle uçtan uca doğrulanması (Otis filminde) | |
+| Skill'in Claude Code dışında çalışması: "Kirpik" Codex ile, senaryo-inceleme-ses kuralları izlenerek | |
+| Teslim edilmiş bir filmde yerel Türkçe ses: Ahenk Cep (8.6M, CC-BY-4.0), belirteçler yerel motora da çözüldü | |
 | Belgesel müziği, CC0 efekt kayıtları ve ducking'li miksaj (her iki filmde) | |
 | Forma objeleri iki görünümde: çizgi film görünümünde bir kule; ilk filmde roketler ve fırlatma kulesi, Otis filminde diorama görünümünde platform, variller, sandık ve diğerleri | |
 | `prop-builder`: ajan tipi kayıtlı olmadan iki obje; ilk film için beş, ikinci film için altı obje | |
