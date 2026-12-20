@@ -190,6 +190,11 @@ check `npx -y -p forma-3d forma-3d render --scene --out props.png props.forma` (
   numbers spoken in words and shown as digits. Start from its README: it lists what is machinery (keep) and
   what is story (replace: `story.ts`, `cast.ts`, `sets.ts`, `layout.ts`, `filmfx.ts`, `words.ts`, the props,
   the scripts). Its props declare `units("cm")`, so their glb is in metres and nothing is scaled at placement.
+- **Catdrop** (`templates/catdrop/`) — "Gökten Kedi Yağdı", made with Codex on the goddard machinery. Take it
+  when the film needs what goddard does not show: an outdoor world built in code (sky, clouds, a field),
+  characters drawn at runtime (cat, rat, farmer), or a plan-driven story. `story/shots.json` holds the cuts in
+  ticks (60 per second, two per frame at 30 fps); `story.ts` reads it and runs one camera function for every
+  shot. Its five machinery files are copied from goddard, not kept here. Start from its README.
 - **Rail** (`templates/rail/`) — upstream's base. The goddard template was built from it and carries the same
   machinery; rail keeps upstream's own film and numbers beats from 1 (0 in goddard). Port upstream's upgrades
   from here into bridge and palace after each short.
