@@ -1,0 +1,21 @@
+# @title: Lunar crown
+# @desc: Hollow gold diadem with rounded tips, ruby and turquoise inlays
+# @param radius = 65 | 62..67 | Circlet radius in cm
+# @param height = 86 | 80..90 | Full height in cm
+units("cm")
+radius=65
+height=86
+_band = revolve([(54,0),(65,0),(69,3),(69,10),(radius,13),(radius,32),(62,36),(54,36)],segs=48)
+_leaf = loft([
+ (27,[(-22,-59),(22,-59),(22,-51),(-22,-51)]),
+ (44,[(-17,-62),(17,-62),(17,-54),(-17,-54)]),
+ (height-11,[(-4,-69),(4,-69),(4,-61),(-4,-61)])
+])
+_ray = _leaf | add(sphere(9)| move(0,-65,height-9))
+crown = _band | cut(cyl(53,50,z0=-5,segs=48)) | add(_ray|radial(8,r=0,axis=z)) | mat("primary",color=(1,0.68,0.075))
+crown_ruby = loft([
+ (0,[(-14,28),(0,11),(14,28),(0,45)]),
+ (8,[(-10,28),(0,15),(10,28),(0,41)]),
+ (13,[(-5,28),(0,21),(5,28),(0,35)])
+]) | rot(90,0,0) | move(0,-61,0) | mat("accent",color=(0.95,0.045,0.16))
+crown_gems = sphere(7) | move(0,-65,23) | radial(8,r=0,axis=z) | rot(0,0,22.5) | mat("secondary",color=(0.02,0.89,0.86))

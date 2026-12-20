@@ -1,0 +1,12 @@
+# @title: Lunar race beacon
+# @desc: Steel stanchion, amber lens and navy protective frame
+# @param radius = 21 | 20..24 | Base radius in cm
+units("cm")
+radius=21
+beacon = revolve([(0,0),(radius,0),(radius,5),(19,7),(14,7),(12,14),(8,17),(8,30),(15,35),(15,39),(0,39)],segs=32)| mat("primary",color=(0.43,0.61,0.74))
+beacon_light = cyl(13,36,z0=40,segs=32) | bevel(all,0.8) | mat("emissive",color=(1,0.53,0.04))
+_rod = cyl(1.7,36,segs=24,z0=40) | move(16,0,0) | radial(4,r=0,axis=z) | rot(0,0,45)
+beacon_cage = cyl(19,5,z0=37,segs=32)
+ | add(_rod)
+ | add(revolve([(0,74),(19,74),(19,78),(13,82),(0,82)],segs=32))
+ | add(pipe(17.5,15,2.4,z0=56)) | mat("trim",color=(0.064,0.11,0.26))

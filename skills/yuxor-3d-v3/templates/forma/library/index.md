@@ -18,7 +18,16 @@ Hepsi cm, origin tabanın ortası, taban `z = 0`, ön yüz `-Y`. Parça adları 
 | oil-lamp | `oil_lamp`, `oil_lamp_chimney` | 16 x 16 x 28 | [oil-lamp.forma](oil-lamp.forma) · [önizleme](previews/oil-lamp.png) | Gazyağı lambası; baca opak modellendi, cam malzeme kodda verilmeli |
 | crate | `crate` | 80 x 60 x 60 | [crate.forma](crate.forma) · [önizleme](previews/crate.png) | Çıtalı ahşap nakliye sandığı; genişlik, derinlik ve yükseklik parametreli |
 | lantern | `lantern`, `lantern_glass` | 45 x 45 x 349.5 | [lantern.forma](lantern.forma) · [önizleme](previews/lantern.png) | 1900 dönemi sokak gaz lambası; cam ayrı parça, menteşe ön yüzde ince |
+| cat-crate | `crate`, `crate_lid`, `crate_straps`, `crate_trim` | 120 x 85 x 80 | [cat-crate.forma](cat-crate.forma) · [önizleme](previews/cat-crate.png) | Kedi taşıma sandığı: ön yüzün üst yarısı açık pencere, kırmızı kuşaklar, ayrı kapak; genişlik, derinlik ve yükseklik parametreli |
+| cargo-plane | `plane`, `plane_red`, `plane_glass`, `plane_prop_l`, `plane_prop_r` | 1800 x 1400 x 500 | [cargo-plane.forma](cargo-plane.forma) · [önizleme](previews/cargo-plane.png) | 1950'ler çift pervaneli kargo uçağı; pervaneler ayrı parça; kanat açıklığı, gövde boyu ve yükseklik parametreli |
+| mousetrap | `trap`, `trap_bar`, `trap_spring`, `trap_plate`, `trap_cheese` | 24 x 12 x 5 | [mousetrap.forma](mousetrap.forma) · [önizleme](previews/mousetrap.png) | Yaylı ahşap fare kapanı, peynirli; tel ayrı parça |
+| stilt-hut | `hut`, `hut_trim`, `hut_windows`, `hut_door`, `hut_roof` | 500 x 400 x 450 | [stilt-hut.forma](stilt-hut.forma) · [önizleme](previews/stilt-hut.png) | Kazıklı tropik köy evi; çatı, kapı ve pencereler ayrı parça; çatı genişliği, derinliği ve sırt yüksekliği parametreli |
+| beacon | `beacon`, `beacon_light`, `beacon_cage` | 42 çap x 82 | [beacon.forma](beacon.forma) · [önizleme](previews/beacon.png) | Çelik direkli ikaz feneri; cam ayrı parça, `emissive` rolünde; taban yarıçapı parametreli |
+| crown | `crown`, `crown_ruby`, `crown_gems` | 148 çap x 86 | [crown.forma](crown.forma) · [önizleme](previews/crown.png) | Altın taç, taşlar ayrı parça; yarıçap ve yükseklik parametreli. Bu hali büyük: yarıçap 65 cm |
+| hand-saw | `saw`, `saw_handle`, `saw_studs` | 104 x 8 x 37 | [hand-saw.forma](hand-saw.forma) · [önizleme](previews/hand-saw.png) | Sapı delikli el testeresi, pirinç perçinli; sap kalınlığı parametreli |
 
-Son beş obje `prop-builder` ajanıyla üretildi (ilk iki test koşusu).
+Mikroskoptan sokak lambasına kadar beş obje `prop-builder` ajanıyla üretildi (ilk iki test koşusu). Son yedi obje
+iki film için `prop-builder` siparişiyle üretildi: "Gökten Kedi Yağdı" (kedi sandığı, kargo uçağı, fare kapanı,
+kazık ev) ve "Ay'ın Kralı" (ikaz feneri, taç, el testeresi).
 
 Yeni obje eklerken: `.forma` + `previews/<obje>.png` + bu tabloya bir satır.

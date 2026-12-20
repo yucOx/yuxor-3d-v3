@@ -1,0 +1,17 @@
+# @title: Sarawak village stilt hut
+# @desc: Raised tropical dwelling with stepped thatch roof and twin casements
+# @param w = 500 | 490..530 | roof width
+# @param d = 400 | 400..440 | roof depth
+# @param h = 450 | 430..480 | ridge height
+units("cm")
+w=500
+d=400
+h=450
+_post = cyl(13,112,z0=0) | move(-195,-129,0) | array(3,(195,0,0)) | array(2,(0,260,0))
+_step = box(108,20,20) | move(0,-195,12) | array(6,(0,12,18)) | add(box(13,54,13) | move(-42,-179,6.5) | array(2,(84,0,0)))
+hut = box(450,316,22,z0=94) | bevel(all,4) | add(_post) | add(_step) | add(box(414,258,188,z0=110)) | mat("primary",color=(0.62,0.29,0.11))
+hut_trim = box(17,17,190) | move(-201,-130,202) | array(4,(134,0,0)) | array(2,(0,260,0)) | add(box(98,18,14) | move(-133,-138,172) | array(2,(266,0,0))) | add(box(435,285,16,z0=278)) | mat("trim",color=(0.28,0.105,0.057))
+hut_windows = box(79,20,73) | move(-133,-128,214) | array(2,(266,0,0)) | add(box(421,95,78,at=(0,0,212))) | mat("secondary",color=(0.09,0.16,0.18))
+hut_door = box(87,13,157,z0=116) | bevel(all,3) | move(0,-132,0) | add(box(11,10,75,at=(-133,-140,216)) | array(2,(266,0,0))) | mat("accent",color=(0.07,0.52,0.44))
+def rim(a,b) = [(-a,-b),(a,-b),(a,b),(-a,b)]
+hut_roof = loft([(267,rim(w/2,d/2)),(336,rim(215,135))]) | add(loft([(321,rim(237,162)),(389,rim(193,83))])) | add(loft([(370,rim(213,120)),(h-10,rim(163,14))])) | add(cyl(17,356,axis=x,at=(0,0,h-17))) | mat("secondary",color=(0.96,0.61,0.145))
