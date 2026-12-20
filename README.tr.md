@@ -40,6 +40,17 @@ Ahenk Cep sesi. Beraberlik anı ve filmin tamamı:
 <img src="docs/demo/ours/ayin-krali-drop.gif" width="180" alt="Çekiç ve tüy aynı anda yere değiyor">
 [Filmin tamamı, 540p, 4 MB](docs/demo/ours/ayin-krali-tr.mp4)
 
+**"Gökten Kedi Yağdı" (skill + Codex, Türkçe, 67 saniye).** Operation Cat Drop'un (Sarawak, 1960) anlatımı: fare
+istilasına karşı paraşütle indirilen kediler; efsanedeki 14.000 kedi ile dönemin gazetelerindeki 23 kedi. Codex
+ile, boyalı görünümde Goddard şablonu üzerinde yapıldı: şablonun çizgi, lens, renk ve altyazı bileşenleri, dört
+prop-builder objesi (sandık, kargo uçağı, fare kapanı, kulübe), FX kapısı, iki bağımsız inceleme turu ve yerel
+Ahenk Cep sesi. Sandığın inişi ve filmin tamamı:
+
+<img src="docs/demo/ours/catdrop.jpg" width="100%" alt="Gökten Kedi Yağdı'dan dört kare: paraşütle indirilen kediler">
+
+<img src="docs/demo/ours/catdrop-landing.gif" width="180" alt="Sandık paraşütle yere iniyor">
+[Filmin tamamı, 540p, 5 MB](docs/demo/ours/catdrop-tr.mp4)
+
 ## Neden kod ile render
 
 - **Kelimeye kilitli zamanlama.** Her kamera hareketi anlatıcının söylediği bir kelimeye bağlıdır. Seslendirme

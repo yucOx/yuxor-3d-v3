@@ -40,6 +40,17 @@ voice. The tie at the finish and the complete film:
 <img src="docs/demo/ours/ayin-krali-drop.gif" width="180" alt="The hammer and the feather land in the same instant">
 [Complete film, 540p, 4 MB](docs/demo/ours/ayin-krali-tr.mp4)
 
+**"Gökten Kedi Yağdı" (skill + Codex, Turkish, 67 seconds).** Operation Cat Drop (Sarawak, 1960) retold: cats
+delivered by parachute against a rat plague, and the 14,000 cats of the legend against the 23 in the newspapers
+of the day. Made with Codex on the Goddard template, in the painted look: its line, lens, colour and subtitle
+components, four prop-builder props (crate, cargo plane, mousetrap, hut), the FX gate, two independent review
+rounds and the Ahenk Cep local voice. The crate lands and the complete film:
+
+<img src="docs/demo/ours/catdrop.jpg" width="100%" alt="Four frames from Gökten Kedi Yağdı, the parachute cat drop">
+
+<img src="docs/demo/ours/catdrop-landing.gif" width="180" alt="The crate lands under its parachute">
+[Complete film, 540p, 5 MB](docs/demo/ours/catdrop-tr.mp4)
+
 ## Why render with code
 
 - **Word-locked timing.** Every camera move is tied to a word the narrator says. Change the voice-over and the
