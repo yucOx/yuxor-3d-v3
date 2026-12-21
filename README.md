@@ -159,7 +159,7 @@ _arm = tube([(0,11.0,26.0), (0,10.8,28.5), (0,10.0,30.6), (0,8.6,32.0)], r=1.9)
 Remotion, loaded with the colour roles from its script.*
 
 Props in the library: petri dish, jar, tray, microscope, stool, oil lamp, shipping crate, street lantern, cat
-crate, cargo plane, mousetrap, stilt hut, beacon, crown and hand saw
+crate, cargo plane, mousetrap, stilt hut, beacon, crown, hand saw and Lewis gun
 ([`templates/forma/library`](skills/yuxor-3d-v3/templates/forma/library)). Five multi-part example scripts are
 included under Apache-2.0.
 

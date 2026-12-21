@@ -25,9 +25,11 @@ Hepsi cm, origin tabanın ortası, taban `z = 0`, ön yüz `-Y`. Parça adları 
 | beacon | `beacon`, `beacon_light`, `beacon_cage` | 42 çap x 82 | [beacon.forma](beacon.forma) · [önizleme](previews/beacon.png) | Çelik direkli ikaz feneri; cam ayrı parça, `emissive` rolünde; taban yarıçapı parametreli |
 | crown | `crown`, `crown_ruby`, `crown_gems` | 148 çap x 86 | [crown.forma](crown.forma) · [önizleme](previews/crown.png) | Altın taç, taşlar ayrı parça; yarıçap ve yükseklik parametreli. Bu hali büyük: yarıçap 65 cm |
 | hand-saw | `saw`, `saw_handle`, `saw_studs` | 104 x 8 x 37 | [hand-saw.forma](hand-saw.forma) · [önizleme](previews/hand-saw.png) | Sapı delikli el testeresi, pirinç perçinli; sap kalınlığı parametreli |
+| lewis-gun | `stock`, `pad`, `grip`, `loop`, `body`, `slide`, `bolt`, `jacket`, `collar`, `muzzle`, `sight`, `pan`, `ribs`, `hub` | 165 x 37 x 42 | [lewis-gun.forma](lewis-gun.forma) · [önizleme](previews/lewis-gun.png) | Lewis tüfeği: ahşap dipçik, soğutma gömleği, üstte yuvarlak şarjör; renk rolleri `primary`, `secondary`, `trim`, `walnut`, `brass` |
 
 Mikroskoptan sokak lambasına kadar beş obje `prop-builder` ajanıyla üretildi (ilk iki test koşusu). Son yedi obje
 iki film için `prop-builder` siparişiyle üretildi: "Gökten Kedi Yağdı" (kedi sandığı, kargo uçağı, fare kapanı,
-kazık ev) ve "Ay'ın Kralı" (ikaz feneri, taç, el testeresi).
+kazık ev) ve "Ay'ın Kralı" (ikaz feneri, taç, el testeresi). Lewis tüfeği "Avustralya Kuşlara Nasıl Yenildi"
+filmi için sipariş edildi.
 
 Yeni obje eklerken: `.forma` + `previews/<obje>.png` + bu tabloya bir satır.

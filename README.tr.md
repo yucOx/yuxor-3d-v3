@@ -159,7 +159,7 @@ _arm = tube([(0,11.0,26.0), (0,10.8,28.5), (0,10.0,30.6), (0,8.6,32.0)], r=1.9)
 Forma objesi, betiğindeki renk rolleriyle Remotion'da.*
 
 Kütüphanedeki hazır objeler: petri kabı, kavanoz, tepsi, mikroskop, tabure, gazyağı lambası, ahşap sandık,
-sokak lambası, kedi sandığı, kargo uçağı, fare kapanı, kazık ev, ikaz feneri, taç, el testeresi
+sokak lambası, kedi sandığı, kargo uçağı, fare kapanı, kazık ev, ikaz feneri, taç, el testeresi, Lewis tüfeği
 ([`templates/forma/library`](skills/yuxor-3d-v3/templates/forma/library)). Çok parçalı beş örnek
 betik de Apache-2.0 lisansıyla depoda durur.
 
