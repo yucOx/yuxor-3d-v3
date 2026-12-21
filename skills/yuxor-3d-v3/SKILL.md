@@ -202,6 +202,12 @@ check `npx -y -p forma-3d forma-3d render --scene --out props.png props.forma` (
   six-angle sheet from `props/sheet.py`. One world is staged from the narration beat (`times.json`), the
   crowd is drawn with `toon.ts`, and `flood.ts` builds an interior set. Its five machinery files are
   copied from goddard. Start from its README.
+- **Emu** (`templates/emu/`) — "Avustralya Kuşlara Nasıl Yenildi" (the Emu War), made with Codex on the
+  rail machinery, Turkish and English. Take it for characters that act with the rail rig (soldiers, a
+  farmer), a flock of cloned cards, a shot plan in a JSON file (`story/plan.json`: frame range, anchor
+  word, camera move, action) or a Forma prop packed as static arrays (`props/pack.py` writes
+  `models/lewis.json`, so the film imports it instead of loading a glb at render time). Its `toon.ts` is
+  rail's with three lines changed (a straw hat takes the `cap` colour). Start from its README.
 - **Rail** (`templates/rail/`) — upstream's base. The goddard template was built from it and carries the same
   machinery; rail keeps upstream's own film and numbers beats from 1 (0 in goddard). Port upstream's upgrades
   from here into bridge and palace after each short.

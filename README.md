@@ -185,6 +185,7 @@ Ready templates (`skills/yuxor-3d-v3/templates/`):
 | `goddard` | The default and the starting point for new films. This repository's first complete short: Forma props wired into the scene, digits in the subtitles, a bilingual setup. |
 | `catdrop` | "Gökten Kedi Yağdı", the second film made on the Goddard machinery (with Codex): an outdoor world built in code, characters drawn at runtime, and a shot plan in a JSON file. |
 | `vasa` | "Vasa · Yarım Kalan Deney", made with Codex on the catdrop bridge (Turkish and English): a hero prop built in code (a 48 m warship as a three.js function), one world staged from the narration beat, a crowd drawn at runtime. |
+| `emu` | "Avustralya Kuşlara Nasıl Yenildi", made with Codex on the rail machinery (Turkish and English): characters posed with the rail rig, a flock of cloned cards, a shot plan in a JSON file, a Forma prop packed as static arrays. |
 | `rail`, `bridge`, `palace` | Upstream's templates. The same painted look and the same machinery, with their own films and sets (a railway; a river bridge; a palace and night scenes). |
 | `court`, `diorama` | The PBR look: no world outlines, HDRI light; the diorama adds paper-cutout characters in a toy world. |
 
@@ -204,6 +205,7 @@ yuxor-3d-v3/
 │  │     ├─ goddard/                 # the first complete film; the starting point for new films
 │  │     ├─ catdrop/                  # the second film on the goddard machinery
 │  │     ├─ vasa/                    # a hero prop built in code; one world staged by narration beat
+│  │     ├─ emu/                     # characters on the rail rig; a shot plan in a JSON file
 │  │     ├─ rail/ bridge/ palace/ court/ diorama/   # upstream's film templates
 │  │     ├─ forma/                 # props: commands, examples, library, the loader component
 │  │     ├─ tr/ tr-subtitle/       # Turkish voice notes and the embedded subtitle component
@@ -244,6 +246,7 @@ this repository itself adds is [in the table above](#what-this-repository-adds).
 | The skill outside Claude Code: "Ay'ın Kralı" made with Codex through the full v3 pipeline (Goddard composition, rail rig, Forma props, FX gate) | |
 | The `catdrop` template ("Gökten Kedi Yağdı", made with Codex): set up from its README in an empty folder; four frames byte-identical with the film's own project | |
 | The `vasa` template ("Vasa", made with Codex): set up from its README in an empty folder; 21 frames byte-identical with the film's own project, and its prop sheet and its mix reproduce the film's | |
+| The `emu` template ("Avustralya Kuşlara Nasıl Yenildi", made with Codex): set up from its README in an empty folder; 26 Turkish and 13 English frames byte-identical with the film's own project, and its prop build reproduces the film's Lewis model | |
 | A local Turkish voice in a delivered short: Ahenk Cep + Ahenk (CC-BY-4.0), the tokens resolved for the local engine too | |
 | Documentary score, CC0 sound effects and the ducked mix (in both films) | |
 | Forma props in both looks: the cartoon look (a tower; rockets and a launch tower in the first film) and the diorama look (platform, barrels, crate and more in the Otis short) | |

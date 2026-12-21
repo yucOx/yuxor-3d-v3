@@ -1,0 +1,15 @@
+orduyu|push|emu and soldier|day|wheat
+Uçamıyor|tracking|wing flap to sprint|day|wheat
+emu|wide|flock fills wheat field|day|wheat
+çitleri|pan|broken fence rabbit jump|day|wheat
+makineli|medium|soldier presents Lewis|day|wheat
+ayrıldı|wide|flock splits|day|wheat
+hangi|close|baffled soldier|day|wheat
+pusu|creep|soldier crouches at water|day|wheat
+ateş|wide|birds enter ambush|day|wheat
+tutukluk|punch|jammed gun|day|wheat
+kamyona|tracking|truck races|day|wheat
+engebeliydi|chase|bounce|day|wheat
+çekildi|wide|truck retreats|day|wheat
+Emu|portrait|bird looks back|day|wheat
+büfede|push|bird munches grain|day|wheat
