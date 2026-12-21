@@ -51,6 +51,29 @@ rounds and the Ahenk Cep local voice. The crate lands and the complete film:
 <img src="docs/demo/ours/catdrop-landing.gif" width="180" alt="The crate lands under its parachute">
 [Complete film, 540p, 5 MB](docs/demo/ours/catdrop-tr.mp4)
 
+**"Vasa · Yarım Kalan Deney" (skill + Codex, Turkish, 60 seconds).** The sinking of the Swedish warship Vasa in
+1628: the stability test at the quay that was cut short, the voyage with four of ten sails set, the open gunports
+and an inquest in which nobody was punished. Made with Codex on the Goddard machinery: a hero prop built in code
+(a 48 m warship as a three.js function), one world staged from the narration beat and a crowd drawn at runtime. An
+English version was made too. The ship goes under and the complete film:
+
+<img src="docs/demo/ours/vasa.jpg" width="100%" alt="Four frames from Vasa: the runners on deck, the captain and the admiral, water entering the gun deck, the inquest">
+
+<img src="docs/demo/ours/vasa-sinking.gif" width="180" alt="The Vasa heels and goes under">
+[Complete film, 540p, 4 MB](docs/demo/ours/vasa-tr.mp4)
+
+**"Avustralya Kuşlara Nasıl Yenildi" (skill + Codex, Turkish, 63 seconds).** The Emu War of 1932: an army sent
+against 20,000 emus with two machine guns; the flock splitting as the soldiers aim, the gun that jammed, a truck
+chase across rough ground and the retreat. Made with Codex on the rail template: soldiers and the farmer drawn
+with `toon.ts` and moved by the rail rig, an emu and a rabbit of the film's own drawing, a Lewis gun modelled
+with Forma, and a truck, a windmill and a fence built in three.js. An English version was made too. The truck
+chase and the complete film:
+
+<img src="docs/demo/ours/emu.jpg" width="100%" alt="Four frames from the Emu War short: an emu and a soldier, the flock at the farm, the machine guns, the ending">
+
+<img src="docs/demo/ours/emu-truck.gif" width="180" alt="A truck with a mounted gun chases an emu through the wheat">
+[Complete film, 540p, 5 MB](docs/demo/ours/emu-tr.mp4)
+
 ## Why render with code
 
 - **Word-locked timing.** Every camera move is tied to a word the narrator says. Change the voice-over and the
